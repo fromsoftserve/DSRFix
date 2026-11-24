@@ -1,0 +1,9 @@
+build/
+bin/
+backup_*/
+third_party/
+analysis/
+reference/
+*.dll
+*.pdb
+*.log

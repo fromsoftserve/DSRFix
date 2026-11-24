@@ -1,0 +1,61 @@
+{
+ "BD_A_9550_2": {
+  "m1i2": "metal_sat"
+ },
+ "AM_M_9540": {
+  "m1i2": "metal"
+ },
+ "AM_F_9540_AM_M_9540": {
+  "m1i2": "metal"
+ },
+ "BD_M_9440_1": {
+  "_g0": "nonmetal"
+ },
+ "BD_F_9440_BD_M_9440_1": {
+  "_g0": "nonmetal"
+ },
+ "BD_M_9440_2": {
+  "_g0": "nonmetal"
+ },
+ "BD_F_9440_BD_M_9440_2": {
+  "_g0": "nonmetal"
+ },
+ "HD_M_9440": {
+  "_g0": "nonmetal"
+ },
+ "HD_F_9440_HD_M_9440": {
+  "_g0": "nonmetal"
+ },
+ "LG_F_9480": {
+  "_g0": "nonmetal",
+  "m0i3": "metal_full",
+  "m8i5": "metal_full"
+ },
+ "LG_M_9480_LG_F_9480": {
+  "_g0": "nonmetal",
+  "m0i3": "metal_full",
+  "m8i5": "metal_full"
+ },
+ "BD_F_9480": {
+  "_g0": "nonmetal",
+  "m2i0": "metal_full",
+  "m2i1": "metal_full"
+ },
+ "BD_M_9480_BD_F_9480": {
+  "_g0": "nonmetal",
+  "m2i0": "metal_full",
+  "m2i1": "metal_full"
+ },
+ "LG_M_8200": {
+  "_g0": "metal_full"
+ },
+ "LG_F_8200_LG_M_8200": {
+  "_g0": "metal_full"
+ },
+ "BD_M_9710_BD_F_9710_1": {
+  "m4i3": "nonmetal"
+ },
+ "BD_F_9710_1": {
+  "m4i3": "nonmetal"
+ }
+}

@@ -1,0 +1,88 @@
+--- patch_shaders.py.pre_pcss	2026-11-21 10:30:15.501603400 -0600
++++ patch_shaders.py	2026-11-21 10:35:54.205473700 -0600
+@@ -363,11 +363,19 @@
+     ap.add_argument('--rc-fill', action='store_true',
+                     help='with --rc-composite: where last frame hid the surface (disocclusion, off screen), use the DLL '
+                          'history fill (t27, cb12[6].w / cb12[7]) instead of vanilla ambient (needs a DLL with FillFallback)')
++    ap.add_argument('--rc-ao-split', action='store_true',
++                    help='with --rc-composite: family A, where the DLL AO and RC run with the near split (t8.G/B, '
++                         't26.y/z/w): hemisphere / shaded env diffuse use near AO x Vfar instead of R x V (P2 stage 2)')
+     ap.add_argument('--rc-lit-shadow', action='store_true',
+                     help='multiply RCLV-tagged clustered lights by the RC tracer lit-shadow mask (t20); '
+                          'excludes --point-shadow (same light bytes)')
+     ap.add_argument('--spc-gate', action='store_true',
+                     help='scale both edits by sat((lum(SpcMapMulCol)-0.75)*4); pair with patch_mtd.py')
++    ap.add_argument('--pcss', action='store_true',
++                    help='PCSS soft sun shadows in the cascaded receivers (dlaa-native docs/pcss.md); last pass, '
++                         'inactive until the DLL binds cb11 ([Shadows] PCSS=1 in dsr_rc.ini)')
++    ap.add_argument('--pcss-src', default=os.path.join(GAME, 'dlaa-native', 'shaders', 'pcss'),
++                    help='folder with pcss.hlsl + pcss_patch.py')
+     here = os.path.dirname(os.path.abspath(__file__))
+     ap.add_argument('--src', default=os.path.join(here, 'original', NAME))
+     ap.add_argument('--out', default=os.path.join(here, 'build'))
+@@ -378,6 +386,8 @@
+         sys.exit('--rc-shade-env needs --rc-composite')
+     if a.rc_fill and not a.rc_composite:
+         sys.exit('--rc-fill needs --rc-composite')
++    if a.rc_ao_split and not a.rc_composite:
++        sys.exit('--rc-ao-split needs --rc-composite')
+     if a.rc_composite and not a.sssr_gbuffer:
+         sys.exit('--rc-composite needs --sssr-gbuffer')
+     if not os.path.exists(a.src):
+@@ -493,7 +503,8 @@
+                 continue
+             blob = new[i]
+             try:
+-                rb, ri = rc_composite.apply(blob, code_lines(disassemble(blob)), shade_env=a.rc_shade_env, fill=a.rc_fill)
++                rb, ri = rc_composite.apply(blob, code_lines(disassemble(blob)), shade_env=a.rc_shade_env, fill=a.rc_fill,
++                                              ao_split=a.rc_ao_split)
+             except (LookupError, AssertionError, StopIteration) as ex:
+                 rcd_report['skipped'][name] = str(ex) or type(ex).__name__
+                 continue
+@@ -514,6 +525,12 @@
+                 k = v['shade'] if not v['shade'].startswith(('A env', 'B acc')) else v['shade'][:5]
+                 sh[k] = sh.get(k, 0) + 1
+             print('rc shade-env: %s' % sh)
++        if a.rc_ao_split:
++            sa = {}
++            for v in rcd_report['patched'].values():
++                k = v['ao_split'][:4] if v['ao_split'].startswith('A t8') else v['ao_split']
++                sa[k] = sa.get(k, 0) + 1
++            print('rc ao-split: %s' % sa)
+     if a.rc_lit_shadow:
+         rcl_report = report['rc_lit_shadow'] = {'patched': {}, 'skipped': {}}
+         for i, e in enumerate(ents):
+@@ -538,6 +555,33 @@
+         for r in rcl_report['skipped'].values():
+             reasons[r] = reasons.get(r, 0) + 1
+         print('rc lit shadow: patched %d, skipped %d %s' % (len(rcl_report['patched']), len(rcl_report['skipped']), reasons))
++    if a.pcss:
++        sys.path.insert(0, a.pcss_src)
++        import pcss_patch
++        pc_report = report['pcss'] = {'src': a.pcss_src, 'patched': {}, 'skipped': {}}
++        for i, e in enumerate(ents):
++            name = e[6].split(chr(92))[-1]
++            if not name.endswith('.fpo'):
++                continue
++            blob = new.get(i, d[e[2]:e[2] + e[1]])
++            text = disassemble(blob)
++            if 'sample_c' not in text:
++                continue
++            try:
++                pb, pi = pcss_patch.apply(blob, code_lines(text))
++            except (LookupError, AssertionError) as ex:
++                pc_report['skipped'][name] = str(ex) or type(ex).__name__
++                continue
++            new[i] = pb
++            pc_report['patched'][name] = pi
++        fam, reasons = {}, {}
++        for v in pc_report['patched'].values():
++            k = v['family'] + ('' if v['pos'] else ' nopos')
++            fam[k] = fam.get(k, 0) + 1
++        for r in pc_report['skipped'].values():
++            r = r.split(' (')[0]
++            reasons[r] = reasons.get(r, 0) + 1
++        print('pcss: patched %d %s, skipped %d %s' % (len(pc_report['patched']), fam, len(pc_report['skipped']), reasons))
+     os.makedirs(a.out, exist_ok=True)
+     out_bnd = bnd3_rebuild(d, ents, new)
+     open(os.path.join(a.out, NAME), 'wb').write(write_dcx(header, out_bnd))

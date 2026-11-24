@@ -1,0 +1,153 @@
+vanilla: ../analysis/shaders/FRPG_Fil_HDR_PBL_ColAdj.fpo (7836 bytes, DXBC hash ac68bbadfa6bb64ba08b383cc33ac017)
+substitute: g_tmColAdjPS (8816 bytes)
+CPU GT7 checks: linear-section identity, C1 shoulder join (slope 0.9991), monotonic (asymptote kA 2.963, clamped to the peak), grey round trip err 8.6e-06: ok
+
+[hardware]
+  adapter: NVIDIA GeForce RTX 4060 Ti
+  bit-exact: 630 / 630 cases (20643840 pixels x 4 floats, memcmp), 200000 distinct red values
+  negative control (Curve=1 vs vanilla): 78844 / 131072 floats differ
+  GT7 GPU vs CPU reference: max |error| linear 7.50e-04, gamma-encoded (linear > 0.01) 1.02e-03 at texel 7725 (ref 0.12671 gpu 0.12569; 8-bit step = 3.9e-3)
+  GT7 auto gain 1.1327 (GT7 grey at exposed 0.18 matched to vanilla Hable 0.0684 linear); peak 250, paper white 250, blend 0.6
+  stops | exposed  | vanilla lin  disp | GT7 lin  disp | GT7-vanilla (stops of linear output)
+   -8   |   0.0007 |  0.0002  0.0197   |  0.0001  0.0113 | -1.78
+   -7   |   0.0014 |  0.0004  0.0271   |  0.0001  0.0169 | -1.50
+   -6   |   0.0028 |  0.0007  0.0372   |  0.0003  0.0252 | -1.23
+   -5   |   0.0057 |  0.0015  0.0513   |  0.0007  0.0378 | -0.97
+   -4   |   0.0113 |  0.0030  0.0712   |  0.0018  0.0566 | -0.73
+   -3   |   0.0226 |  0.0063  0.0997   |  0.0044  0.0849 | -0.51
+   -2   |   0.0452 |  0.0136  0.1417   |  0.0109  0.1280 | -0.32
+   -1   |   0.0904 |  0.0304  0.2043   |  0.0272  0.1943 | -0.16
+   +0   |   0.1809 |  0.0688  0.2962   |  0.0688  0.2963 | +0.00
+   +1   |   0.3617 |  0.1510  0.4234   |  0.1622  0.4375 | +0.10
+   +2   |   0.7235 |  0.3054  0.5832   |  0.3278  0.6023 | +0.10
+   +3   |   1.4470 |  0.5477  0.7606   |  0.6281  0.8095 | +0.20
+   +4   |   2.8940 |  0.8535  0.9305   |  0.9554  0.9795 | +0.16
+   +5   |   5.7880 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +6   |  11.5759 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +7   |  23.1518 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +8   |  46.3037 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+  saturated red (exposed rgb = k*(1, 0.05, 0.05)), display rgb vanilla -> GT7:
+    -2 stops: (0.142 0.034 0.034) -> (0.122 0.000 0.019)
+    +0 stops: (0.296 0.064 0.064) -> (0.273 0.040 0.053)
+    +2 stops: (0.583 0.126 0.126) -> (0.587 0.115 0.128)
+    +4 stops: (0.931 0.262 0.262) -> (1.000 0.287 0.271)
+    +6 stops: (1.000 0.528 0.528) -> (1.000 0.703 0.569)
+    +8 stops: (1.000 0.877 0.877) -> (1.000 1.000 1.000)
+  PTDE GPU vs CPU (shoulder 0.00, bleach 0.0): max |error| 9.45e-08 (gamma-encoded; 8-bit step 3.9e-3), 25938 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.10, bleach 0.0): max |error| 8.63e-08 (gamma-encoded; 8-bit step 3.9e-3), 24950 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.00, bleach 2.0): max |error| 4.59e-07 (gamma-encoded; 8-bit step 3.9e-3), 30368 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.25, bleach 4.0): max |error| 7.87e-07 (gamma-encoded; 8-bit step 3.9e-3), 29001 channels at 1.0, non-finite 0
+  PTDE mid-grey gain G 2.3681 (vanilla Hable W=4: curve(G*0.18) = 0.18). Greys, display (gamma) values:
+  stops vs parity | exposed | vanilla | PTDE   | PTDE-vanilla
+   -6             |  0.0066 | 0.0553  | 0.0692 | +0.0138
+   -5             |  0.0133 | 0.0769  | 0.0948 | +0.0179
+   -4             |  0.0266 | 0.1081  | 0.1299 | +0.0218
+   -3             |  0.0531 | 0.1541  | 0.1780 | +0.0239
+   -2             |  0.1062 | 0.2227  | 0.2439 | +0.0212
+   -1             |  0.2125 | 0.3225  | 0.3342 | +0.0117
+   +0             |  0.4250 | 0.4580  | 0.4580 | +0.0000
+   +1             |  0.8499 | 0.6237  | 0.6277 | +0.0040
+   +2             |  1.6999 | 0.8018  | 0.8601 | +0.0583
+   +3             |  3.3997 | 0.9661  | 1.0000 | +0.0339
+   +4             |  6.7995 | 1.0000  | 1.0000 | +0.0000
+  mid-grey parity: |PTDE - vanilla| at exposed 0.18*G = 3.56e-05 (display 0.4580)
+  +3 stops: PTDE 1.0000 (clipped), vanilla 0.9661 (shoulder)
+  cyan sky (0.35, 0.8, 1), brightest channel at exposed 0.18*G*2^s, display rgb vanilla -> PTDE | PTDE bleach 2:
+    -2: (0.128 0.198 0.224) -> (0.152 0.221 0.245) | (0.152 0.221 0.245)
+    -1: (0.184 0.287 0.324) -> (0.208 0.302 0.335) | (0.208 0.302 0.335)
+    +0: (0.267 0.411 0.460) -> (0.285 0.414 0.460) | (0.285 0.414 0.460)
+    +1: (0.385 0.568 0.626) -> (0.390 0.568 0.630) | (0.390 0.568 0.630)
+    +2: (0.536 0.745 0.804) -> (0.535 0.778 0.863) | (0.535 0.778 0.863)
+    +3: (0.711 0.917 0.968) -> (0.733 1.000 1.000) | (0.898 1.000 1.000)
+    +4: (0.886 1.000 1.000) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    +5: (1.000 1.000 1.000) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    first stop where PTDE is white and vanilla still tinted: +4
+  warm glow (1, 0.55, 0.25), brightest channel at exposed 0.18*G*2^s, display rgb vanilla -> PTDE | PTDE bleach 2:
+    -2: (0.223 0.163 0.109) -> (0.244 0.186 0.130) | (0.244 0.186 0.130)
+    -1: (0.323 0.235 0.155) -> (0.334 0.255 0.179) | (0.334 0.255 0.179)
+    +0: (0.458 0.340 0.224) -> (0.458 0.350 0.245) | (0.458 0.350 0.245)
+    +1: (0.624 0.481 0.324) -> (0.628 0.480 0.335) | (0.628 0.480 0.335)
+    +2: (0.802 0.650 0.460) -> (0.860 0.657 0.460) | (0.860 0.657 0.460)
+    +3: (0.966 0.828 0.626) -> (1.000 0.901 0.630) | (1.000 1.000 0.826)
+    +4: (1.000 0.988 0.804) -> (1.000 1.000 0.863) | (1.000 1.000 1.000)
+    +5: (1.000 1.000 0.968) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    first stop where PTDE is white and vanilla still tinted: +5
+  Mode=0 + Curve=2 (game bloom + shafts before the gain): 0 bad channels, 72366 raised
+  exposure ramps monotonic (vanilla, PTDE, shoulder 0.1, bleach 2, shoulder 0.5 + bleach 10): 0 decreasing steps
+  wrote D:/SteamLibrary/steamapps/common/DARK SOULS REMASTERED/dsrr shader mod/ptde_tone/ptde_ramp_gpu.bmp (512x1056)
+
+[WARP]
+  adapter: Microsoft Basic Render Driver
+  bit-exact: 630 / 630 cases (20643840 pixels x 4 floats, memcmp), 200000 distinct red values
+  negative control (Curve=1 vs vanilla): 78852 / 131072 floats differ
+  GT7 GPU vs CPU reference: max |error| linear 9.45e-04, gamma-encoded (linear > 0.01) 1.13e-03 at texel 14802 (ref 0.20155 gpu 0.20043; 8-bit step = 3.9e-3)
+  GT7 auto gain 1.1327 (GT7 grey at exposed 0.18 matched to vanilla Hable 0.0684 linear); peak 250, paper white 250, blend 0.6
+  stops | exposed  | vanilla lin  disp | GT7 lin  disp | GT7-vanilla (stops of linear output)
+   -8   |   0.0007 |  0.0002  0.0197   |  0.0001  0.0113 | -1.78
+   -7   |   0.0014 |  0.0004  0.0271   |  0.0001  0.0169 | -1.50
+   -6   |   0.0028 |  0.0007  0.0372   |  0.0003  0.0252 | -1.23
+   -5   |   0.0057 |  0.0015  0.0513   |  0.0007  0.0378 | -0.97
+   -4   |   0.0113 |  0.0030  0.0712   |  0.0018  0.0566 | -0.73
+   -3   |   0.0226 |  0.0063  0.0997   |  0.0044  0.0849 | -0.51
+   -2   |   0.0452 |  0.0136  0.1417   |  0.0109  0.1280 | -0.32
+   -1   |   0.0904 |  0.0304  0.2043   |  0.0272  0.1943 | -0.16
+   +0   |   0.1809 |  0.0688  0.2962   |  0.0688  0.2963 | +0.00
+   +1   |   0.3617 |  0.1510  0.4234   |  0.1622  0.4374 | +0.10
+   +2   |   0.7235 |  0.3054  0.5832   |  0.3279  0.6024 | +0.10
+   +3   |   1.4470 |  0.5477  0.7606   |  0.6281  0.8095 | +0.20
+   +4   |   2.8940 |  0.8535  0.9305   |  0.9554  0.9795 | +0.16
+   +5   |   5.7880 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +6   |  11.5759 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +7   |  23.1518 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+   +8   |  46.3037 |  1.0000  1.0000   |  1.0000  1.0000 | +0.00
+  saturated red (exposed rgb = k*(1, 0.05, 0.05)), display rgb vanilla -> GT7:
+    -2 stops: (0.142 0.034 0.034) -> (0.122 0.000 0.019)
+    +0 stops: (0.296 0.064 0.064) -> (0.273 0.040 0.053)
+    +2 stops: (0.583 0.126 0.126) -> (0.587 0.115 0.128)
+    +4 stops: (0.931 0.262 0.262) -> (1.000 0.287 0.271)
+    +6 stops: (1.000 0.528 0.528) -> (1.000 0.703 0.569)
+    +8 stops: (1.000 0.877 0.877) -> (1.000 1.000 1.000)
+  PTDE GPU vs CPU (shoulder 0.00, bleach 0.0): max |error| 6.88e-08 (gamma-encoded; 8-bit step 3.9e-3), 25938 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.10, bleach 0.0): max |error| 6.88e-08 (gamma-encoded; 8-bit step 3.9e-3), 24950 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.00, bleach 2.0): max |error| 3.18e-07 (gamma-encoded; 8-bit step 3.9e-3), 30368 channels at 1.0, non-finite 0
+  PTDE GPU vs CPU (shoulder 0.25, bleach 4.0): max |error| 5.49e-07 (gamma-encoded; 8-bit step 3.9e-3), 29001 channels at 1.0, non-finite 0
+  PTDE mid-grey gain G 2.3681 (vanilla Hable W=4: curve(G*0.18) = 0.18). Greys, display (gamma) values:
+  stops vs parity | exposed | vanilla | PTDE   | PTDE-vanilla
+   -6             |  0.0066 | 0.0553  | 0.0692 | +0.0138
+   -5             |  0.0133 | 0.0769  | 0.0948 | +0.0179
+   -4             |  0.0266 | 0.1081  | 0.1299 | +0.0218
+   -3             |  0.0531 | 0.1541  | 0.1780 | +0.0239
+   -2             |  0.1062 | 0.2227  | 0.2439 | +0.0212
+   -1             |  0.2125 | 0.3225  | 0.3342 | +0.0117
+   +0             |  0.4250 | 0.4580  | 0.4580 | +0.0000
+   +1             |  0.8499 | 0.6237  | 0.6277 | +0.0040
+   +2             |  1.6999 | 0.8018  | 0.8601 | +0.0583
+   +3             |  3.3997 | 0.9661  | 1.0000 | +0.0339
+   +4             |  6.7995 | 1.0000  | 1.0000 | +0.0000
+  mid-grey parity: |PTDE - vanilla| at exposed 0.18*G = 3.56e-05 (display 0.4580)
+  +3 stops: PTDE 1.0000 (clipped), vanilla 0.9661 (shoulder)
+  cyan sky (0.35, 0.8, 1), brightest channel at exposed 0.18*G*2^s, display rgb vanilla -> PTDE | PTDE bleach 2:
+    -2: (0.128 0.198 0.224) -> (0.152 0.221 0.245) | (0.152 0.221 0.245)
+    -1: (0.184 0.287 0.324) -> (0.208 0.302 0.335) | (0.208 0.302 0.335)
+    +0: (0.267 0.411 0.460) -> (0.285 0.414 0.460) | (0.285 0.414 0.460)
+    +1: (0.385 0.568 0.626) -> (0.390 0.568 0.630) | (0.390 0.568 0.630)
+    +2: (0.536 0.745 0.804) -> (0.535 0.778 0.863) | (0.535 0.778 0.863)
+    +3: (0.711 0.917 0.968) -> (0.733 1.000 1.000) | (0.898 1.000 1.000)
+    +4: (0.886 1.000 1.000) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    +5: (1.000 1.000 1.000) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    first stop where PTDE is white and vanilla still tinted: +4
+  warm glow (1, 0.55, 0.25), brightest channel at exposed 0.18*G*2^s, display rgb vanilla -> PTDE | PTDE bleach 2:
+    -2: (0.223 0.163 0.109) -> (0.244 0.186 0.130) | (0.244 0.186 0.130)
+    -1: (0.323 0.235 0.155) -> (0.334 0.255 0.179) | (0.334 0.255 0.179)
+    +0: (0.458 0.340 0.224) -> (0.458 0.350 0.245) | (0.458 0.350 0.245)
+    +1: (0.624 0.481 0.324) -> (0.628 0.480 0.335) | (0.628 0.480 0.335)
+    +2: (0.802 0.650 0.460) -> (0.860 0.657 0.460) | (0.860 0.657 0.460)
+    +3: (0.966 0.828 0.626) -> (1.000 0.901 0.630) | (1.000 1.000 0.826)
+    +4: (1.000 0.988 0.804) -> (1.000 1.000 0.863) | (1.000 1.000 1.000)
+    +5: (1.000 1.000 0.968) -> (1.000 1.000 1.000) | (1.000 1.000 1.000)
+    first stop where PTDE is white and vanilla still tinted: +5
+  Mode=0 + Curve=2 (game bloom + shafts before the gain): 0 bad channels, 72366 raised
+  exposure ramps monotonic (vanilla, PTDE, shoulder 0.1, bleach 2, shoulder 0.5 + bleach 10): 0 decreasing steps
+  wrote D:/SteamLibrary/steamapps/common/DARK SOULS REMASTERED/dsrr shader mod/ptde_tone/ptde_ramp_warp.bmp (512x1056)
+
+ALL CHECKS PASSED

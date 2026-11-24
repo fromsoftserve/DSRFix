@@ -1,0 +1,55 @@
+# large data / snapshots (not source)
+metal_roughness_patch/original/
+metal_roughness_patch/build/
+metal_roughness_patch/work/
+rc4_backup/
+*_backup/
+*_backup_*/
+__pycache__/
+*.pyc
+# release payload (generated)
+release/
+package/
+# bonfire_port (bonfire-port.md): extracted effects, built variant, compiled tool
+bonfire_port/work/
+bonfire_port/build/
+bonfire_port/fxr1tool/bin/
+bonfire_port/fxr1tool/obj/
+# drawparam_compare (drawparam-ptde-vs-dsr.md): extracted params, disassembly, generated diffs, staged bundles
+drawparam_compare/raw/
+drawparam_compare/shaders/
+drawparam_compare/out/
+drawparam_compare/staging*/
+drawparam_current_*/
+# lightmap_removal (lightmap-removal.md): live-file backups, staged files, scratch tools, 17 MB generated audit
+lightmap_removal/backup/
+lightmap_removal/staging*/
+lightmap_removal/scratch/
+lightmap_removal/audit.json
+# m13_spec_audit (m13-spec-audit.md): staged textures, previews, disassembly dumps
+m13_spec_audit/staging*/
+m13_spec_audit/previews/
+m13_spec_audit/asm_*/
+# bonfire_port variant builds (build_<variant>/), game texture fixes, scratch work folders
+bonfire_port/build_*/
+wallwhite_fix/map/
+work_*/
+# backup copies of scripts and raw game logs
+*.pre_*
+*_log_20*.txt
+# msb_pillar_fix (map-profiles.md): built MSB and its pre-install backup (game data, rebuilt by build_merge.py)
+msb_pillar_fix/*.msb
+msb_pillar_fix/backup/
+# 2026-11-24 feature folders: game-file backups, staged/built archives, generated work reports (scripts + md are tracked)
+armor_spec_audit/work/
+armor_spec_audit/staged*/
+armor_spec_audit/backup*/
+chr_albedo_fix/*/
+!chr_albedo_fix/*.py
+queen_floor_spec_test/
+skin_sss/build/
+skin_sss/backup/
+sss_test/
+player_cloth/build/
+player_cloth/backup/
+light_match/**/backup/

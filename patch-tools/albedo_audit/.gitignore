@@ -1,0 +1,9 @@
+cache/
+staging/
+sheets/
+*.png
+*.dds
+asm/
+__pycache__/
+staging_firelink/
+staging_all/

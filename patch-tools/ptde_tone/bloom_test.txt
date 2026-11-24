@@ -1,0 +1,36 @@
+
+[hardware]
+  bright: depth rate (alpha) = shipped program               ok    max |diff| 0.00e+00
+  bright: shipped program = CPU vanilla model (sanity)       ok    max |diff| 5.96e-08
+  bright: RGB = CPU PTDE model                               ok    max |diff| 3.58e-07
+  bright: threshold >= 1 passes nothing (clipped input)      ok    max 0.00e+00
+  composite vanilla curve: zero weights = default permutation (memcmp) ok    
+  composite vanilla curve: out - out(no bloom) = w*bloom (display) ok    max |err| 5.96e-08 (w 0.3600)
+  composite GT7: zero weights = default permutation (memcmp) ok    
+  composite GT7: out - out(no bloom) = w*bloom (display)     ok    max |err| 5.96e-08 (w 0.3600)
+  composite PTDE (Curve=2): zero weights = default permutation (memcmp) ok    
+  composite PTDE (Curve=2): out - out(no bloom) = w*bloom (display) ok    max |err| 5.96e-08 (w 0.3600)
+  blur H: flat input keeps the kernel gain                   ok    got 0.73111 want 0.73111
+  blur V: flat input keeps the kernel gain                   ok    got 0.73111 want 0.73111
+  blur H: impulse sigma = k * game sigma (texels)            ok    got 7.088 want 7.165 (k 2.50)
+  blur V: impulse sigma = k * game sigma                     ok    got 5.676 want 5.732 (k 2.00)
+  blur k=1 refit vs shipped FRPG_Fil_Bloom                   info  max |diff| 0.0090 of peak 0.2660 (the DLL keeps the game's program at k = 1)
+
+[WARP]
+  bright: depth rate (alpha) = shipped program               ok    max |diff| 0.00e+00
+  bright: shipped program = CPU vanilla model (sanity)       ok    max |diff| 0.00e+00
+  bright: RGB = CPU PTDE model                               ok    max |diff| 3.58e-07
+  bright: threshold >= 1 passes nothing (clipped input)      ok    max 0.00e+00
+  composite vanilla curve: zero weights = default permutation (memcmp) ok    
+  composite vanilla curve: out - out(no bloom) = w*bloom (display) ok    max |err| 5.96e-08 (w 0.3600)
+  composite GT7: zero weights = default permutation (memcmp) ok    
+  composite GT7: out - out(no bloom) = w*bloom (display)     ok    max |err| 5.96e-08 (w 0.3600)
+  composite PTDE (Curve=2): zero weights = default permutation (memcmp) ok    
+  composite PTDE (Curve=2): out - out(no bloom) = w*bloom (display) ok    max |err| 5.96e-08 (w 0.3600)
+  blur H: flat input keeps the kernel gain                   ok    got 0.73111 want 0.73111
+  blur V: flat input keeps the kernel gain                   ok    got 0.73111 want 0.73111
+  blur H: impulse sigma = k * game sigma (texels)            ok    got 7.088 want 7.165 (k 2.50)
+  blur V: impulse sigma = k * game sigma                     ok    got 5.676 want 5.732 (k 2.00)
+  blur k=1 refit vs shipped FRPG_Fil_Bloom                   info  max |diff| 0.0090 of peak 0.2660 (the DLL keeps the game's program at k = 1)
+
+ALL BLOOM CHECKS PASSED

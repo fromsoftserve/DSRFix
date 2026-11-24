@@ -1,0 +1,7 @@
+EXPORTS
+    DSRDLAA_D3D11CreateDevice
+    DSRDLAA_D3D11CreateDeviceAndSwapChain
+    DSRDLAA_CreateDXGIFactory
+    DSRDLAA_CreateDXGIFactory1
+    DSRDLAA_CreateDXGIFactory2
+    DSRDLAA_DXGIGetDebugInterface1

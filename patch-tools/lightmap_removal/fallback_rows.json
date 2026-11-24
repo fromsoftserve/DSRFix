@@ -1,0 +1,495 @@
+[
+ {
+  "file": "a10/m10_FogBank.param",
+  "row": 12,
+  "dsr_name": "B1拠点",
+  "ptde_name": "B1拠点",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 9,
+   "Object": 1
+  },
+  "diff": {
+   "fogEndZ": [
+    227,
+    180
+   ],
+   "degRotW": [
+    49,
+    90
+   ],
+   "colR": [
+    48,
+    132
+   ],
+   "colG": [
+    53,
+    144
+   ],
+   "colB": [
+    62,
+    146
+   ],
+   "colA": [
+    188,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_FogBank.param",
+  "row": 22,
+  "dsr_name": "B2基本(拠点)_1",
+  "ptde_name": "B2中景(拠点)",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 4
+  },
+  "diff": {
+   "fogBeginZ": [
+    -150,
+    -40
+   ],
+   "fogEndZ": [
+    70,
+    400
+   ],
+   "degRotW": [
+    65,
+    40
+   ],
+   "colR": [
+    90,
+    151
+   ],
+   "colG": [
+    110,
+    174
+   ],
+   "colB": [
+    110,
+    181
+   ],
+   "colA": [
+    0,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_FogBank.param",
+  "row": 23,
+  "dsr_name": "B2遠景(拠点)",
+  "ptde_name": "B2遠景(拠点)",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 8
+  },
+  "diff": {
+   "fogEndZ": [
+    2945,
+    80
+   ],
+   "degRotW": [
+    55,
+    30
+   ],
+   "colR": [
+    127,
+    146
+   ],
+   "colG": [
+    127,
+    209
+   ],
+   "colB": [
+    99,
+    209
+   ],
+   "colA": [
+    243,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_FogBank.param",
+  "row": 45,
+  "dsr_name": "B1基本_1",
+  "ptde_name": "PolyG-",
+  "ptde_row_used_in_ptde": false,
+  "dsr_refs": {
+   "MapPiece": 3
+  },
+  "diff": {
+   "fogBeginZ": [
+    0,
+    50
+   ],
+   "degRotW": [
+    33,
+    100
+   ],
+   "colR": [
+    32,
+    255
+   ],
+   "colG": [
+    67,
+    255
+   ],
+   "colB": [
+    87,
+    255
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_LightScatteringBank.param",
+  "row": 22,
+  "dsr_name": "B2中景",
+  "ptde_name": "B2中景",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 4
+  },
+  "diff": {
+   "sunR": [
+    160,
+    125
+   ],
+   "sunB": [
+    235,
+    255
+   ],
+   "sunA": [
+    150,
+    300
+   ],
+   "lsHGg": [
+    0.20000000298023224,
+    0.4000000059604645
+   ],
+   "lsBetaMie": [
+    0.699999988079071,
+    0.6999999284744263
+   ],
+   "blendCoef": [
+    50,
+    30
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_LightScatteringBank.param",
+  "row": 23,
+  "dsr_name": "B2天球",
+  "ptde_name": "B2天球",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 8
+  },
+  "diff": {
+   "sunR": [
+    0,
+    200
+   ],
+   "sunG": [
+    87,
+    240
+   ],
+   "sunB": [
+    163,
+    255
+   ],
+   "sunA": [
+    1036,
+    350
+   ],
+   "lsHGg": [
+    0.9900000095367432,
+    0.6000000238418579
+   ],
+   "lsBetaRay": [
+    10.0,
+    0.10000000149011612
+   ],
+   "lsBetaMie": [
+    0.0,
+    0.49999991059303284
+   ],
+   "blendCoef": [
+    60,
+    70
+   ]
+  }
+ },
+ {
+  "file": "a10/m10_LightScatteringBank.param",
+  "row": 45,
+  "dsr_name": "B1基本_1",
+  "ptde_name": "",
+  "ptde_row_used_in_ptde": false,
+  "dsr_refs": {
+   "MapPiece": 3
+  },
+  "diff": {
+   "sunRotX": [
+    58,
+    0
+   ],
+   "sunRotY": [
+    -19,
+    0
+   ],
+   "distanceMul": [
+    230,
+    100
+   ],
+   "sunR": [
+    245,
+    255
+   ],
+   "sunG": [
+    245,
+    255
+   ],
+   "sunA": [
+    75,
+    100
+   ],
+   "lsHGg": [
+    0.6600000262260437,
+    0.5
+   ],
+   "lsBetaRay": [
+    7.0,
+    0.10000000149011612
+   ],
+   "lsBetaMie": [
+    0.699999988079071,
+    0.0
+   ],
+   "blendCoef": [
+    65,
+    100
+   ],
+   "reflectanceR": [
+    195,
+    255
+   ],
+   "reflectanceG": [
+    210,
+    255
+   ]
+  }
+ },
+ {
+  "file": "a11/m11_FogBank.param",
+  "row": 3,
+  "dsr_name": "B0遠景",
+  "ptde_name": "B0遠景",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 1
+  },
+  "diff": {
+   "degRotW": [
+    142,
+    100
+   ],
+   "colR": [
+    130,
+    100
+   ],
+   "colG": [
+    150,
+    107
+   ],
+   "colB": [
+    150,
+    107
+   ],
+   "colA": [
+    129,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a14/m14_FogBank.param",
+  "row": 9,
+  "dsr_name": "B0天球",
+  "ptde_name": "B0天球",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 20
+  },
+  "diff": {
+   "fogEndZ": [
+    809,
+    900
+   ],
+   "degRotW": [
+    175,
+    60
+   ],
+   "colR": [
+    122,
+    145
+   ],
+   "colG": [
+    135,
+    151
+   ],
+   "colA": [
+    84,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a14/m14_FogBank.param",
+  "row": 20,
+  "dsr_name": "B0影街_1",
+  "ptde_name": "B0天球",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 1
+  },
+  "diff": {
+   "fogBeginZ": [
+    -20,
+    0
+   ],
+   "fogEndZ": [
+    430,
+    100
+   ],
+   "colR": [
+    65,
+    59
+   ],
+   "colG": [
+    60,
+    66
+   ],
+   "colB": [
+    70,
+    64
+   ],
+   "colA": [
+    482,
+    100
+   ]
+  }
+ },
+ {
+  "file": "a14/m14_LightScatteringBank.param",
+  "row": 9,
+  "dsr_name": "B0天球",
+  "ptde_name": "B0天球",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 21
+  },
+  "diff": {
+   "distanceMul": [
+    1000,
+    100
+   ],
+   "sunR": [
+    100,
+    175
+   ],
+   "sunG": [
+    100,
+    175
+   ],
+   "sunB": [
+    67,
+    115
+   ],
+   "sunA": [
+    259,
+    300
+   ],
+   "lsHGg": [
+    0.32100000977516174,
+    2.9802322387695312e-08
+   ],
+   "lsBetaRay": [
+    1.7829999923706055,
+    0.10000000149011612
+   ],
+   "lsBetaMie": [
+    0.46299999952316284,
+    0.009999999776482582
+   ],
+   "blendCoef": [
+    50,
+    100
+   ],
+   "reflectanceA": [
+    100,
+    80
+   ]
+  }
+ },
+ {
+  "file": "a14/m14_LightScatteringBank.param",
+  "row": 20,
+  "dsr_name": "B0天球",
+  "ptde_name": "B0天球",
+  "ptde_row_used_in_ptde": true,
+  "dsr_refs": {
+   "MapPiece": 1
+  },
+  "diff": {
+   "distanceMul": [
+    19,
+    5
+   ],
+   "sunR": [
+    255,
+    230
+   ],
+   "sunG": [
+    255,
+    245
+   ],
+   "sunA": [
+    880,
+    300
+   ],
+   "lsHGg": [
+    -0.009999999776482582,
+    0.10000000149011612
+   ],
+   "lsBetaRay": [
+    0.0,
+    5.0
+   ],
+   "lsBetaMie": [
+    1.0,
+    0.5
+   ],
+   "blendCoef": [
+    32,
+    50
+   ],
+   "reflectanceR": [
+    255,
+    220
+   ],
+   "reflectanceG": [
+    255,
+    225
+   ],
+   "reflectanceA": [
+    97,
+    100
+   ]
+  }
+ }
+]

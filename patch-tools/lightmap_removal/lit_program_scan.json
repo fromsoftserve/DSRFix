@@ -1,0 +1,4127 @@
+{
+ "bundle": "D:\\SteamLibrary\\steamapps\\common\\DARK SOULS REMASTERED\\shader\\FRPG_FlverPBL_fpo_DX11.shaderbnd.dcx",
+ "md5": "4cc02aca7d73686be712eeb9b464e486",
+ "counts": {
+  "HemDir3 lightmap=True": 192,
+  "HemEnv lightmap=False": 660,
+  "HemEnv lightmap=True": 12,
+  "Non lightmap=True": 48,
+  "other lightmap=False": 9,
+  "other lightmap=True": 35
+ },
+ "still_lit": [
+  "FRPG_DeferredDisney_DifSpcBmpLit.fpo",
+  "FRPG_DeferredDisney_DifSpcBmpLitMul.fpo",
+  "FRPG_DeferredDisney_DifSpc___Lit.fpo",
+  "FRPG_DeferredDisney_DifSpc___LitMul.fpo",
+  "FRPG_DeferredDisney_Dif___BmpLit.fpo",
+  "FRPG_DeferredDisney_Dif___BmpLitMul.fpo",
+  "FRPG_DeferredDisney_Dif______Lit.fpo",
+  "FRPG_DeferredDisney_Dif______LitMul.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3.fpo",
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3.fpo",
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3.fpo",
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc___MulLit____HemDir3.fpo",
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvAlp.fpo",
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerpAlp.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvAlp.fpo",
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerpAlp.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemDir3.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntS.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntSS.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemEnvAlp.fpo",
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerpAlp.fpo",
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3.fpo",
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3.fpo",
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3.fpo",
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3.fpo",
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3.fpo",
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3.fpo",
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntS.fpo",
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3.fpo",
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3.fpo",
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif______MulLit____HemDir3.fpo",
+  "FRPG_Gst_Dif______MulLit____HemDir3PntS.fpo",
+  "FRPG_Gst_Dif______MulLit____HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif______MulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif_________LitCsd_HemDir3.fpo",
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif_________LitSdw_HemDir3.fpo",
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntS.fpo",
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Gst_Dif_________Lit____HemDir3.fpo",
+  "FRPG_Gst_Dif_________Lit____HemDir3PntS.fpo",
+  "FRPG_Gst_Dif_________Lit____HemDir3PntSS.fpo",
+  "FRPG_Gst_Dif_________Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitCsd_Non.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLitSdw_Non.fpo",
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmpMulLit____Non.fpo",
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitCsd_Non.fpo",
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmp___LitSdw_Non.fpo",
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3.fpo",
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpcBmp___Lit____Non.fpo",
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3.fpo",
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc___MulLitCsd_Non.fpo",
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3.fpo",
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc___MulLitSdw_Non.fpo",
+  "FRPG_Phn_DifSpc___MulLit____HemDir3.fpo",
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc___MulLit____Non.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvAlp.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpAlp.fpo",
+  "FRPG_Phn_DifSpc______LitCsd_Non.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvAlp.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpAlp.fpo",
+  "FRPG_Phn_DifSpc______LitSdw_Non.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemDir3.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntS.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntSS.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemEnvAlp.fpo",
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpAlp.fpo",
+  "FRPG_Phn_DifSpc______Lit____Non.fpo",
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3.fpo",
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitCsd_Non.fpo",
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3.fpo",
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLitSdw_Non.fpo",
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3.fpo",
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___BmpMulLit____Non.fpo",
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3.fpo",
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitCsd_Non.fpo",
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3.fpo",
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___Bmp___LitSdw_Non.fpo",
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3.fpo",
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntS.fpo",
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif___Bmp___Lit____Non.fpo",
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3.fpo",
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif______MulLitCsd_Non.fpo",
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3.fpo",
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif______MulLitSdw_Non.fpo",
+  "FRPG_Phn_Dif______MulLit____HemDir3.fpo",
+  "FRPG_Phn_Dif______MulLit____HemDir3PntS.fpo",
+  "FRPG_Phn_Dif______MulLit____HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif______MulLit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif______MulLit____Non.fpo",
+  "FRPG_Phn_Dif_________LitCsd_HemDir3.fpo",
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif_________LitCsd_Non.fpo",
+  "FRPG_Phn_Dif_________LitSdw_HemDir3.fpo",
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntS.fpo",
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif_________LitSdw_Non.fpo",
+  "FRPG_Phn_Dif_________Lit____HemDir3.fpo",
+  "FRPG_Phn_Dif_________Lit____HemDir3PntS.fpo",
+  "FRPG_Phn_Dif_________Lit____HemDir3PntSS.fpo",
+  "FRPG_Phn_Dif_________Lit____HemDir3PntSSSS.fpo",
+  "FRPG_Phn_Dif_________Lit____Non.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLitCsd.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_Non.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLitSdw.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_Non.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLit___.fpo",
+  "FRPG_Sfx_DifSpcBmpMulLit____Non.fpo",
+  "FRPG_Sfx_DifSpcBmp___LitCsd.fpo",
+  "FRPG_Sfx_DifSpcBmp___LitCsd_Non.fpo",
+  "FRPG_Sfx_DifSpcBmp___LitSdw.fpo",
+  "FRPG_Sfx_DifSpcBmp___LitSdw_Non.fpo",
+  "FRPG_Sfx_DifSpcBmp___Lit___.fpo",
+  "FRPG_Sfx_DifSpcBmp___Lit____Non.fpo",
+  "FRPG_Sfx_DifSpc___MulLitCsd.fpo",
+  "FRPG_Sfx_DifSpc___MulLitCsd_Non.fpo",
+  "FRPG_Sfx_DifSpc___MulLitSdw.fpo",
+  "FRPG_Sfx_DifSpc___MulLitSdw_Non.fpo",
+  "FRPG_Sfx_DifSpc___MulLit___.fpo",
+  "FRPG_Sfx_DifSpc___MulLit____Non.fpo",
+  "FRPG_Sfx_DifSpc______LitCsd.fpo",
+  "FRPG_Sfx_DifSpc______LitCsd_Non.fpo",
+  "FRPG_Sfx_DifSpc______LitSdw.fpo",
+  "FRPG_Sfx_DifSpc______LitSdw_Non.fpo",
+  "FRPG_Sfx_DifSpc______Lit___.fpo",
+  "FRPG_Sfx_DifSpc______Lit____Non.fpo",
+  "FRPG_Sfx_Dif___BmpMulLitCsd_Non.fpo",
+  "FRPG_Sfx_Dif___BmpMulLitSdw_Non.fpo",
+  "FRPG_Sfx_Dif___BmpMulLit____Non.fpo",
+  "FRPG_Sfx_Dif___Bmp___LitCsd.fpo",
+  "FRPG_Sfx_Dif___Bmp___LitCsd_Non.fpo",
+  "FRPG_Sfx_Dif___Bmp___LitSdw.fpo",
+  "FRPG_Sfx_Dif___Bmp___LitSdw_Non.fpo",
+  "FRPG_Sfx_Dif___Bmp___Lit___.fpo",
+  "FRPG_Sfx_Dif___Bmp___Lit____Non.fpo",
+  "FRPG_Sfx_Dif______MulLitCsd_Non.fpo",
+  "FRPG_Sfx_Dif______MulLitSdw_Non.fpo",
+  "FRPG_Sfx_Dif______MulLit____Non.fpo",
+  "FRPG_Sfx_Dif_________LitCsd.fpo",
+  "FRPG_Sfx_Dif_________LitCsd_Non.fpo",
+  "FRPG_Sfx_Dif_________LitSdw.fpo",
+  "FRPG_Sfx_Dif_________LitSdw_Non.fpo",
+  "FRPG_Sfx_Dif_________Lit___.fpo",
+  "FRPG_Sfx_Dif_________Lit____Non.fpo",
+  "FRPG_Snow_LitCsd.fpo",
+  "FRPG_Snow_LitCsdPntS.fpo",
+  "FRPG_Snow_LitCsdPntSS.fpo",
+  "FRPG_Snow_LitCsdPntSSSS.fpo",
+  "FRPG_Snow_LitNcs.fpo",
+  "FRPG_Snow_LitNcsPntS.fpo",
+  "FRPG_Snow_LitNcsPntSS.fpo",
+  "FRPG_Snow_LitNcsPntSSSS.fpo",
+  "FRPG_Snow_Lit___.fpo"
+ ],
+ "programs": {
+  "FRPG_DeferredDisney_DifSpcBmpLit.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_DifSpcBmpLitMul.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_DifSpc___Lit.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_DifSpc___LitMul.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_Dif___BmpLit.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_Dif___BmpLitMul.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_Dif______Lit.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_DeferredDisney_Dif______LitMul.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmpMulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpcBmp___Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc___MulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_DifSpc______Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___BmpMulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif___Bmp___Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif______MulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Gst_Dif_________Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmpMulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpcBmp___Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc___MulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_DifSpc______Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___BmpMulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif___Bmp___Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif______MulLit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif______MulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Phn_Dif_________Lit____HemDir3.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________Lit____HemDir3PntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________Lit____HemDir3PntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________Lit____HemDir3PntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "HemDir3"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpAlp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvLerpSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvParallax.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvPntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvPntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____HemEnvSubsurf.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Phn_Dif_________Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmpMulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpcBmp___Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc___MulLit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc___MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc___MulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_DifSpc______Lit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_DifSpc______Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_DifSpc______Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit___.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___BmpMulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif___Bmp___Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif______MulLit___.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif______MulLit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif______MulLit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif_________LitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif_________LitCsd_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitCsd_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitCsd_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitCsd_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitCsd_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif_________LitSdw.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif_________LitSdw_HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitSdw_HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitSdw_HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitSdw_HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________LitSdw_Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Sfx_Dif_________Lit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Sfx_Dif_________Lit____HemEnv.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________Lit____HemEnvLerp.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________Lit____HemEnvLerpPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________Lit____HemEnvPntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "HemEnv"
+  },
+  "FRPG_Sfx_Dif_________Lit____Non.fpo": {
+   "t6_sample": 1,
+   "lighting": "Non"
+  },
+  "FRPG_Snow_LitCsd.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitCsdPntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitCsdPntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitCsdPntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitNcs.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitNcsPntS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitNcsPntSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_LitNcsPntSSSS.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_Lit___.fpo": {
+   "t6_sample": 1,
+   "lighting": "other"
+  },
+  "FRPG_Snow_Lit___PntS.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Snow_Lit___PntSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  },
+  "FRPG_Snow_Lit___PntSSSS.fpo": {
+   "t6_sample": 0,
+   "lighting": "other"
+  }
+ }
+}

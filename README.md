@@ -67,5 +67,6 @@ The output goes to `bin/Release/`.
 - AMD FidelityFX (SSSR, CAS) © AMD, MIT.
 - Dear ImGui © Omar Cornut, MIT.
 - MinHook © Tsuda Kageyu, BSD-2-Clause.
+- CORTAO (Circular Occluder Ray-Traced Ambient Occlusion) © theagentd, MIT.
 - Dark Souls Re-Remastered content belongs to its authors.
 - DARK SOULS is © Bandai Namco Entertainment / FromSoftware. This is an unofficial fan mod.

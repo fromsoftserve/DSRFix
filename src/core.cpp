@@ -2384,6 +2384,8 @@ void InstallShadowHooks(ID3D11Device* device, ID3D11DeviceContext* context)
     menu::SetWriteListener([](const wchar_t* file, const wchar_t* section, const wchar_t*) { // [menu] End-key reload
         if (_wcsicmp(file, L"dsr_rc.ini") == 0 && _wcsicmp(section, L"RCMerge") == 0)
             rcmerge::RequestReload();
+        if (_wcsicmp(file, L"dsr_rc.ini") == 0 && _wcsicmp(section, L"AO") == 0)
+            ao::RequestReload();
         if (_wcsicmp(file, L"dsr_taa.ini") == 0)
             taa::RequestReload();
     });

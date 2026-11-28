@@ -48,11 +48,17 @@ PASSES = [
     ('rc_gather.hlsl', 'CSFillUp', 'cs_5_0', 'g_rcHistFillUp', ['RC_PASS_FILL_UP=1']),
     ('rc_gather.hlsl', 'VSDebug', 'vs_5_0', 'g_rcMergeDebugVS', ['RC_PASS_DEBUG=1']),
     ('rc_gather.hlsl', 'PSDebug', 'ps_5_0', 'g_rcMergeDebugPS', ['RC_PASS_DEBUG=1']),
-    # Stand-alone AO replacing the game's SSAO chain (docs/rc-ao-design.md)
+    # Stand-alone AO replacing the game's SSAO chain (docs/rc-ao-design.md, docs/cortao-integration.md)
     ('ao.hlsl', 'CSAoDepth', 'cs_5_0', 'g_aoDepth', ['AO_PASS_DEPTH=1']),
     ('ao.hlsl', 'CSAoMain', 'cs_5_0', 'g_aoMain', ['AO_PASS_MAIN=1']),
     ('ao.hlsl', 'CSAoBlur', 'cs_5_0', 'g_aoBlur', ['AO_PASS_BLUR=1']),
     ('ao.hlsl', 'CSAoBlur', 'cs_5_0', 'g_aoBlurSplit', ['AO_PASS_BLUR=1', 'AO_BLUR_SPLIT=1']),
+    ('cortao.hlsl', 'CSCortaoPrepass', 'cs_5_0', 'g_cortaoPrepass', ['CORTAO_PASS_PREPASS=1']),
+    ('cortao.hlsl', 'CSCortaoMain', 'cs_5_0', 'g_cortaoMain12',
+     ['CORTAO_PASS_MAIN=1', 'CORTAO_SAMPLE_COUNT=12', 'CORTAO_RAY_COUNT=16', 'CORTAO_OCCLUDER_LOOKUP_TABLE=1',
+      'CORTAO_DIRECT_OUTPUT=0']),
+    ('cortao.hlsl', 'CSCortaoFilter', 'cs_5_0', 'g_cortaoFilter5Sym',
+     ['CORTAO_PASS_FILTER=1', 'CORTAO_LARGE_FILTER=0', 'CORTAO_FILTER_SYMMETRY=1']),
     # Flicker-cause analysis (docs/rc-merge.md, debug view 10)
     ('rc_analysis.hlsl', 'CSAnalyze', 'cs_5_0', 'g_rcAnalyze', ['RC_PASS_ANALYZE=1']),
     ('rc_analysis.hlsl', 'VSAnalysisView', 'vs_5_0', 'g_rcAnalysisVS', ['RC_PASS_ANALYSIS_VIEW=1']),
@@ -60,7 +66,52 @@ PASSES = [
 ]
 
 
+def sync_cortao_shader_header():
+    """Regenerate include/cortao_shaders.h verbatim from shaders/rc/cortao.hlsl (<= 8 KB chunks)."""
+    src_path = os.path.join(HERE, 'cortao.hlsl')
+    hdr_path = os.path.normpath(os.path.join(HERE, '..', '..', 'include', 'cortao_shaders.h'))
+    with open(src_path, 'r', encoding='utf-8', newline='') as f:
+        src = f.read().replace('\r\n', '\n')
+    chunk_limit = 7800
+    chunks = []
+    cur = []
+    cur_len = 0
+    for line in src.splitlines(keepends=True):
+        if cur and cur_len + len(line) > chunk_limit:
+            chunks.append(''.join(cur))
+            cur = []
+            cur_len = 0
+        cur.append(line)
+        cur_len += len(line)
+    if cur:
+        chunks.append(''.join(cur))
+    parts = [
+        '#pragma once\n',
+        '// Embedded HLSL source for CORTAO v1.0.3 (generated verbatim from shaders/rc/cortao.hlsl).\n',
+        '// Split into <= 8 KB chunks to stay well below MSVC\'s 16,380-byte string literal limit (C2026).\n\n',
+        '#include <string>\n\n',
+        'namespace cortao\n{\ninline std::string ShaderSource()\n{\n',
+        '    static constexpr const char* kChunks[] = {\n',
+    ]
+    for c in chunks:
+        parts.append('        R"CORTAO_HLSL(' + c + ')CORTAO_HLSL",\n')
+    parts.append(
+        '    };\n'
+        '    std::string out;\n'
+        '    out.reserve(' + str(len(src) + 1) + ');\n'
+        '    for (const char* chunk : kChunks)\n'
+        '        out.append(chunk);\n'
+        '    return out;\n'
+        '}\n'
+        '} // namespace cortao\n'
+    )
+    with open(hdr_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(''.join(parts))
+    print(f'SYNC include/cortao_shaders.h ({len(chunks)} chunks, {len(src)} bytes)')
+
+
 def main():
+    sync_cortao_shader_header()
     os.makedirs(OUT, exist_ok=True)
     ok = True
     for src, entry, profile, var, defines in PASSES:

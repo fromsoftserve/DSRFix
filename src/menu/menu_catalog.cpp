@@ -139,6 +139,12 @@ constexpr ChoiceItem kTaaDebug[] = { { "Off", L"0" }, { "Velocity", L"1" }, { "C
 constexpr ChoiceItem kDofMode[] ={ { "Vanilla", L"0" }, { "PTDE-matched blur width", L"1" } };
 constexpr ChoiceItem kPcssDebug[] = { { "Off", L"0" }, { "Coverage (all PCSS pixels shadowed)", L"1" },
     { "Penumbra size", L"2" } };
+constexpr ChoiceItem kAoMode[] = { { "Vanilla (game SSAO)", L"0" }, { "GTAO (visibility bitmask)", L"1" },
+    { "CORTAO (circular occluder)", L"2" } };
+constexpr ChoiceItem kCortaoSamples[] = { { "4 (Minimal)", L"4" }, { "6 (Very low)", L"6" }, { "8 (Low)", L"8" },
+    { "12 (Medium, default)", L"12" }, { "16 (High)", L"16" }, { "24 (Very high)", L"24" }, { "32 (Ultra)", L"32" } };
+constexpr ChoiceItem kCortaoFilter[] = { { "Off", L"0" }, { "Fast 5-tap (default)", L"1" },
+    { "Large 13-tap", L"2" } };
 
 // ---------------------------------------------------------------------------------------------------- settings
 constexpr Setting kSettings[] = {
@@ -330,61 +336,96 @@ constexpr Setting kSettings[] = {
         "A camera jump of this many metres (teleport, load) clears the voxel grid.",
         kTraceIni, L"RCTrace", L"ResetDistance", R, 1.0f, 1000.0f, 1.0f, "%.0f m", L"50", true),
 
-    // ===== Ambient Occlusion: dsr_rc.ini [AO] (ao.cpp), all live: re-read every 120 frames (about 2 s)
-    B("ao.Enabled", kAO, "Ambient occlusion", "Mod AO",
-        "1 = the mod's full-resolution AO replaces the game's SSAO; 0 = the game's SSAO. Live, about 2 s.",
-        kRcIni, L"AO", L"Enabled", L, L"0"),
+    // ===== Ambient Occlusion: dsr_rc.ini [AO] (ao.cpp), live: immediate on menu write, else every 120 frames
+    C("ao.Enabled", kAO, "Ambient occlusion", "AO method",
+        "Vanilla = the game's built-in SSAO. GTAO = mod visibility-bitmask AO. CORTAO = Circular Occluder "
+        "Ray-Traced AO (physically based, slanted-surface accurate). Live.",
+        kRcIni, L"AO", L"Enabled", L, kAoMode, L"0"),
     F("ao.Power", kAO, "Ambient occlusion", "Intensity (power)",
-        "AO^Power: higher darkens creases and contact areas more than open ground. Live, about 2 s.",
+        "AO^Power: higher darkens creases and contact areas more than open ground (GTAO and CORTAO). Live.",
         kRcIni, L"AO", L"Power", L, 0.1f, 8.0f, 0.1f, "%.1f", L"1"),
     F("ao.Strength", kAO, "Ambient occlusion", "Strength",
-        "Blend from no AO (0) to full AO (1). Live, about 2 s.",
+        "Blend from no AO (0) to full AO (1) (GTAO and CORTAO). Live.",
         kRcIni, L"AO", L"Strength", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
     F("ao.Radius", kAO, "Ambient occlusion", "Radius",
-        "Distance in metres at which geometry still occludes. Live, about 2 s.",
+        "Distance in metres at which geometry still occludes (GTAO and CORTAO). Live.",
         kRcIni, L"AO", L"Radius", L, 0.05f, 20.0f, 0.05f, "%.2f m", L"1.5"),
     F("ao.FadeDistance", kAO, "Ambient occlusion", "Fade distance",
-        "AO fades out over the last quarter of this distance (m). 0 = no fade. Live, about 2 s.",
+        "AO fades out over the last quarter of this distance (m). 0 = no fade (GTAO and CORTAO). Live.",
         kRcIni, L"AO", L"FadeDistance", L, 0.0f, 1000.0f, 10.0f, "%.0f m", L"200"),
     B("ao.FamilyB", kAO, "Ambient occlusion", "AO on all materials",
-        "Also give AO to the material family that has none in vanilla (needs the matching shader bundle). "
-        "Live, about 2 s.",
+        "Also give AO to the material family that has none in vanilla (needs the matching shader bundle). Live.",
         kRcIni, L"AO", L"FamilyB", L, L"1"),
     F("ao.PlayerLight", kAO, "Player light", "Player light AO (diffuse)",
-        "How strongly AO darkens the player light's diffuse light (0 = off). Uses the mod AO or, with it off, the "
-        "game's SSAO. Needs the player-AO shader bundle and GI running. Live, about 2 s.",
+        "How strongly AO darkens the player light's diffuse light (0 = off). Uses the active AO (GTAO, CORTAO, or "
+        "the game's SSAO). Needs the player-AO shader bundle and GI running. Live.",
         kRcIni, L"AO", L"PlayerLight", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
     F("ao.PlayerLightSpec", kAO, "Player light", "Player light AO (specular)",
         "How strongly AO darkens the player light's specular highlights (0 = off). Needs the player-AO shader "
-        "bundle and GI running. Live, about 2 s.",
+        "bundle and GI running. Live.",
         kRcIni, L"AO", L"PlayerLightSpec", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.5"),
-    I("ao.Slices", kAO, "Quality", "Directions",
-        "Directions sampled per pixel. Cost is about directions x steps. Live, about 2 s.",
+    // CORTAO settings (active when AO method = CORTAO)
+    C("ao.CortaoSamples", kAO, "CORTAO", "Samples per pixel",
+        "Primary CORTAO quality/performance knob (compiled as an unrolled permutation). 12 is recommended. Live.",
+        kRcIni, L"AO", L"CortaoSamples", L, kCortaoSamples, L"12"),
+    C("ao.CortaoFilter", kAO, "CORTAO", "Spatial prefilter",
+        "Depth-slope and normal-aware sparse prefilter designed to feed TAA / DLAA. Fast 5-tap is recommended. Live.",
+        kRcIni, L"AO", L"CortaoFilter", L, kCortaoFilter, L"1"),
+    B("ao.CortaoTemporal", kAO, "CORTAO", "Temporal jitter",
+        "Randomize the sample pattern each frame for TAA/DLAA denoising. Disable if playing without temporal AA. Live.",
+        kRcIni, L"AO", L"CortaoTemporal", L, L"1"),
+    B("ao.CortaoFilterSymmetry", kAO, "CORTAO", "Symmetrical filter weights",
+        "Enforce symmetric kernel weights to keep contact shadows sharp (slightly more noise near edges). Live.",
+        kRcIni, L"AO", L"CortaoFilterSymmetry", L, L"1", true),
+    F("ao.CortaoMaxScreenRadius", kAO, "CORTAO", "Max screen radius",
+        "Cap on CORTAO's sampling radius as a fraction of screen height (0.10-0.25 recommended). Live.",
+        kRcIni, L"AO", L"CortaoMaxScreenRadius", L, 0.01f, 0.50f, 0.01f, "%.2f", L"0.20", true),
+    F("ao.CortaoMipBias", kAO, "CORTAO", "Packed depth mip bias",
+        "Mip level bias when sampling the packed depth/normal pyramid (-4 default; lower = sharper, slower). Live.",
+        kRcIni, L"AO", L"CortaoMipBias", L, -8.0f, 0.0f, 0.25f, "%.2f", L"-4.0", true),
+    F("ao.CortaoSlopeCompensation", kAO, "CORTAO", "Max slope compensation",
+        "Max occluder enlargement on grazing surfaces (4 default; 1 disables compensation). Live.",
+        kRcIni, L"AO", L"CortaoSlopeCompensation", L, 1.0f, 16.0f, 0.5f, "%.1f", L"4.0", true),
+    F("ao.CortaoBackfaceThreshold", kAO, "CORTAO", "Backface threshold",
+        "Heuristic threshold separating front-facing and back-facing occluders (0.5 default). Live.",
+        kRcIni, L"AO", L"CortaoBackfaceThreshold", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.5", true),
+    F("ao.CortaoBackfaceBoost", kAO, "CORTAO", "Backface boost",
+        "Boosts backface occluder radii to reduce light leaking through thin walls (0 = most accurate, 1 = higher contrast). Live.",
+        kRcIni, L"AO", L"CortaoBackfaceBoost", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.0", true),
+    F("ao.CortaoFilterDepthSens", kAO, "CORTAO", "Filter depth sensitivity",
+        "Higher values blur less across depth discontinuities (512 default; 0 disables depth test). Live.",
+        kRcIni, L"AO", L"CortaoFilterDepthSens", L, 0.0f, 2048.0f, 16.0f, "%.0f", L"512", true),
+    F("ao.CortaoFilterNormalSens", kAO, "CORTAO", "Filter normal sensitivity",
+        "Higher values blur less across normal creases (128 default; 0 disables normal test). Live.",
+        kRcIni, L"AO", L"CortaoFilterNormalSens", L, 0.0f, 512.0f, 8.0f, "%.0f", L"128", true),
+    // GTAO settings (active when AO method = GTAO)
+    I("ao.Slices", kAO, "GTAO quality", "Directions",
+        "GTAO: directions sampled per pixel. Cost is about directions x steps. Live.",
         kRcIni, L"AO", L"Slices", L, 1.0f, 8.0f, 1.0f, L"2", true),
-    I("ao.Steps", kAO, "Quality", "Steps",
-        "Samples per side of each direction. Live, about 2 s.",
+    I("ao.Steps", kAO, "GTAO quality", "Steps",
+        "GTAO: samples per side of each direction. Live.",
         kRcIni, L"AO", L"Steps", L, 1.0f, 32.0f, 1.0f, L"4", true),
-    F("ao.MaxRadius", kAO, "Quality", "Max screen radius",
-        "Cap on the AO radius as a fraction of screen height (limits it close to the camera). Live, about 2 s.",
+    F("ao.MaxRadius", kAO, "GTAO quality", "Max screen radius",
+        "GTAO: cap on the AO radius as a fraction of screen height (limits it close to the camera). Live.",
         kRcIni, L"AO", L"MaxRadius", L, 0.01f, 1.0f, 0.01f, "%.2f", L"0.35", true),
-    F("ao.ThicknessMin", kAO, "Quality", "Occluder thickness",
-        "Assumed occluder thickness in metres (plus Thickness scale x depth). Live, about 2 s.",
+    F("ao.ThicknessMin", kAO, "GTAO quality", "Occluder thickness",
+        "GTAO: assumed occluder thickness in metres (plus Thickness scale x depth). Live.",
         kRcIni, L"AO", L"ThicknessMin", L, 0.0f, 2.0f, 0.01f, "%.2f m", L"0.15", true),
-    F("ao.ThicknessScale", kAO, "Quality", "Thickness scale",
-        "Extra occluder thickness per metre of depth. Live, about 2 s.",
+    F("ao.ThicknessScale", kAO, "GTAO quality", "Thickness scale",
+        "GTAO: extra occluder thickness per metre of depth. Live.",
         kRcIni, L"AO", L"ThicknessScale", L, 0.0f, 0.5f, 0.005f, "%.3f", L"0.03", true),
-    F("ao.BlurTolerance", kAO, "Quality", "Blur depth tolerance",
-        "Relative depth difference at which the depth-aware blur stops mixing pixels. Live, about 2 s.",
+    F("ao.BlurTolerance", kAO, "GTAO quality", "Blur depth tolerance",
+        "GTAO: relative depth difference at which the depth-aware blur stops mixing pixels. Live.",
         kRcIni, L"AO", L"BlurTolerance", L, 0.001f, 1.0f, 0.005f, "%.3f", L"0.05", true),
-    F("ao.MipOffset", kAO, "Quality", "Depth mip offset",
-        "Far samples read coarser depth (faster). 32 = always full-resolution depth. Live, about 2 s.",
+    F("ao.MipOffset", kAO, "GTAO quality", "Depth mip offset",
+        "GTAO: far samples read coarser depth (faster). 32 = always full-resolution depth. Live.",
         kRcIni, L"AO", L"MipOffset", L, 0.0f, 32.0f, 0.1f, "%.1f", L"3.3", true),
-    B("ao.NearSplit", kAO, "GI split", "Near/far split with GI",
-        "While GI runs, AO covers only the near range and GI the rest. Known to flash on small props near "
-        "walls. Live, about 2 s.",
+    B("ao.NearSplit", kAO, "GI split (GTAO)", "Near/far split with GI",
+        "GTAO: while GI runs, AO covers only the near range and GI the rest. Known to flash on small props near "
+        "walls. Live.",
         kRcIni, L"AO", L"NearSplit", L, L"1", true),
-    I("ao.NearSteps", kAO, "GI split", "Near split samples",
-        "Samples per side of the extra near slice used by the split. Live, about 2 s.",
+    I("ao.NearSteps", kAO, "GI split (GTAO)", "Near split samples",
+        "GTAO: samples per side of the extra near slice used by the split. Live.",
         kRcIni, L"AO", L"NearSteps", L, 1.0f, 16.0f, 1.0f, L"3", true),
 
     // ===== Shadows
@@ -1278,10 +1319,12 @@ constexpr PresetOption kGiOptions[] = { O("Vanilla", kGiVanilla), O("Radiance Ca
 
 // AO
 constexpr PresetValue kAoVanilla[] = { { "ao.Enabled", L"0" } };
-constexpr PresetValue kAoMod[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"1" } };
-constexpr PresetValue kAoModStrong[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"2" } };
-constexpr PresetOption kAoOptions[] = { O("Vanilla (game SSAO)", kAoVanilla), O("Mod AO", kAoMod),
-    O("Mod AO (strong)", kAoModStrong) };
+constexpr PresetValue kAoGtao[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"1" } };
+constexpr PresetValue kAoGtaoStrong[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"2" } };
+constexpr PresetValue kAoCortao[] = { { "ao.Enabled", L"2" }, { "ao.Power", L"1" } };
+constexpr PresetValue kAoCortaoStrong[] = { { "ao.Enabled", L"2" }, { "ao.Power", L"2" } };
+constexpr PresetOption kAoOptions[] = { O("Vanilla (game SSAO)", kAoVanilla), O("GTAO", kAoGtao),
+    O("GTAO (strong)", kAoGtaoStrong), O("CORTAO", kAoCortao), O("CORTAO (strong)", kAoCortaoStrong) };
 
 // Sun shadows
 constexpr PresetValue kShVanilla[] = { { "pcss.PCSS", L"0" } };

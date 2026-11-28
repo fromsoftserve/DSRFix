@@ -4,39 +4,45 @@
 #include <filesystem>
 #include <string>
 
-// Stand-alone AO replacing the game's MiniEngine-style SSAO chain (docs/rc-ao-design.md, phase P1).
+// Stand-alone AO replacing the game's MiniEngine-style SSAO chain (docs/rc-ao-design.md, docs/cortao-integration.md).
 // dsr_rc.ini:
 //   [AO]
-//   Enabled=0          ; 1 = our AO into the game's t8 texture (the game's Render1 / BlendOut / BlurUpsample skipped);
-//                      ; 0 = the game's chain. Re-read every 120 frames, so it can be switched while playing.
-//   Radius=1.5         ; metres (3D distance of an occluder)
-//   MaxRadius=0.35     ; screen radius cap, fraction of the screen height (binds near the camera: the radius in
-//                      ; metres shrinks there)
-//   Slices=2           ; directions per pixel (the cost of the main pass is about slices x steps)
-//   Steps=4            ; per side of each slice. 2 x 4 vs 1 x 8: same cost, less noise (rc_merge_test)
-//   ThicknessMin=0.15  ; occluder thickness = ThicknessMin + ThicknessScale * depth (the RC tracer's model)
+//   Enabled=0          ; 0 = the game's built-in SSAO chain;
+//                      ; 1 = GTAO (mod visibility-bitmask AO into the game's t8 texture);
+//                      ; 2 = CORTAO (Circular Occluder Ray-Traced AO, https://github.com/theagentd/CORTAO).
+//                      ; Re-read immediately on menu write, and every 120 frames from disk.
+//   Radius=1.5         ; metres (3D distance of an occluder; shared by GTAO and CORTAO)
+//   Power=1            ; AO^Power (shared by GTAO and CORTAO)
+//   Strength=1         ; lerp(1, AO, Strength) (shared by GTAO and CORTAO)
+//   FadeDistance=200   ; AO fades to none over the last quarter of this distance (m; 0 = no fade; shared)
+//   FamilyB=1          ; P3: also give the patched family B programs (no AO in vanilla) our AO at PS t28 (shared)
+//   PlayerLight=1      ; player-attached light (patch_shaders.py --player-ao): diffuse AO strength (shared)
+//   PlayerLightSpec=0.5; player-attached light specular AO strength (shared)
+//
+//   --- GTAO (Enabled=1) ---
+//   MaxRadius=0.35     ; screen radius cap, fraction of the screen height
+//   Slices=2           ; directions per pixel (cost is about slices x steps)
+//   Steps=4            ; per side of each slice
+//   ThicknessMin=0.15  ; occluder thickness = ThicknessMin + ThicknessScale * depth
 //   ThicknessScale=0.03
-//   Power=1            ; AO^Power
-//   Strength=1         ; lerp(1, AO, Strength)
 //   BlurTolerance=0.05 ; depth-aware blur: relative depth difference with zero weight
-//   FadeDistance=200   ; AO fades to none over the last quarter of this distance (m; 0 = no fade; 24-bit depth
-//                      ; makes far flat ground read slightly occluded, 0.94 at 120 m in rc_merge_test)
-//   MipOffset=3.3      ; a sample o px away reads depth mip floor(log2(o) - MipOffset), 0..4 (XeGTAO's 3.3: mip 0
-//                      ; below ~20 px, mip 4 from ~160 px). 32 = always full-res depth (the first P1 build, slower)
-//   NearSplit=1        ; P2, while RC runs: t8.G / B = AO within RC's c0 interval t0 / 2 t0 (its two LOD levels; RC
-//                      ; gives the rest as Vfar = V / V0 in t26.y, for the patched lit shaders: lerp(G, B, w) x Vfar).
-//                      ; R is unchanged by it. 0 (or RC off) = the P1 output (G = R, B = 1), Vfar off (t26.y = -1)
-//   NearSteps=3        ; samples per side on one extra near slice, one per octave inward from 2 t0. rc_merge_test
-//                      ; corner, vs 32: 3 within 0.025, 2 within 0.1 (too bright)
-//   FamilyB=1          ; P3: also give the patched family B programs (no AO in vanilla) our AO at PS t28, on their
-//                      ; hemisphere ambient. 0 = family B vanilla (live A/B). Needs a bundle with --rc-ao-b
-//   PlayerLight=1      ; player-attached light (patch_shaders.py --player-ao, family A clustered loop): its diffuse x
-//   PlayerLightSpec=0.5; lerp(1, AO, PlayerLight), its specular x lerp(1, AO, PlayerLightSpec), AO = the lit shader's
-//                      ; t8.R (ours or the game's SSAO, off with the game's AO setting). 0 / 0 = no tag = vanilla.
-//                      ; Live (same re-read as Enabled), independent of Enabled. Tag: rc_voxel.cpp OnLightWrite
-// Cost at 2560x1440 (rc_merge_test --bench-ao; near scene / far scene, 45% sky): 2 x 4 about 1.47 / 0.84 ms, 2 x 8
-// about 2.2 / 1.28 ms, 1 x 8 about 1.35 / 0.78 ms (P1: about 3.1 / 1.56). Each sample is a fixed cost (fetch + maths).
-// The near split adds about 0.8 / 0.45 ms at NearSteps 3 (main +0.55 / +0.3, split blur +0.2 / +0.15).
+//   MipOffset=3.3      ; depth mip floor(log2(o) - MipOffset), 0..4
+//   NearSplit=1        ; P2, while RC runs: t8.G / B = AO within RC's c0 interval t0 / 2 t0
+//   NearSteps=3        ; samples per side on one extra near slice, one per octave inward from 2 t0
+//
+//   --- CORTAO (Enabled=2) ---
+//   CortaoSamples=12           ; samples per pixel (4, 6, 8, 12, 16, 24, 32; unrolled shader permutation)
+//   CortaoMaxScreenRadius=0.20 ; max screen-space radius as a fraction of screen height (0.01..0.5)
+//   CortaoMipBias=-4.0         ; packed-pyramid mip level bias (-8..0; lower = sharper/slower, higher = faster)
+//   CortaoSlopeCompensation=4.0; max occluder enlargement at grazing angles (1..16)
+//   CortaoBackfaceThreshold=0.5; front/backface heuristic threshold (0..1)
+//   CortaoBackfaceBoost=0.0    ; extra slope compensation on backfaces to reduce thin-wall light leak (0..1)
+//   CortaoFilter=1             ; 0 = off, 1 = fast 5-tap prefilter (recommended with TAA/DLAA), 2 = large 13-tap filter
+//   CortaoFilterSymmetry=1     ; 1 = symmetrical kernel weights (sharper contact shadows), 0 = asymmetric (smoother)
+//   CortaoFilterDepthSens=512  ; filter depth-slope sensitivity (0..2048; 0 disables depth test)
+//   CortaoFilterNormalSens=128 ; filter normal sensitivity (0..512; 0 disables normal test)
+//   CortaoTemporal=1           ; 1 = per-frame random seed (for TAA/DLAA), 0 = static seed (no temporal flicker)
+//
 // The game's SSAO_PrepareDepthBuffers1 still runs (its input is the scene depth we read).
 namespace ao
 {
@@ -44,9 +50,12 @@ using LogFn = void (*)(const std::string&);
 // Camera projection of the last DLAA-evaluated frame: m00, m11, m22, m32. False if none yet.
 using ProjectionFn = bool (*)(float out[4]);
 
+enum class Mode : uint32_t { Vanilla = 0, Gtao = 1, Cortao = 2 };
 enum class GamePass { Prepare, Render, BlendOut, BlurUpsample, Other };
 
 void Configure(const std::filesystem::path& root, LogFn log, ProjectionFn projection);
+// Request an immediate settings re-read on the next Prepare pass (called when the in-game menu writes [AO]).
+void RequestReload();
 // From the compute-shader Dispatch hook, before the game's dispatch of one of its SSAO passes, on the recording
 // context. True: skip the game's dispatch (ours replaced it).
 bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass);

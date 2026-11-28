@@ -1,12 +1,16 @@
 #include "ao.h"
 
 #include "ao_probe.h"
+#include "cortao_lut.h"
+#include "cortao_parameters.h"
+#include "cortao_shaders.h"
 #include "rc_merge.h"
 #include "rc/generated/g_aoBlur.h"
 #include "rc/generated/g_aoBlurSplit.h"
 #include "rc/generated/g_aoDepth.h"
 #include "rc/generated/g_aoMain.h"
 
+#include <d3dcompiler.h>
 #include <windows.h>
 #include <wrl/client.h>
 
@@ -16,8 +20,10 @@
 #include <cstdint>
 #include <cstring>
 #include <cwchar>
+#include <limits>
 #include <mutex>
 #include <sstream>
+#include <string>
 #include <unordered_map>
 
 namespace ao
@@ -26,22 +32,43 @@ namespace
 {
 using Microsoft::WRL::ComPtr;
 
+constexpr UINT kGtaoMips = 5;    // ao.hlsl kMips (CSAoDepth writes u0..u4)
+constexpr UINT kCortaoMaxMips = 8; // CORTAO packed pyramid max mip levels (u0..u7)
+
 struct Settings
 {
-    bool enabled = false;
-    float radius = 1.5f, maxRadius = 0.35f; // max radius: fraction of the screen height
-    uint32_t slices = 2, steps = 4; // rc_merge_test: as cheap as 1 x 8, less noisy; 2 x 8 about 1.6x the cost
-    float thicknessMin = 0.15f, thicknessScale = 0.03f;
-    float power = 1.0f, strength = 1.0f, blurTolerance = 0.05f, fadeDistance = 200.0f;
-    float mipOffset = 3.3f; // depth mip for a sample at offset o px: log2(o) - mipOffset (XeGTAO); large = mip 0 only
-    bool nearSplit = true;  // P2: near AO within RC's c0 interval into t8.G / B (needs RC's split constants)
-    uint32_t nearSteps = 3; // per side, one per octave inward from 2 t0 (slice 0 only; rc_merge_test: 3 is within 0.01 of 32)
-    bool familyB = true;    // P3: our AO also at PS t28 for the patched family B programs (--rc-ao-b)
+    Mode mode = Mode::Vanilla;
+    // Shared between GTAO and CORTAO
+    float radius = 1.5f;
+    float power = 1.0f, strength = 1.0f, fadeDistance = 200.0f;
+    bool familyB = true; // P3: our AO also at PS t28 for the patched family B programs (--rc-ao-b)
     // Player light AO (patch_shaders.py --player-ao): lerp(1, AO, s) on the player-attached light's diffuse / specular
     float playerLight = 1.0f, playerLightSpec = 0.5f;
+
+    // GTAO (Mode::Gtao)
+    float maxRadius = 0.35f;        // max radius: fraction of the screen height
+    uint32_t slices = 2, steps = 4; // rc_merge_test: as cheap as 1 x 8, less noisy; 2 x 8 about 1.6x the cost
+    float thicknessMin = 0.15f, thicknessScale = 0.03f;
+    float blurTolerance = 0.05f;
+    float mipOffset = 3.3f; // depth mip for a sample at offset o px: log2(o) - mipOffset (XeGTAO); large = mip 0 only
+    bool nearSplit = true;  // P2: near AO within RC's c0 interval into t8.G / B (needs RC's split constants)
+    uint32_t nearSteps = 3; // per side, one per octave inward from 2 t0 (slice 0 only)
+
+    // CORTAO (Mode::Cortao)
+    uint32_t cortaoSamples = 12;          // 4, 6, 8, 12, 16, 24, 32
+    float cortaoMaxScreenRadius = 0.20f;  // maxScreenspaceRadiusHeightRatio (0.01..0.5)
+    float cortaoMipBias = -4.0f;          // mipBias (-8..0)
+    float cortaoSlopeCompensation = 4.0f; // maxSlopeCompensation (1..16)
+    float cortaoBackfaceThreshold = 0.5f; // backfaceThreshold (0..1)
+    float cortaoBackfaceBoost = 0.0f;     // backfaceBoost (0..1)
+    uint32_t cortaoFilter = 1;            // 0 = off, 1 = fast 5-tap, 2 = large 13-tap
+    bool cortaoFilterSymmetry = true;     // CORTAO_FILTER_SYMMETRY
+    float cortaoFilterDepthSens = 512.0f; // filterDepthSensitivity (0..2048)
+    float cortaoFilterNormalSens = 128.0f;// filterNormalSensitivity (0..512)
+    bool cortaoTemporal = true;           // randomize seed per frame (1 for TAA/DLAA, 0 static)
 };
 
-struct Constants
+struct GtaoConstants
 {
     float screen[4];
     float proj[4];
@@ -50,11 +77,36 @@ struct Constants
     uint32_t info[4];
     float pad[4];
 };
-static_assert(sizeof(Constants) == 96, "AoParams layout");
+static_assert(sizeof(GtaoConstants) == 96, "AoParams layout");
+
+struct CortaoPrepassCB
+{
+    cortao::PrepassParameters params;
+    float unprojectParams[4];
+    float screenInv[4]; // 1/w, 1/h, w, h
+};
+static_assert(sizeof(CortaoPrepassCB) == 64, "CortaoPrepassCB layout");
+
+struct CortaoMainCB
+{
+    cortao::MainPassParameters params;
+    float depthParams[4]; // depthScale, depthOffset, 1/w, 1/h
+    float shapeParams[4]; // power, strength, fadeDistance, 0
+};
+static_assert(sizeof(CortaoMainCB) == 112, "CortaoMainCB layout");
+
+struct CortaoFilterCB
+{
+    cortao::FilterPassParameters params;
+    float shapeParams[4]; // power, strength, fadeDistance, 0
+    float invRes[4];      // 1/w, 1/h, 0, 0
+};
+static_assert(sizeof(CortaoFilterCB) == 48, "CortaoFilterCB layout");
 
 struct ContextFrame
 {
     ComPtr<ID3D11ShaderResourceView> depth;
+    Settings settings;
     bool replacing = false;
 };
 
@@ -63,12 +115,15 @@ ProjectionFn g_projection = nullptr;
 std::filesystem::path g_ini;
 std::mutex g_mutex;
 Settings g_set;
+std::atomic<bool> g_reloadRequested{false};
 uint64_t g_prepares = 0;
 uint32_t g_frame = 0;
 std::unordered_map<ID3D11DeviceContext*, ContextFrame> g_frames;
 
-// GPU resources (created on first use, recreated on a size change).
+// Shared device
 ComPtr<ID3D11Device> g_device;
+
+// GTAO GPU resources (created on first GTAO use, recreated on size change).
 ComPtr<ID3D11ComputeShader> g_depthCs, g_main, g_blur, g_blurSplit;
 ComPtr<ID3D11Buffer> g_cb;
 ComPtr<ID3D11Texture2D> g_raw;
@@ -77,14 +132,32 @@ ComPtr<ID3D11UnorderedAccessView> g_rawUav;
 ComPtr<ID3D11Texture2D> g_near; // P2 split: near AO G / B (ao.hlsl AoPackNear)
 ComPtr<ID3D11ShaderResourceView> g_nearSrv;
 ComPtr<ID3D11UnorderedAccessView> g_nearUav;
-constexpr UINT kMips = 5; // ao.hlsl kMips (CSAoDepth writes u0..u4)
 ComPtr<ID3D11Texture2D> g_mips;            // view-depth pyramid, R32F
 ComPtr<ID3D11ShaderResourceView> g_mipsSrv; // all mips
-ComPtr<ID3D11UnorderedAccessView> g_mipUav[kMips];
+ComPtr<ID3D11UnorderedAccessView> g_mipUav[kGtaoMips];
 UINT g_mipCount = 0;
-UINT g_width = 0, g_height = 0;
-bool g_failed = false; // resource failure or an output / depth size mismatch: the game's SSAO stays for good
-// For RC (other thread): when our AO last ran with the near split, and its FadeDistance.
+UINT g_gtaoWidth = 0, g_gtaoHeight = 0;
+bool g_gtaoFailed = false;
+
+// CORTAO GPU resources (created on first CORTAO use, recreated on size change).
+ComPtr<ID3D11ComputeShader> g_cortaoPrepass;
+std::unordered_map<uint32_t, ComPtr<ID3D11ComputeShader>> g_cortaoMainCache;   // key: (samples << 1) | directOutput
+std::unordered_map<uint32_t, ComPtr<ID3D11ComputeShader>> g_cortaoFilterCache; // key: (large << 1) | symmetry
+ComPtr<ID3D11Buffer> g_cortaoPrepassCb, g_cortaoMainCb, g_cortaoFilterCb;
+ComPtr<ID3D11SamplerState> g_cortaoNearestBorder, g_cortaoNearestClamp;
+ComPtr<ID3D11Texture3D> g_cortaoLut;
+ComPtr<ID3D11ShaderResourceView> g_cortaoLutSrv;
+ComPtr<ID3D11Texture2D> g_cortaoPacked; // R32_FLOAT packed linear depth + 10-bit normal pyramid
+ComPtr<ID3D11ShaderResourceView> g_cortaoPackedSrv;
+ComPtr<ID3D11UnorderedAccessView> g_cortaoPackedMipUav[kCortaoMaxMips];
+ComPtr<ID3D11Texture2D> g_cortaoRaw; // R8_UNORM intermediate raw occlusion for filter pass
+ComPtr<ID3D11ShaderResourceView> g_cortaoRawSrv;
+ComPtr<ID3D11UnorderedAccessView> g_cortaoRawUav;
+UINT g_cortaoMipCount = 0;
+UINT g_cortaoWidth = 0, g_cortaoHeight = 0;
+bool g_cortaoFailed = false;
+
+// For RC (other thread): when our AO last ran with the near split, and its FadeDistance / Radius.
 std::atomic<uint64_t> g_splitTick{0};
 std::atomic<float> g_fadeDistanceShared{200.0f}, g_radiusShared{1.5f};
 // Player light AO strengths for the light tagger (rc_voxel.cpp OnLightWrite, immediate context): [AO] PlayerLight /
@@ -105,6 +178,41 @@ void Log(const std::string& s)
         g_log("[ao] " + s);
 }
 
+const char* ModeName(Mode m)
+{
+    switch (m)
+    {
+    case Mode::Gtao:   return "GTAO";
+    case Mode::Cortao: return "CORTAO";
+    default:           return "Vanilla";
+    }
+}
+
+uint32_t SnapCortaoSamples(uint32_t v)
+{
+    static constexpr uint32_t kAllowed[] = { 4u, 6u, 8u, 12u, 16u, 24u, 32u };
+    uint32_t best = kAllowed[0];
+    uint32_t bestDist = (v > best) ? (v - best) : (best - v);
+    for (uint32_t a : kAllowed)
+    {
+        const uint32_t d = (v > a) ? (v - a) : (a - v);
+        if (d < bestDist)
+        {
+            best = a;
+            bestDist = d;
+        }
+    }
+    return best;
+}
+
+uint32_t HashSeed(uint32_t x)
+{
+    x += 0x9e3779b9u;
+    x = (x ^ (x >> 16u)) * 0x85ebca6bu;
+    x = (x ^ (x >> 13u)) * 0xc2b2ae35u;
+    return x ^ (x >> 16u);
+}
+
 float ReadFloat(const wchar_t* key, float fallback)
 {
     wchar_t buffer[64] = {};
@@ -120,23 +228,47 @@ Settings ReadSettings()
 {
     Settings s;
     const auto ini = g_ini.wstring();
-    s.enabled = GetPrivateProfileIntW(L"AO", L"Enabled", 0, ini.c_str()) != 0;
+    const int modeRaw = GetPrivateProfileIntW(L"AO", L"Enabled", 0, ini.c_str());
+    s.mode = modeRaw == 2 ? Mode::Cortao : (modeRaw == 1 ? Mode::Gtao : Mode::Vanilla);
+
+    // Shared
     s.radius = std::clamp(ReadFloat(L"Radius", s.radius), 0.05f, 20.0f);
+    s.power = std::clamp(ReadFloat(L"Power", s.power), 0.1f, 8.0f);
+    s.strength = std::clamp(ReadFloat(L"Strength", s.strength), 0.0f, 1.0f);
+    s.fadeDistance = std::max(ReadFloat(L"FadeDistance", s.fadeDistance), 0.0f);
+    s.familyB = GetPrivateProfileIntW(L"AO", L"FamilyB", 1, ini.c_str()) != 0;
+    s.playerLight = std::clamp(ReadFloat(L"PlayerLight", s.playerLight), 0.0f, 1.0f);
+    s.playerLightSpec = std::clamp(ReadFloat(L"PlayerLightSpec", s.playerLightSpec), 0.0f, 1.0f);
+
+    // GTAO
     s.maxRadius = std::clamp(ReadFloat(L"MaxRadius", s.maxRadius), 0.01f, 1.0f);
     s.slices = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"Slices", s.slices, ini.c_str()), 1u, 8u);
     s.steps = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"Steps", s.steps, ini.c_str()), 1u, 32u);
     s.thicknessMin = std::max(ReadFloat(L"ThicknessMin", s.thicknessMin), 0.0f);
     s.thicknessScale = std::max(ReadFloat(L"ThicknessScale", s.thicknessScale), 0.0f);
-    s.power = std::clamp(ReadFloat(L"Power", s.power), 0.1f, 8.0f);
-    s.strength = std::clamp(ReadFloat(L"Strength", s.strength), 0.0f, 1.0f);
     s.blurTolerance = std::clamp(ReadFloat(L"BlurTolerance", s.blurTolerance), 0.001f, 1.0f);
-    s.fadeDistance = std::max(ReadFloat(L"FadeDistance", s.fadeDistance), 0.0f);
     s.mipOffset = std::clamp(ReadFloat(L"MipOffset", s.mipOffset), 0.0f, 32.0f);
     s.nearSplit = GetPrivateProfileIntW(L"AO", L"NearSplit", 1, ini.c_str()) != 0;
     s.nearSteps = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"NearSteps", s.nearSteps, ini.c_str()), 1u, 16u);
-    s.familyB = GetPrivateProfileIntW(L"AO", L"FamilyB", 1, ini.c_str()) != 0;
-    s.playerLight = std::clamp(ReadFloat(L"PlayerLight", s.playerLight), 0.0f, 1.0f);
-    s.playerLightSpec = std::clamp(ReadFloat(L"PlayerLightSpec", s.playerLightSpec), 0.0f, 1.0f);
+
+    // CORTAO
+    const uint32_t rawSamples =
+        std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"CortaoSamples", s.cortaoSamples, ini.c_str()), 4u, 32u);
+    s.cortaoSamples = SnapCortaoSamples(rawSamples);
+    s.cortaoMaxScreenRadius = std::clamp(ReadFloat(L"CortaoMaxScreenRadius", s.cortaoMaxScreenRadius), 0.01f, 0.5f);
+    s.cortaoMipBias = std::clamp(ReadFloat(L"CortaoMipBias", s.cortaoMipBias), -8.0f, 0.0f);
+    s.cortaoSlopeCompensation =
+        std::clamp(ReadFloat(L"CortaoSlopeCompensation", s.cortaoSlopeCompensation), 1.0f, 16.0f);
+    s.cortaoBackfaceThreshold =
+        std::clamp(ReadFloat(L"CortaoBackfaceThreshold", s.cortaoBackfaceThreshold), 0.0f, 1.0f);
+    s.cortaoBackfaceBoost = std::clamp(ReadFloat(L"CortaoBackfaceBoost", s.cortaoBackfaceBoost), 0.0f, 1.0f);
+    s.cortaoFilter = std::clamp<uint32_t>(
+        GetPrivateProfileIntW(L"AO", L"CortaoFilter", s.cortaoFilter, ini.c_str()), 0u, 2u);
+    s.cortaoFilterSymmetry = GetPrivateProfileIntW(L"AO", L"CortaoFilterSymmetry", 1, ini.c_str()) != 0;
+    s.cortaoFilterDepthSens = std::clamp(ReadFloat(L"CortaoFilterDepthSens", s.cortaoFilterDepthSens), 0.0f, 2048.0f);
+    s.cortaoFilterNormalSens =
+        std::clamp(ReadFloat(L"CortaoFilterNormalSens", s.cortaoFilterNormalSens), 0.0f, 512.0f);
+    s.cortaoTemporal = GetPrivateProfileIntW(L"AO", L"CortaoTemporal", 1, ini.c_str()) != 0;
     return s;
 }
 
@@ -149,24 +281,41 @@ void PublishShared(const Settings& s)
 std::string SettingsText(const Settings& s)
 {
     std::ostringstream t;
-    t << "Enabled " << s.enabled << ", Radius " << s.radius << " m, MaxRadius " << s.maxRadius << " of height, Slices "
-      << s.slices << ", Steps " << s.steps << ", thickness " << s.thicknessMin << "+" << s.thicknessScale
-      << "z, Power " << s.power << ", Strength " << s.strength << ", BlurTolerance " << s.blurTolerance
-      << ", FadeDistance " << s.fadeDistance << " m, MipOffset " << s.mipOffset << ", NearSplit " << s.nearSplit
-      << ", NearSteps " << s.nearSteps << ", FamilyB " << s.familyB << ", PlayerLight " << s.playerLight
-      << ", PlayerLightSpec " << s.playerLightSpec;
+    t << "Mode " << ModeName(s.mode) << " (" << uint32_t(s.mode) << "), Radius " << s.radius << " m, Power "
+      << s.power << ", Strength " << s.strength << ", FadeDistance " << s.fadeDistance << " m, FamilyB " << s.familyB
+      << ", PlayerLight " << s.playerLight << ", PlayerLightSpec " << s.playerLightSpec;
+    if (s.mode == Mode::Cortao)
+    {
+        t << " | CORTAO: Samples " << s.cortaoSamples << ", MaxScreenRadius " << s.cortaoMaxScreenRadius
+          << ", MipBias " << s.cortaoMipBias << ", SlopeComp " << s.cortaoSlopeCompensation << ", BackfaceThresh "
+          << s.cortaoBackfaceThreshold << ", BackfaceBoost " << s.cortaoBackfaceBoost << ", Filter " << s.cortaoFilter
+          << ", Symmetry " << s.cortaoFilterSymmetry << ", DepthSens " << s.cortaoFilterDepthSens << ", NormalSens "
+          << s.cortaoFilterNormalSens << ", Temporal " << s.cortaoTemporal;
+    }
+    else if (s.mode == Mode::Gtao)
+    {
+        t << " | GTAO: MaxRadius " << s.maxRadius << ", Slices " << s.slices << ", Steps " << s.steps << ", thickness "
+          << s.thicknessMin << "+" << s.thicknessScale << "z, BlurTolerance " << s.blurTolerance << ", MipOffset "
+          << s.mipOffset << ", NearSplit " << s.nearSplit << ", NearSteps " << s.nearSteps;
+    }
     return t.str();
 }
 
-bool EnsureResources(ID3D11DeviceContext* context, UINT width, UINT height) // g_mutex held
+void EnsureDevice(ID3D11DeviceContext* context) // g_mutex held
 {
-    if (g_failed)
-        return false;
     if (!g_device)
-    {
         context->GetDevice(&g_device);
+}
+
+bool EnsureGtaoResources(ID3D11DeviceContext* context, UINT width, UINT height) // g_mutex held
+{
+    if (g_gtaoFailed)
+        return false;
+    EnsureDevice(context);
+    if (!g_main)
+    {
         D3D11_BUFFER_DESC bd{};
-        bd.ByteWidth = sizeof(Constants);
+        bd.ByteWidth = sizeof(GtaoConstants);
         bd.Usage = D3D11_USAGE_DEFAULT;
         bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
         if (!g_device || FAILED(g_device->CreateComputeShader(g_aoDepth, sizeof(g_aoDepth), nullptr, &g_depthCs)) ||
@@ -175,12 +324,12 @@ bool EnsureResources(ID3D11DeviceContext* context, UINT width, UINT height) // g
             FAILED(g_device->CreateComputeShader(g_aoBlurSplit, sizeof(g_aoBlurSplit), nullptr, &g_blurSplit)) ||
             FAILED(g_device->CreateBuffer(&bd, nullptr, &g_cb)))
         {
-            g_failed = true;
-            Log("shader / constant buffer creation FAILED: the game's SSAO stays");
+            g_gtaoFailed = true;
+            Log("GTAO shader / constant buffer creation FAILED: the game's SSAO stays");
             return false;
         }
     }
-    if (g_raw && g_width == width && g_height == height)
+    if (g_raw && g_gtaoWidth == width && g_gtaoHeight == height)
         return true;
     g_raw.Reset();
     g_rawSrv.Reset();
@@ -194,7 +343,7 @@ bool EnsureResources(ID3D11DeviceContext* context, UINT width, UINT height) // g
         u.Reset();
     // Mips: 5, or fewer on a tiny target (a mip must be >= 1x1). Unused UAV slots of CSAoDepth stay null.
     UINT mipCount = 1;
-    while (mipCount < kMips && (std::max(width, height) >> mipCount) >= 1)
+    while (mipCount < kGtaoMips && (std::max(width, height) >> mipCount) >= 1)
         ++mipCount;
     D3D11_TEXTURE2D_DESC md{};
     md.Width = width;
@@ -217,8 +366,8 @@ bool EnsureResources(ID3D11DeviceContext* context, UINT width, UINT height) // g
     }
     if (!mipsOk)
     {
-        g_failed = true;
-        Log("depth pyramid creation FAILED: the game's SSAO stays");
+        g_gtaoFailed = true;
+        Log("GTAO depth pyramid creation FAILED: the game's SSAO stays");
         return false;
     }
     g_mipCount = mipCount;
@@ -238,13 +387,216 @@ bool EnsureResources(ID3D11DeviceContext* context, UINT width, UINT height) // g
         FAILED(g_device->CreateShaderResourceView(g_near.Get(), nullptr, &g_nearSrv)) ||
         FAILED(g_device->CreateUnorderedAccessView(g_near.Get(), nullptr, &g_nearUav)))
     {
-        g_failed = true;
-        Log("AO texture creation FAILED: the game's SSAO stays");
+        g_gtaoFailed = true;
+        Log("GTAO texture creation FAILED: the game's SSAO stays");
         return false;
     }
-    g_width = width;
-    g_height = height;
-    Log("AO textures " + std::to_string(width) + "x" + std::to_string(height) + " ready");
+    g_gtaoWidth = width;
+    g_gtaoHeight = height;
+    Log("GTAO textures " + std::to_string(width) + "x" + std::to_string(height) + " ready");
+    return true;
+}
+
+ComPtr<ID3D11ComputeShader> CompileCortaoShader(
+    const char* entry, const D3D_SHADER_MACRO* macros, const char* label) // g_mutex held
+{
+    static const std::string kSource = cortao::ShaderSource();
+    ComPtr<ID3DBlob> code, err;
+    const HRESULT hr = D3DCompile(kSource.data(), kSource.size(), "cortao.hlsl", macros, nullptr, entry, "cs_5_0",
+        D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &code, &err);
+    if (FAILED(hr) || !code)
+    {
+        std::string msg = std::string("CORTAO shader compile FAILED (") + label + ")";
+        if (err && err->GetBufferPointer())
+            msg += std::string(": ") + std::string(static_cast<const char*>(err->GetBufferPointer()),
+                                           err->GetBufferSize());
+        Log(msg);
+        return nullptr;
+    }
+    ComPtr<ID3D11ComputeShader> shader;
+    if (FAILED(g_device->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &shader)))
+    {
+        Log(std::string("CORTAO CreateComputeShader FAILED (") + label + ")");
+        return nullptr;
+    }
+    return shader;
+}
+
+bool EnsureCortaoResources(ID3D11DeviceContext* context, UINT width, UINT height, const Settings& s) // g_mutex held
+{
+    if (g_cortaoFailed)
+        return false;
+    EnsureDevice(context);
+    if (!g_device)
+    {
+        g_cortaoFailed = true;
+        return false;
+    }
+
+    // Static CORTAO objects: constant buffers, samplers, 3D R16_UNORM occluder LUT, prepass CS.
+    if (!g_cortaoPrepass)
+    {
+        auto makeCb = [](UINT bytes, ComPtr<ID3D11Buffer>& out) {
+            D3D11_BUFFER_DESC bd{};
+            bd.ByteWidth = bytes;
+            bd.Usage = D3D11_USAGE_DEFAULT;
+            bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+            return SUCCEEDED(g_device->CreateBuffer(&bd, nullptr, &out));
+        };
+
+        auto makeSampler = [](D3D11_TEXTURE_ADDRESS_MODE addr, ComPtr<ID3D11SamplerState>& out) {
+            D3D11_SAMPLER_DESC sd{};
+            sd.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+            sd.AddressU = addr;
+            sd.AddressV = addr;
+            sd.AddressW = addr;
+            sd.MaxAnisotropy = 1;
+            sd.ComparisonFunc = D3D11_COMPARISON_NEVER;
+            sd.MinLOD = 0.0f;
+            sd.MaxLOD = D3D11_FLOAT32_MAX;
+            return SUCCEEDED(g_device->CreateSamplerState(&sd, &out));
+        };
+
+        D3D11_TEXTURE3D_DESC ld{};
+        ld.Width = cortao::kOccluderLutWidth;
+        ld.Height = cortao::kOccluderLutHeight;
+        ld.Depth = cortao::kOccluderLutDepth;
+        ld.MipLevels = 1;
+        ld.Format = DXGI_FORMAT_R16_UNORM;
+        ld.Usage = D3D11_USAGE_IMMUTABLE;
+        ld.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        D3D11_SUBRESOURCE_DATA init{};
+        init.pSysMem = cortao::kOccluderLut;
+        init.SysMemPitch = cortao::kOccluderLutWidth * sizeof(uint16_t);
+        init.SysMemSlicePitch = cortao::kOccluderLutWidth * cortao::kOccluderLutHeight * sizeof(uint16_t);
+
+        const D3D_SHADER_MACRO preMacros[] = { { "CORTAO_PASS_PREPASS", "1" }, { nullptr, nullptr } };
+        g_cortaoPrepass = CompileCortaoShader("CSCortaoPrepass", preMacros, "prepass");
+
+        if (!g_cortaoPrepass || !makeCb(sizeof(CortaoPrepassCB), g_cortaoPrepassCb) ||
+            !makeCb(sizeof(CortaoMainCB), g_cortaoMainCb) || !makeCb(sizeof(CortaoFilterCB), g_cortaoFilterCb) ||
+            !makeSampler(D3D11_TEXTURE_ADDRESS_BORDER, g_cortaoNearestBorder) ||
+            !makeSampler(D3D11_TEXTURE_ADDRESS_CLAMP, g_cortaoNearestClamp) ||
+            FAILED(g_device->CreateTexture3D(&ld, &init, &g_cortaoLut)) ||
+            FAILED(g_device->CreateShaderResourceView(g_cortaoLut.Get(), nullptr, &g_cortaoLutSrv)))
+        {
+            g_cortaoFailed = true;
+            Log("CORTAO static resource / LUT / prepass creation FAILED: the game's SSAO stays");
+            return false;
+        }
+    }
+
+    // Main pass permutation (keyed by sample count + direct output flag).
+    const bool directOutput = (s.cortaoFilter == 0u);
+    const uint32_t mainKey = (s.cortaoSamples << 1u) | (directOutput ? 1u : 0u);
+    if (g_cortaoMainCache.find(mainKey) == g_cortaoMainCache.end())
+    {
+        const std::string samplesStr = std::to_string(s.cortaoSamples);
+        const char* directStr = directOutput ? "1" : "0";
+        const D3D_SHADER_MACRO mainMacros[] = {
+            { "CORTAO_PASS_MAIN", "1" },
+            { "CORTAO_SAMPLE_COUNT", samplesStr.c_str() },
+            { "CORTAO_RAY_COUNT", "16" },
+            { "CORTAO_OCCLUDER_LOOKUP_TABLE", "1" },
+            { "CORTAO_DIRECT_OUTPUT", directStr },
+            { nullptr, nullptr },
+        };
+        const std::string label = "main(" + samplesStr + (directOutput ? ",direct)" : ",filtered)");
+        ComPtr<ID3D11ComputeShader> cs = CompileCortaoShader("CSCortaoMain", mainMacros, label.c_str());
+        if (!cs)
+        {
+            g_cortaoFailed = true;
+            return false;
+        }
+        g_cortaoMainCache[mainKey] = std::move(cs);
+    }
+
+    // Filter pass permutation (only needed when cortaoFilter > 0).
+    if (!directOutput)
+    {
+        const bool largeFilter = (s.cortaoFilter >= 2u);
+        const uint32_t filterKey = (largeFilter ? 2u : 0u) | (s.cortaoFilterSymmetry ? 1u : 0u);
+        if (g_cortaoFilterCache.find(filterKey) == g_cortaoFilterCache.end())
+        {
+            const D3D_SHADER_MACRO fltMacros[] = {
+                { "CORTAO_PASS_FILTER", "1" },
+                { "CORTAO_LARGE_FILTER", largeFilter ? "1" : "0" },
+                { "CORTAO_FILTER_SYMMETRY", s.cortaoFilterSymmetry ? "1" : "0" },
+                { nullptr, nullptr },
+            };
+            const std::string label = std::string("filter(") + (largeFilter ? "13tap," : "5tap,") +
+                (s.cortaoFilterSymmetry ? "sym)" : "asym)");
+            ComPtr<ID3D11ComputeShader> cs = CompileCortaoShader("CSCortaoFilter", fltMacros, label.c_str());
+            if (!cs)
+            {
+                g_cortaoFailed = true;
+                return false;
+            }
+            g_cortaoFilterCache[filterKey] = std::move(cs);
+        }
+    }
+
+    if (g_cortaoPacked && g_cortaoWidth == width && g_cortaoHeight == height)
+        return true;
+
+    g_cortaoPacked.Reset();
+    g_cortaoPackedSrv.Reset();
+    for (auto& u : g_cortaoPackedMipUav)
+        u.Reset();
+    g_cortaoRaw.Reset();
+    g_cortaoRawSrv.Reset();
+    g_cortaoRawUav.Reset();
+
+    // Generate mips down to ~32..64 px (up to 8 mips, CORTAO recommendation).
+    UINT mipCount = 1;
+    while (mipCount < kCortaoMaxMips && (std::min(width, height) >> mipCount) >= 16)
+        ++mipCount;
+
+    D3D11_TEXTURE2D_DESC pd{};
+    pd.Width = width;
+    pd.Height = height;
+    pd.MipLevels = mipCount;
+    pd.ArraySize = 1;
+    pd.Format = DXGI_FORMAT_R32_FLOAT; // SM 5.0 workaround: R32_FLOAT with asfloat/asuint
+    pd.SampleDesc.Count = 1;
+    pd.Usage = D3D11_USAGE_DEFAULT;
+    pd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+    bool ok = SUCCEEDED(g_device->CreateTexture2D(&pd, nullptr, &g_cortaoPacked)) &&
+        SUCCEEDED(g_device->CreateShaderResourceView(g_cortaoPacked.Get(), nullptr, &g_cortaoPackedSrv));
+    for (UINT m = 0; ok && m < mipCount; ++m)
+    {
+        D3D11_UNORDERED_ACCESS_VIEW_DESC ud{};
+        ud.Format = DXGI_FORMAT_R32_FLOAT;
+        ud.ViewDimension = D3D11_UAV_DIMENSION_TEXTURE2D;
+        ud.Texture2D.MipSlice = m;
+        ok = SUCCEEDED(g_device->CreateUnorderedAccessView(g_cortaoPacked.Get(), &ud, &g_cortaoPackedMipUav[m]));
+    }
+
+    D3D11_TEXTURE2D_DESC rd{};
+    rd.Width = width;
+    rd.Height = height;
+    rd.MipLevels = 1;
+    rd.ArraySize = 1;
+    rd.Format = DXGI_FORMAT_R8_UNORM;
+    rd.SampleDesc.Count = 1;
+    rd.Usage = D3D11_USAGE_DEFAULT;
+    rd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+    ok = ok && SUCCEEDED(g_device->CreateTexture2D(&rd, nullptr, &g_cortaoRaw)) &&
+        SUCCEEDED(g_device->CreateShaderResourceView(g_cortaoRaw.Get(), nullptr, &g_cortaoRawSrv)) &&
+        SUCCEEDED(g_device->CreateUnorderedAccessView(g_cortaoRaw.Get(), nullptr, &g_cortaoRawUav));
+
+    if (!ok)
+    {
+        g_cortaoFailed = true;
+        Log("CORTAO texture creation FAILED: the game's SSAO stays");
+        return false;
+    }
+
+    g_cortaoMipCount = mipCount;
+    g_cortaoWidth = width;
+    g_cortaoHeight = height;
+    Log("CORTAO textures " + std::to_string(width) + "x" + std::to_string(height) + " (" +
+        std::to_string(mipCount) + " mips, 16-ray 24x24x16 LUT) ready");
     return true;
 }
 
@@ -293,8 +645,8 @@ void PublishOutput(ID3D11UnorderedAccessView* output)
     g_outTick.store(g_outSrv ? GetTickCount64() : 0, std::memory_order_relaxed);
 }
 
-// Runs our two passes on `context`, writing `output` (the game's BlurUpsample UAV). CS state touched is restored.
-void Run(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11UnorderedAccessView* output,
+// Runs GTAO passes on `context`, writing `output` (the game's BlurUpsample UAV). CS state touched is restored.
+void RunGtao(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11UnorderedAccessView* output,
     const Settings& s, const float proj[4], uint32_t frame)
 {
     // Save what we change.
@@ -306,18 +658,18 @@ void Run(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11Un
     context->CSGetConstantBuffers(0, 1, &oldCb);
     ID3D11ShaderResourceView* oldSrvs[2] = {};
     context->CSGetShaderResources(0, 2, oldSrvs);
-    ID3D11UnorderedAccessView* oldUavs[kMips] = {};
-    context->CSGetUnorderedAccessViews(0, kMips, oldUavs);
+    ID3D11UnorderedAccessView* oldUavs[kGtaoMips] = {};
+    context->CSGetUnorderedAccessViews(0, kGtaoMips, oldUavs);
 
-    Constants c{};
-    c.screen[0] = float(g_width);
-    c.screen[1] = float(g_height);
-    c.screen[2] = 1.0f / float(g_width);
-    c.screen[3] = 1.0f / float(g_height);
+    GtaoConstants c{};
+    c.screen[0] = float(g_gtaoWidth);
+    c.screen[1] = float(g_gtaoHeight);
+    c.screen[2] = 1.0f / float(g_gtaoWidth);
+    c.screen[3] = 1.0f / float(g_gtaoHeight);
     for (int i = 0; i < 4; ++i)
         c.proj[i] = proj[i];
     c.radius[0] = s.radius;
-    c.radius[1] = s.maxRadius * float(g_height);
+    c.radius[1] = s.maxRadius * float(g_gtaoHeight);
     c.radius[2] = s.thicknessMin;
     c.radius[3] = s.thicknessScale;
     c.shape[0] = s.power;
@@ -342,23 +694,23 @@ void Run(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11Un
 
     ID3D11Buffer* cb = g_cb.Get();
     ID3D11ShaderResourceView* nullSrvs[2] = {};
-    ID3D11UnorderedAccessView* nullUavs[kMips] = {};
-    const UINT gx = (g_width + 7) / 8, gy = (g_height + 7) / 8;
+    ID3D11UnorderedAccessView* nullUavs[kGtaoMips] = {};
+    const UINT gx = (g_gtaoWidth + 7) / 8, gy = (g_gtaoHeight + 7) / 8;
     context->CSSetConstantBuffers(0, 1, &cb);
 
     // Depth pyramid (16x16 groups, one mip-4 texel each).
     aoprobe::StampOwnPass(context, 0);
     context->CSSetShader(g_depthCs.Get(), nullptr, 0);
-    ID3D11UnorderedAccessView* mips[kMips] = {};
-    for (UINT m = 0; m < kMips; ++m)
+    ID3D11UnorderedAccessView* mips[kGtaoMips] = {};
+    for (UINT m = 0; m < kGtaoMips; ++m)
         mips[m] = g_mipUav[m].Get();
-    context->CSSetUnorderedAccessViews(0, kMips, mips, nullptr);
+    context->CSSetUnorderedAccessViews(0, kGtaoMips, mips, nullptr);
     context->CSSetShaderResources(0, 1, &depth);
-    context->Dispatch((g_width + 15) / 16, (g_height + 15) / 16, 1);
+    context->Dispatch((g_gtaoWidth + 15) / 16, (g_gtaoHeight + 15) / 16, 1);
 
     // Main. The pyramid's UAVs come off before its SRV goes on (D3D would null the SRV otherwise).
     aoprobe::StampOwnPass(context, 1);
-    context->CSSetUnorderedAccessViews(0, kMips, nullUavs, nullptr);
+    context->CSSetUnorderedAccessViews(0, kGtaoMips, nullUavs, nullptr);
     ID3D11ShaderResourceView* mipsSrv = g_mipsSrv.Get();
     context->CSSetShaderResources(0, 1, &mipsSrv);
     context->CSSetShader(g_main.Get(), nullptr, 0);
@@ -376,7 +728,7 @@ void Run(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11Un
 
     // Restore.
     context->CSSetShaderResources(0, 2, nullSrvs);
-    context->CSSetUnorderedAccessViews(0, kMips, oldUavs, nullptr);
+    context->CSSetUnorderedAccessViews(0, kGtaoMips, oldUavs, nullptr);
     for (auto* u : oldUavs)
         if (u)
             u->Release();
@@ -384,6 +736,170 @@ void Run(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11Un
     for (auto* v : oldSrvs)
         if (v)
             v->Release();
+    ID3D11Buffer* ocb = oldCb.Get();
+    context->CSSetConstantBuffers(0, 1, &ocb);
+    context->CSSetShader(oldShader.Get(), oldInstances, oldInstanceCount);
+    for (UINT i = 0; i < oldInstanceCount && i < 256; ++i)
+        if (oldInstances[i])
+            oldInstances[i]->Release();
+}
+
+// Runs CORTAO passes (Prepass -> Main -> optional Filter) on `context`, writing `output` (the game's t8 UAV).
+void RunCortao(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11UnorderedAccessView* output,
+    const Settings& s, const float proj[4], uint32_t frame, ID3D11ComputeShader* prepassCs,
+    ID3D11ComputeShader* mainCs, ID3D11ComputeShader* filterCs)
+{
+    // Save all CS state CORTAO modifies.
+    ComPtr<ID3D11ComputeShader> oldShader;
+    ID3D11ClassInstance* oldInstances[256] = {};
+    UINT oldInstanceCount = 256;
+    context->CSGetShader(&oldShader, oldInstances, &oldInstanceCount);
+    ComPtr<ID3D11Buffer> oldCb;
+    context->CSGetConstantBuffers(0, 1, &oldCb);
+    ID3D11ShaderResourceView* oldSrvs[3] = {};
+    context->CSGetShaderResources(0, 3, oldSrvs);
+    ID3D11UnorderedAccessView* oldUavs[kCortaoMaxMips] = {};
+    context->CSGetUnorderedAccessViews(0, kCortaoMaxMips, oldUavs);
+    ID3D11SamplerState* oldSamplers[2] = {};
+    context->CSGetSamplers(0, 2, oldSamplers);
+
+    // CORTAO writes standard full-range AO (R = G = AO, B = 1, A = 1); RC keeps its normal V (no split).
+    g_splitTick.store(0, std::memory_order_relaxed);
+    g_fadeDistanceShared.store(s.fadeDistance, std::memory_order_relaxed);
+    g_radiusShared.store(s.radius, std::memory_order_relaxed);
+
+    // Derive CORTAO configuration from DSR's perspective projection (m00, m11, m22, m32).
+    const float m00 = proj[0];
+    const float m11 = proj[1];
+    const float m22 = proj[2];
+    const float m32 = proj[3];
+    const float nearPlane = -m32 / m22;
+    const float farPlane =
+        std::abs(1.0f - m22) > 1e-12f ? (m32 / (1.0f - m22)) : std::numeric_limits<float>::infinity();
+
+    cortao::ConfigurationParameters cfg{};
+    cfg.width = g_cortaoWidth;
+    cfg.height = g_cortaoHeight;
+    cfg.mipCount = g_cortaoMipCount;
+    cfg.randomSeed = s.cortaoTemporal ? HashSeed(frame) : 0x517cc1b7u;
+    cfg.flipY = true;
+    cfg.isPerspective = true;
+    cfg.projectionMatrix[0][0] = m00;
+    cfg.projectionMatrix[1][1] = m11;
+    cfg.inverseProjectionMatrix[0][0] = 1.0f / m00;
+    cfg.inverseProjectionMatrix[1][1] = 1.0f / m11;
+    cfg.nearPlane = nearPlane;
+    cfg.farPlane = farPlane;
+    cfg.maxRadius = s.radius;
+    cfg.maxScreenspaceRadiusHeightRatio = s.cortaoMaxScreenRadius;
+    cfg.mipBias = s.cortaoMipBias;
+    cfg.maxSlopeCompensation = s.cortaoSlopeCompensation;
+    cfg.backfaceThreshold = s.cortaoBackfaceThreshold;
+    cfg.backfaceBoost = s.cortaoBackfaceBoost;
+    cfg.filterDepthSensitivity = s.cortaoFilterDepthSens;
+    cfg.filterNormalSensitivity = s.cortaoFilterNormalSens;
+
+    const float invW = 1.0f / float(g_cortaoWidth);
+    const float invH = 1.0f / float(g_cortaoHeight);
+
+    CortaoMainCB mainCb{};
+    cortao::PopulateMainPassParameters(cfg, &mainCb.params);
+
+    CortaoPrepassCB preCb{};
+    cortao::PopulatePrepassParameters(cfg, &preCb.params);
+    // Compute depth linearization directly from (m22, m32) to avoid float32 cancellation in (1 - m22)
+    // when farPlane >> nearPlane (matches ao.hlsl's AoViewZ = m32 / (d - m22) to full precision).
+    preCb.params.depthScale = 1.0f / m32;
+    preCb.params.depthOffset = -m22 / m32;
+    preCb.unprojectParams[0] = mainCb.params.unprojectParamsX;
+    preCb.unprojectParams[1] = mainCb.params.unprojectParamsY;
+    preCb.unprojectParams[2] = mainCb.params.unprojectParamsZ;
+    preCb.unprojectParams[3] = mainCb.params.unprojectParamsW;
+    preCb.screenInv[0] = invW;
+    preCb.screenInv[1] = invH;
+    preCb.screenInv[2] = float(g_cortaoWidth);
+    preCb.screenInv[3] = float(g_cortaoHeight);
+
+    mainCb.depthParams[0] = preCb.params.depthScale;
+    mainCb.depthParams[1] = preCb.params.depthOffset;
+    mainCb.depthParams[2] = invW;
+    mainCb.depthParams[3] = invH;
+    mainCb.shapeParams[0] = s.power;
+    mainCb.shapeParams[1] = s.strength;
+    mainCb.shapeParams[2] = s.fadeDistance;
+    mainCb.shapeParams[3] = 0.0f;
+
+    ID3D11ShaderResourceView* nullSrvs[3] = {};
+    ID3D11UnorderedAccessView* nullUavs[kCortaoMaxMips] = {};
+    ID3D11SamplerState* samplers[2] = { g_cortaoNearestBorder.Get(), g_cortaoNearestClamp.Get() };
+
+    // --- Pass 1: Prepass (8x8 threads -> packed R32_FLOAT depth+normal pyramid u0..u7) ---
+    aoprobe::StampOwnPass(context, 0);
+    context->UpdateSubresource(g_cortaoPrepassCb.Get(), 0, nullptr, &preCb, 0, 0);
+    ID3D11Buffer* preCbPtr = g_cortaoPrepassCb.Get();
+    context->CSSetConstantBuffers(0, 1, &preCbPtr);
+    context->CSSetShader(prepassCs, nullptr, 0);
+    ID3D11UnorderedAccessView* packedUavs[kCortaoMaxMips] = {};
+    for (UINT m = 0; m < g_cortaoMipCount && m < kCortaoMaxMips; ++m)
+        packedUavs[m] = g_cortaoPackedMipUav[m].Get();
+    context->CSSetUnorderedAccessViews(0, kCortaoMaxMips, packedUavs, nullptr);
+    context->CSSetShaderResources(0, 1, &depth);
+    context->Dispatch((g_cortaoWidth + 7) / 8, (g_cortaoHeight + 7) / 8, 1);
+
+    // --- Pass 2: Main pass (16x16 deinterleaved threads -> raw R8_UNORM or direct t8 output) ---
+    aoprobe::StampOwnPass(context, 1);
+    context->CSSetUnorderedAccessViews(0, kCortaoMaxMips, nullUavs, nullptr);
+    context->UpdateSubresource(g_cortaoMainCb.Get(), 0, nullptr, &mainCb, 0, 0);
+    ID3D11Buffer* mainCbPtr = g_cortaoMainCb.Get();
+    context->CSSetConstantBuffers(0, 1, &mainCbPtr);
+    context->CSSetSamplers(0, 2, samplers);
+    ID3D11ShaderResourceView* mainSrvs[3] = { g_cortaoPackedSrv.Get(), depth, g_cortaoLutSrv.Get() };
+    context->CSSetShaderResources(0, 3, mainSrvs);
+    context->CSSetShader(mainCs, nullptr, 0);
+    const bool useFilter = (s.cortaoFilter > 0u && filterCs != nullptr);
+    ID3D11UnorderedAccessView* mainOut = useFilter ? g_cortaoRawUav.Get() : output;
+    context->CSSetUnorderedAccessViews(0, 1, &mainOut, nullptr);
+    context->Dispatch((g_cortaoWidth + 15) / 16, (g_cortaoHeight + 15) / 16, 1);
+
+    // --- Pass 3: Optional spatial filter pass (8x8 threads, each processing 2x2 pixels -> 16x16 tile) ---
+    if (useFilter)
+    {
+        aoprobe::StampOwnPass(context, 2);
+        context->CSSetUnorderedAccessViews(0, 1, nullUavs, nullptr);
+        CortaoFilterCB fltCb{};
+        cortao::PopulateFilterPassParameters(cfg, &fltCb.params);
+        fltCb.shapeParams[0] = s.power;
+        fltCb.shapeParams[1] = s.strength;
+        fltCb.shapeParams[2] = s.fadeDistance;
+        fltCb.shapeParams[3] = 0.0f;
+        fltCb.invRes[0] = invW;
+        fltCb.invRes[1] = invH;
+        fltCb.invRes[2] = 0.0f;
+        fltCb.invRes[3] = 0.0f;
+        context->UpdateSubresource(g_cortaoFilterCb.Get(), 0, nullptr, &fltCb, 0, 0);
+        ID3D11Buffer* fltCbPtr = g_cortaoFilterCb.Get();
+        context->CSSetConstantBuffers(0, 1, &fltCbPtr);
+        ID3D11ShaderResourceView* fltSrvs[3] = { g_cortaoPackedSrv.Get(), g_cortaoRawSrv.Get(), nullptr };
+        context->CSSetShaderResources(0, 3, fltSrvs);
+        context->CSSetShader(filterCs, nullptr, 0);
+        context->CSSetUnorderedAccessViews(0, 1, &output, nullptr);
+        context->Dispatch((g_cortaoWidth + 15) / 16, (g_cortaoHeight + 15) / 16, 1);
+    }
+
+    // Restore all touched CS state.
+    context->CSSetShaderResources(0, 3, nullSrvs);
+    context->CSSetUnorderedAccessViews(0, kCortaoMaxMips, oldUavs, nullptr);
+    for (auto* u : oldUavs)
+        if (u)
+            u->Release();
+    context->CSSetShaderResources(0, 3, oldSrvs);
+    for (auto* v : oldSrvs)
+        if (v)
+            v->Release();
+    context->CSSetSamplers(0, 2, oldSamplers);
+    for (auto* smp : oldSamplers)
+        if (smp)
+            smp->Release();
     ID3D11Buffer* ocb = oldCb.Get();
     context->CSSetConstantBuffers(0, 1, &ocb);
     context->CSSetShader(oldShader.Get(), oldInstances, oldInstanceCount);
@@ -404,6 +920,11 @@ void Configure(const std::filesystem::path& root, LogFn log, ProjectionFn projec
     Log("settings: " + SettingsText(g_set));
 }
 
+void RequestReload()
+{
+    g_reloadRequested.store(true, std::memory_order_relaxed);
+}
+
 bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
 {
     if (!context)
@@ -413,7 +934,8 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         Settings s;
         {
             std::lock_guard lock(g_mutex);
-            if (++g_prepares % 120 == 0)
+            const bool forced = g_reloadRequested.exchange(false, std::memory_order_relaxed);
+            if (forced || (++g_prepares % 120 == 0))
             {
                 const Settings fresh = ReadSettings();
                 if (SettingsText(fresh) != SettingsText(g_set))
@@ -423,26 +945,40 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
             }
             s = g_set;
         }
+        const bool active = (s.mode != Mode::Vanilla);
         ComPtr<ID3D11ShaderResourceView> depth;
-        if (s.enabled)
+        if (active)
             context->CSGetShaderResources(0, 1, &depth);
         float proj[4] = {};
         const bool haveProj = g_projection && g_projection(proj) && proj[0] > 0.0f && proj[1] > 0.0f && proj[2] != 0.0f;
         UINT w = 0, h = 0;
-        const bool ok = s.enabled && depth && haveProj && TextureSize(depth.Get(), w, h);
+        const bool ok = active && depth && haveProj && TextureSize(depth.Get(), w, h);
         std::lock_guard lock(g_mutex);
         ContextFrame& f = g_frames[context];
         f.depth = ok ? depth : nullptr;
-        f.replacing = ok && EnsureResources(context, w, h);
+        f.settings = s;
+        if (!ok)
+        {
+            f.replacing = false;
+        }
+        else if (s.mode == Mode::Cortao)
+        {
+            f.replacing = EnsureCortaoResources(context, w, h, s);
+        }
+        else
+        {
+            f.replacing = EnsureGtaoResources(context, w, h);
+        }
         static bool loggedWhy = false;
-        if (s.enabled && !f.replacing && !loggedWhy)
+        if (active && !f.replacing && !loggedWhy)
         {
             loggedWhy = true;
-            Log(std::string("not replacing yet: ") + (!depth ? "no depth at t0" : !haveProj ? "no camera projection" :
-                "resources"));
+            Log(std::string("not replacing yet (") + ModeName(s.mode) + "): " +
+                (!depth ? "no depth at t0" : !haveProj ? "no camera projection" : "resources"));
         }
         return false;
     }
+
     std::unique_lock lock(g_mutex);
     const auto it = g_frames.find(context);
     if (it == g_frames.end() || !it->second.replacing)
@@ -451,43 +987,84 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         return true;
     if (pass != GamePass::BlurUpsample)
         return false;
+
     ContextFrame& f = it->second;
     f.replacing = false;
     ComPtr<ID3D11ShaderResourceView> depth = f.depth;
+    const Settings s = f.settings;
+    const Mode runMode = s.mode;
     f.depth.Reset();
-    const Settings s = g_set;
     const uint32_t frame = ++g_frame;
+
+    // Resolve CORTAO shader refs under g_mutex so they stay alive if cache grows later.
+    ComPtr<ID3D11ComputeShader> cortaoPrepass, cortaoMain, cortaoFilter;
+    UINT expectedW = 0, expectedH = 0;
+    if (runMode == Mode::Cortao)
+    {
+        expectedW = g_cortaoWidth;
+        expectedH = g_cortaoHeight;
+        const bool directOutput = (s.cortaoFilter == 0u);
+        const uint32_t mainKey = (s.cortaoSamples << 1u) | (directOutput ? 1u : 0u);
+        const uint32_t filterKey = ((s.cortaoFilter >= 2u) ? 2u : 0u) | (s.cortaoFilterSymmetry ? 1u : 0u);
+        cortaoPrepass = g_cortaoPrepass;
+        if (const auto mit = g_cortaoMainCache.find(mainKey); mit != g_cortaoMainCache.end())
+            cortaoMain = mit->second;
+        if (!directOutput)
+            if (const auto fit = g_cortaoFilterCache.find(filterKey); fit != g_cortaoFilterCache.end())
+                cortaoFilter = fit->second;
+    }
+    else
+    {
+        expectedW = g_gtaoWidth;
+        expectedH = g_gtaoHeight;
+    }
     lock.unlock();
 
     ComPtr<ID3D11UnorderedAccessView> output;
     context->CSGetUnorderedAccessViews(0, 1, &output);
     UINT w = 0, h = 0;
     float proj[4] = {};
-    if (!output || !TextureSize(output.Get(), w, h) || w != g_width || h != g_height || !g_projection ||
+    if (!output || !TextureSize(output.Get(), w, h) || w != expectedW || h != expectedH || !g_projection ||
         !g_projection(proj))
     {
+        static bool loggedMismatch = false;
+        if (!loggedMismatch)
         {
-            std::lock_guard relock(g_mutex);
-            g_failed = true; // from the next frame on, nothing is skipped
+            loggedMismatch = true;
+            Log("BlurUpsample output " + std::to_string(w) + "x" + std::to_string(h) + " does not match the depth " +
+                std::to_string(expectedW) + "x" + std::to_string(expectedH) + ": skipping replacement this frame (" +
+                ModeName(runMode) + ")");
         }
-        Log("BlurUpsample output " + std::to_string(w) + "x" + std::to_string(h) + " does not match the depth " +
-            std::to_string(g_width) + "x" + std::to_string(g_height) + ": replacement off for this session (this one "
-            "frame keeps a stale AO)");
-        return false; // the game's BlurUpsample runs on its (skipped) inputs: stale for this frame only
+        return false;
     }
-    Run(context, depth.Get(), output.Get(), s, proj, frame);
+
+    if (runMode == Mode::Cortao)
+    {
+        if (!cortaoPrepass || !cortaoMain)
+            return false;
+        RunCortao(context, depth.Get(), output.Get(), s, proj, frame, cortaoPrepass.Get(), cortaoMain.Get(),
+            cortaoFilter.Get());
+    }
+    else
+    {
+        RunGtao(context, depth.Get(), output.Get(), s, proj, frame);
+    }
+
     if (s.familyB)
         PublishOutput(output.Get());
     else
         g_outTick.store(0, std::memory_order_relaxed); // t28 unbound from the next scene pass: family B vanilla
-    static bool logged = false;
-    if (!logged)
+
+    static Mode loggedMode = Mode::Vanilla;
+    if (loggedMode != runMode)
     {
-        logged = true;
-        Log("replacing the game's SSAO (" + std::to_string(w) + "x" + std::to_string(h) + "): " + SettingsText(s));
+        loggedMode = runMode;
+        Log("replacing the game's SSAO with " + std::string(ModeName(runMode)) + " (" + std::to_string(w) + "x" +
+            std::to_string(h) + "): " + SettingsText(s));
     }
     return true;
 }
+
 bool SplitActive()
 {
     const uint64_t t = g_splitTick.load(std::memory_order_relaxed);

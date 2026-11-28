@@ -239,6 +239,125 @@ uint64_t g_playerStrengthTick = 0;
 uint32_t g_playerStrengthReads = 0;
 uint64_t g_playerScaled = 0, g_playerScaledWrites = 0; // since the last count line: lights, buffer writes
 
+bool g_lightCensus = false;
+uint64_t g_lightCensusTick = 0;
+
+// Boss hero light (2026-11-28, O&S test; patch-tools/boss_light): the boss gets SpEffect 99001 from NpcParam, which
+// attaches FFX 90006 (bonfire firelight) to its dummy 220 (chest, ~2.1 m up). That light sits inside the body and only
+// lights the floor around it, so it gets the player's hero offset times BossLightScale, in the same camera frame.
+// [RCTrace] BossLight=1 (default 0), BossLightScale (1.4, 0.5..3), BossLightStrength (colour x, 1, 0..4), live.
+// Signature R 5, w 0.2, p32 1 = the bonfire's too: bonfires within 30 m of the camera move as well while it is on.
+// Per-boss profiles by the light's own height above the player's feet before it is moved (dummy 220 sits higher on a
+// taller boss: census 2026-11-28 Ornstein 2.94 m, Smough 3.6..3.8 m on the flat arena floor). Lights at or above
+// BossLightTallAbove (m, default 3.3) use the keys with suffix _Tall, each falling back to the unsuffixed value.
+// (An FFX clone with another radius as the tag never spawned in game.) BossLightDown (m, 0..1.5, after the scale)
+// lowers the light. BossLightSaturation 0..1 (1 = firelight colour).
+// Reach: the game builds its cluster light lists on the CPU from the FFX radius, so the shader radius can only shrink
+// safely. patch-tools/boss_light/ffx_patch.py sets FFX 90006's radius to kBossFfxRadius (15 m); BossLightReach (m,
+// 5..13: 15 minus the largest move) sets each boss light's real reach, with w = 1/R (the vanilla 5 m light has w 0.2).
+// The colour is scaled so a point 1.5 m from the light gets what the vanilla 5 m light gave it: a longer reach widens
+// the falloff instead of brightening the boss. Bonfires use FFX 90006 too: every R 15 light that is not a boss light
+// (BossLight=0, or 30 m or more from the camera) goes back to the vanilla R 5, w 0.2.
+// Facing (BossLightFacing=1, default): the light is placed in the boss's own frame, from dummy 220: BossLightFront m
+// ahead of where the boss looks, BossLightUp m up, BossLightSide m to the side, mirrored to whichever side of the boss
+// the camera is on (a 3/4 key light on the face the player sees). The boss is the nearest non-player character within
+// 3 m horizontally of the light (mapdetect::CharacterPoses; a background scan finds them), its yaw from its position
+// struct. forward = (sin a, cos a) in world x/z, a = yaw (negated if BossLightYawMirror=1) + BossLightYawOffset deg.
+// No character or no yaw: the camera-frame placement above. The reach is cut to 15 m minus the move, so the light
+// never reaches past the clusters the game built around the FFX's own position.
+constexpr float kBossFfxRadius = 15.0f, kVanillaFfxRadius = 5.0f, kBossReachRef = 1.5f, kBossChrMatch = 3.0f;
+struct BossProfile
+{
+    const wchar_t* suffix;
+    float scale = 1.4f, strength = 1.0f, saturation = 0.4f, down = 0.0f, reach = 10.0f;
+    float front = 1.2f, up = 0.4f, side = 0.8f;
+};
+// Tiers: normal, _Tall, _Huge, by NpcParam id (BossLightNpc*) or else by the light's height above the boss's own feet
+// (BossLightTallAboveFeet / BossLightHugeAboveFeet). Defaults = the values tuned in game 2026-11-28 (O&S, Stray Demon);
+// a key missing from the ini takes its tier's default here.
+// suffix, scale, strength, saturation, down, reach, front, up, side
+const BossProfile kBossDefaults[] = {
+    { L"", 1.4f, 0.27f, 0.4f, 0.0f, 10.0f, 1.2f, 0.4f, 0.8f },
+    { L"_Tall", 1.4f, 0.6f, 0.4f, 0.5f, 12.0f, 1.6f, 0.4f, 1.0f },
+    { L"_Huge", 2.0f, 0.8f, 0.4f, 0.8f, 13.0f, 2.4f, 0.6f, 1.5f },
+};
+BossProfile g_boss[] = { kBossDefaults[0], kBossDefaults[1], kBossDefaults[2] };
+const char* const kTierName[] = { "normal", "tall", "huge" };
+float g_bossTallAbove = 3.3f;
+// Matched bosses: tall/normal from the light's height above the boss's own feet, smoothed per character (sticky, so
+// jumps and attacks do not flip the profile). Unmatched lights keep the height-above-player-feet rule.
+// O&S test 2026-11-28 (two fights): Ornstein mean 2.02-2.12 m, Smough 2.56-2.83 m; single samples 1.2..4.8 (leaps).
+float g_bossTallAboveFeet = 2.35f, g_bossHugeAboveFeet = 3.0f;
+struct BossHeight
+{
+    float h = 0.0f;
+    int tier = 0;
+    int npcTier = -2; // -2 not looked up, -1 no listed NpcParam id in the ChrIns, else the tier its id is listed under
+    int32_t npcId = 0;
+    uint32_t npcOff = 0;
+};
+// Tier by NpcParam id (BossLightNpcNormal/_Tall/_Huge, comma lists), searched in the ChrIns, wins over the height
+// rule: the Stray Demon's light sits 2.7-2.9 m above his feet in the fight, like Smough's (crouched pose).
+std::vector<int32_t> g_bossNpcIds;
+std::vector<int> g_bossNpcTier;
+// FFX 90006 lights no character carries (bonfires): tracked by world position; once a heap scan that started after the
+// light was first seen still finds no character for it, it gets the vanilla light and no more scans.
+struct LoneLight
+{
+    float pos[3]{};
+    uint64_t first = 0, last = 0;
+    bool loose = false;
+};
+std::vector<LoneLight> g_loneLights;
+std::unordered_map<uintptr_t, BossHeight> g_bossFeetHeight;
+bool g_bossLight = false, g_bossFacing = true, g_bossYawMirror = false;
+float g_bossYawOffset = 180.0f; // degrees
+float g_bossAxis[2]{};
+uint64_t g_bossLogTick = 0;
+std::vector<mapdetect::ChrPose> g_bossChrs;
+// Player yaw check: the yaw field next to the heading of the player's own movement (unlocked, they run where they face).
+struct YawCheck
+{
+    bool have = false;
+    float pos[3]{};
+    uint64_t tick = 0, logTick = 0;
+    float yaw = 0, heading = 0, speed = 0;
+    bool sample = false;
+} g_yawCheck;
+
+// [RCTrace] LightCensus=1 (live, diagnostic): every 3 s, the light-buffer entries within 25 m of the camera, nearest
+// first, so boss-attached lights (SpEffect light, FFX point light) can be told apart by signature.
+void LogLightCensus(const uint8_t* data, UINT count)
+{
+    if (!g_lightCensus)
+        return;
+    const uint64_t now = GetTickCount64();
+    if (now - g_lightCensusTick < 3000)
+        return;
+    g_lightCensusTick = now;
+    std::vector<std::pair<float, UINT>> nearby;
+    for (UINT i = 0; i < count; ++i)
+    {
+        const float* f = reinterpret_cast<const float*>(data + i * 48);
+        if (!std::isfinite(f[0]) || !std::isfinite(f[1]) || !std::isfinite(f[2]) || f[7] <= 0.0f)
+            continue;
+        const float d = float(std::sqrt(double(f[0]) * f[0] + double(f[1]) * f[1] + double(f[2]) * f[2]));
+        if (d < 25.0f)
+            nearby.emplace_back(d, i);
+    }
+    std::sort(nearby.begin(), nearby.end());
+    std::ostringstream t;
+    t << std::fixed << std::setprecision(2) << "[lightcensus] " << count << " lights, " << nearby.size() << " within 25 m";
+    for (size_t k = 0; k < nearby.size() && k < 12; ++k)
+    {
+        const float* f = reinterpret_cast<const float*>(data + nearby[k].second * 48);
+        t << "\n  slot " << nearby[k].second << " d " << nearby[k].first << " pos " << f[0] << "," << f[1] << "," << f[2]
+          << " R " << f[7] << " w " << f[3] << " p32 " << f[8] << " rgb " << f[4] << "," << f[5] << "," << f[6]
+          << (IsPlayerLight(f, nearby[k].second) ? " PLAYER" : "");
+    }
+    rc::LogLine(t.str());
+}
+
 void RefreshPlayerStrength()
 {
     const uint64_t now = GetTickCount64();
@@ -280,6 +399,92 @@ void RefreshPlayerStrength()
             rc::LogLine(t.str());
         }
         g_place = p;
+    }
+    g_lightCensus = GetPrivateProfileIntW(L"RCTrace", L"LightCensus", 0, IniPath(root).c_str()) != 0;
+    {
+        const std::wstring ini = IniPath(root);
+        const bool on = GetPrivateProfileIntW(L"RCTrace", L"BossLight", 1, ini.c_str()) != 0;
+        auto num = [&](const std::wstring& key, float fallback, float lo, float hi) {
+            wchar_t v[64]{};
+            GetPrivateProfileStringW(L"RCTrace", key.c_str(), L"", v, 64, ini.c_str());
+            if (!v[0])
+                return fallback;
+            const float x = std::wcstof(v, nullptr);
+            return std::isfinite(x) ? std::clamp(x, lo, hi) : fallback;
+        };
+        const float tall = num(L"BossLightTallAbove", 3.3f, 0.0f, 20.0f);
+        g_bossTallAboveFeet = num(L"BossLightTallAboveFeet", 2.35f, 0.0f, 20.0f);
+        g_bossHugeAboveFeet = std::max(g_bossTallAboveFeet + 0.3f, num(L"BossLightHugeAboveFeet", 3.0f, 0.0f, 20.0f));
+        {
+            std::vector<int32_t> ids;
+            std::vector<int> tiers;
+            const wchar_t* keys[] = { L"BossLightNpcNormal", L"BossLightNpcTall", L"BossLightNpcHuge" };
+            const wchar_t* defs[] = { L"527000,527100", L"236000,236001", L"223000" };
+            for (int k = 0; k < 3; ++k)
+            {
+                wchar_t v[256]{};
+                GetPrivateProfileStringW(L"RCTrace", keys[k], defs[k], v, 256, ini.c_str());
+                for (wchar_t* q = v; *q;)
+                {
+                    wchar_t* e = nullptr;
+                    const long id = std::wcstol(q, &e, 10);
+                    if (e == q)
+                    {
+                        ++q;
+                        continue;
+                    }
+                    if (id > 0)
+                    {
+                        ids.push_back(int32_t(id));
+                        tiers.push_back(k);
+                    }
+                    q = e;
+                }
+            }
+            if (ids != g_bossNpcIds || tiers != g_bossNpcTier)
+            {
+                g_bossNpcIds = std::move(ids);
+                g_bossNpcTier = std::move(tiers);
+                g_bossFeetHeight.clear(); // looked-up tiers are stale
+            }
+        }
+        const bool facing = GetPrivateProfileIntW(L"RCTrace", L"BossLightFacing", 1, ini.c_str()) != 0;
+        const bool mirror = GetPrivateProfileIntW(L"RCTrace", L"BossLightYawMirror", 0, ini.c_str()) != 0;
+        const float yawOff = num(L"BossLightYawOffset", 180.0f, -360.0f, 360.0f);
+        bool changed = !g_playerStrengthRead || on != g_bossLight || tall != g_bossTallAbove || facing != g_bossFacing ||
+                       mirror != g_bossYawMirror || yawOff != g_bossYawOffset;
+        g_bossTallAbove = tall;
+        g_bossFacing = facing;
+        g_bossYawMirror = mirror;
+        g_bossYawOffset = yawOff;
+        std::ostringstream t;
+        t << "[bosslight] " << (on ? "on" : "off") << ", tall at >= " << tall << " m above player feet, facing "
+          << (facing ? "on" : "off") << " (yaw " << (mirror ? "mirrored, " : "") << "offset " << yawOff << " deg)";
+        for (size_t pi = 0; pi < std::size(g_boss); ++pi)
+        {
+            BossProfile q = g_boss[pi];
+            const BossProfile& b = kBossDefaults[pi];
+            const std::wstring sfx = q.suffix;
+            q.scale = num(L"BossLightScale" + sfx, b.scale, 0.5f, 3.0f);
+            q.strength = num(L"BossLightStrength" + sfx, b.strength, 0.0f, 4.0f);
+            q.saturation = num(L"BossLightSaturation" + sfx, b.saturation, 0.0f, 1.0f);
+            q.down = num(L"BossLightDown" + sfx, b.down, 0.0f, 1.5f);
+            q.reach = num(L"BossLightReach" + sfx, b.reach, kVanillaFfxRadius, kBossFfxRadius - 2.0f);
+            q.front = num(L"BossLightFront" + sfx, b.front, -4.0f, 4.0f);
+            q.up = num(L"BossLightUp" + sfx, b.up, -3.0f, 4.0f);
+            q.side = num(L"BossLightSide" + sfx, b.side, -4.0f, 4.0f);
+            changed |= q.scale != g_boss[pi].scale || q.strength != g_boss[pi].strength ||
+                       q.saturation != g_boss[pi].saturation || q.down != g_boss[pi].down ||
+                       q.reach != g_boss[pi].reach || q.front != g_boss[pi].front || q.up != g_boss[pi].up ||
+                       q.side != g_boss[pi].side;
+            g_boss[pi] = q;
+            t << "; " << kTierName[pi] << ": scale " << q.scale << ", strength " << q.strength
+              << ", saturation " << q.saturation << ", down " << q.down << " m, reach " << q.reach << " m, front "
+              << q.front << " up " << q.up << " side " << q.side << " m";
+        }
+        if (changed)
+            rc::LogLine(t.str() + " (dsr_rc_trace.ini [RCTrace] BossLight*, suffix _Tall, live)");
+        g_bossLight = on;
     }
     g_playerStrengthRead = true;
     if (++g_playerStrengthReads % kPlayerStrengthReportReads == 0 && g_playerScaledWrites > 0)
@@ -327,6 +532,299 @@ void PlacePlayerLight(uint8_t* data, UINT count, bool camValid)
             logged = true;
         }
         playerlight::PlaceLight(f, g_place, g_placeAxis);
+    }
+}
+
+// FFX 90006 light with the patched radius (boss or bonfire). w is not checked: the game derives it from the radius.
+bool IsFfx90006Light(const float* f, UINT i)
+{
+    return std::isfinite(f[0]) && std::isfinite(f[1]) && std::isfinite(f[2]) && f[8] == 1.0f &&
+           std::abs(f[7] - kBossFfxRadius) < 1e-2f && !IsPlayerLight(f, i);
+}
+
+// Every call while BossLight=1: samples the player's yaw and movement; logs the latest fast-moving sample every 10 s.
+void CheckPlayerYaw(uint64_t now)
+{
+    mapdetect::ChrPose me;
+    if (!mapdetect::PlayerPose(me) || !std::isfinite(me.yaw))
+    {
+        g_yawCheck.have = false;
+        return;
+    }
+    YawCheck& c = g_yawCheck;
+    if (c.have && now - c.tick >= 100)
+    {
+        const float dx = me.pos[0] - c.pos[0], dz = me.pos[2] - c.pos[2];
+        const float speed = std::sqrt(dx * dx + dz * dz) * 1000.0f / float(now - c.tick);
+        if (speed > 2.0f && speed < 20.0f)
+        {
+            c.sample = true;
+            c.yaw = me.yaw;
+            c.heading = std::atan2(dx, dz);
+            c.speed = speed;
+        }
+    }
+    if (!c.have || now - c.tick >= 100)
+    {
+        std::memcpy(c.pos, me.pos, sizeof(c.pos));
+        c.tick = now;
+        c.have = true;
+    }
+    if (c.sample && now - c.logTick >= 10000)
+    {
+        c.logTick = now;
+        c.sample = false;
+        constexpr float deg = 57.29578f;
+        auto wrap = [](float a) { return std::remainder(a, 360.0f); };
+        std::ostringstream t;
+        t << std::fixed << std::setprecision(1) << "[bosslight] yaw check: player yaw field " << c.yaw * deg
+          << " deg, movement heading atan2(dx,dz) " << c.heading * deg << " deg at " << c.speed
+          << " m/s; heading - yaw " << wrap((c.heading - c.yaw) * deg) << ", heading + yaw "
+          << wrap((c.heading + c.yaw) * deg) << " (0 = no offset; constant = BossLightYawOffset, with "
+          << "BossLightYawMirror=1 if the + column is the constant one)";
+        rc::LogLine(t.str());
+    }
+}
+
+// The boss whose dummy 220 carries this light: nearest scanned character within kBossChrMatch m horizontally.
+const mapdetect::ChrPose* BossFor(const float* f)
+{
+    const mapdetect::ChrPose* best = nullptr;
+    float bestD = kBossChrMatch * kBossChrMatch;
+    for (const auto& c : g_bossChrs)
+    {
+        const float dx = float(f[0] + g_cam[0] - c.pos[0]), dz = float(f[2] + g_cam[2] - c.pos[2]);
+        const float dy = float(f[1] + g_cam[1] - c.pos[1]);
+        const float d = dx * dx + dz * dz;
+        // Dummy 220 is >= ~2 m up; a bonfire's light sits at a sitter's feet. A character already matched as a boss
+        // keeps matching when its light drops low (Stray Demon slam 2026-11-28: 0.36 m above his feet).
+        const float minDy = g_bossFeetHeight.count(c.ins) ? -1.0f : 0.8f;
+        if (d < bestD && dy > minDy && dy < 9.0f)
+        {
+            bestD = d;
+            best = &c;
+        }
+    }
+    return best;
+}
+
+// After PlacePlayerLight (reads g_place and the ini it refreshed). Runs with BossLight=0 too: bonfires need their
+// vanilla radius back.
+void PlaceBossLights(uint8_t* data, UINT count, bool camValid)
+{
+    const uint64_t now = GetTickCount64();
+    const bool log = now - g_bossLogTick >= 10000;
+    std::ostringstream t;
+    int n = 0, restored = 0, faced = 0, lone = 0;
+    std::erase_if(g_loneLights, [&](const LoneLight& l) { return now - l.last > 3000; });
+    float player[3]{};
+    const bool havePlayer = g_bossLight && camValid && mapdetect::PlayerWorldPosition(player);
+    if (g_bossLight && camValid)
+        CheckPlayerYaw(now);
+    bool chrsRead = false;
+    for (UINT i = 0; i < count; ++i)
+    {
+        auto* f = reinterpret_cast<float*>(data + i * 48);
+        if (!IsFfx90006Light(f, i))
+            continue;
+        const float camDist = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
+        if (!g_bossLight || camDist >= 30.0f)
+        {
+            f[7] = kVanillaFfxRadius;
+            f[3] = 1.0f / kVanillaFfxRadius;
+            ++restored;
+            continue;
+        }
+        const float before[3] = { f[0], f[1], f[2] };
+        const mapdetect::ChrPose* boss = nullptr;
+        if (g_bossFacing && camValid)
+        {
+            if (!chrsRead)
+            {
+                mapdetect::CharacterPoses(g_bossChrs);
+                chrsRead = true;
+            }
+            boss = BossFor(f);
+            if (!boss)
+            {
+                const float w[3] = { float(f[0] + g_cam[0]), float(f[1] + g_cam[1]), float(f[2] + g_cam[2]) };
+                LoneLight* e = nullptr;
+                for (auto& l : g_loneLights)
+                {
+                    const float dx = l.pos[0] - w[0], dy = l.pos[1] - w[1], dz = l.pos[2] - w[2];
+                    if (dx * dx + dy * dy + dz * dz < 1.0f)
+                    {
+                        e = &l;
+                        break;
+                    }
+                }
+                if (!e && g_loneLights.size() < 32)
+                {
+                    g_loneLights.push_back({});
+                    e = &g_loneLights.back();
+                    e->first = now;
+                }
+                if (e)
+                {
+                    std::memcpy(e->pos, w, sizeof(w));
+                    e->last = now;
+                    if (!e->loose && mapdetect::LastHeapScanStartMs() > e->first)
+                        e->loose = true;
+                    if (e->loose)
+                    {
+                        f[7] = kVanillaFfxRadius;
+                        f[3] = 1.0f / kVanillaFfxRadius;
+                        ++restored;
+                        ++lone;
+                        continue;
+                    }
+                }
+                mapdetect::RequestCharacterScan(5000);
+            }
+        }
+        // Without a player position (and no boss) every light takes the normal profile.
+        float feetHeight = NAN;
+        int tier = 0;
+        if (boss)
+        {
+            const float hNow = float(f[1] + g_cam[1] - boss->pos[1]);
+            // Slow average (~8 s at 60 fps) of samples clamped to threshold +-0.5 m, so leaps and slams barely move
+            // it; +-0.1 m hysteresis.
+            const float T = g_bossTallAboveFeet, H = g_bossHugeAboveFeet;
+            const float hc = std::clamp(hNow, T - 0.5f, H + 0.5f);
+            if (g_bossFeetHeight.size() > 64)
+                g_bossFeetHeight.clear();
+            auto [it, fresh] = g_bossFeetHeight.try_emplace(boss->ins);
+            BossHeight& bh = it->second;
+            if (fresh)
+            {
+                bh.h = hc;
+                bh.tier = hc >= H ? 2 : hc >= T ? 1 : 0;
+            }
+            else
+                bh.h += 0.002f * (hc - bh.h);
+            // +-0.1 m hysteresis around each threshold.
+            const int minTier = bh.h > H + 0.1f ? 2 : bh.h > T + 0.1f ? 1 : 0;
+            const int maxTier = bh.h < T - 0.1f ? 0 : bh.h < H - 0.1f ? 1 : 2;
+            bh.tier = std::clamp(bh.tier, minTier, maxTier);
+            feetHeight = bh.h;
+            tier = bh.tier;
+            if (bh.npcTier == -2)
+            {
+                bh.npcTier = -1;
+                if (mapdetect::FindChrInt32(boss->ins, g_bossNpcIds.data(), g_bossNpcIds.size(), bh.npcId, bh.npcOff))
+                    for (size_t k = 0; k < g_bossNpcIds.size(); ++k)
+                        if (g_bossNpcIds[k] == bh.npcId)
+                            bh.npcTier = g_bossNpcTier[k];
+            }
+            if (bh.npcTier >= 0)
+                tier = bh.npcTier;
+        }
+        else
+            tier = havePlayer && float(f[1] + g_cam[1] - player[1]) >= g_bossTallAbove ? 1 : 0;
+        const BossProfile& b = g_boss[tier];
+        float yawUsed = NAN;
+        if (boss && std::isfinite(boss->yaw))
+        {
+            const float a = (g_bossYawMirror ? -boss->yaw : boss->yaw) + g_bossYawOffset * 0.01745329f;
+            const float fx = std::sin(a), fz = std::cos(a); // forward
+            const float rx = fz, rz = -fx;                   // one horizontal perpendicular
+            // Side toward the camera (at the origin of the camera-relative frame).
+            const float sideSign = (-f[0] * rx - f[2] * rz) >= 0.0f ? 1.0f : -1.0f;
+            f[0] += fx * b.front + rx * b.side * sideSign;
+            f[2] += fz * b.front + rz * b.side * sideSign;
+            f[1] += b.up;
+            yawUsed = a;
+            ++faced;
+        }
+        else
+        {
+            playerlight::Placement p = g_place;
+            p.enabled = true;
+            p.back *= b.scale;
+            p.up *= b.scale;
+            p.side *= b.scale;
+            playerlight::PlaceLight(f, p, g_bossAxis);
+        }
+        f[1] -= b.down;
+        {
+            const float mx = f[0] - before[0], my = f[1] - before[1], mz = f[2] - before[2];
+            const float moved = std::sqrt(mx * mx + my * my + mz * mz);
+            f[7] = std::max(kVanillaFfxRadius, std::min(b.reach, kBossFfxRadius - moved));
+            f[3] = 1.0f / f[7];
+        }
+        // FFX 90006 flickers (bonfire): replace its colour with a fixed one, its mean (census 2026-11-28) pulled toward
+        // grey by BossLightSaturation, luminance kept, times BossLightStrength, times the reach compensation.
+        {
+            constexpr float base[3] = { 8.5f, 3.71f, 0.95f }; // FFX swings ~7.1..9.8 x (1, 0.437, 0.111)
+            const float lum = 0.2126f * base[0] + 0.7152f * base[1] + 0.0722f * base[2];
+            const float ratio = (1.0f - kBossReachRef / kVanillaFfxRadius) / (1.0f - kBossReachRef / f[7]);
+            const float comp = ratio * ratio * ratio;
+            for (int c = 0; c < 3; ++c)
+                f[4 + c] = (lum + b.saturation * (base[c] - lum)) * b.strength * comp;
+        }
+        ++n;
+        if (log && n <= 4)
+        {
+            t << std::fixed << std::setprecision(2) << "\n  slot " << i << " " << kTierName[tier] << " R " << f[7] << " cam-rel " << before[0] << "," << before[1]
+              << "," << before[2] << " -> " << f[0] << "," << f[1] << "," << f[2];
+            if (havePlayer)
+                t << " (above player feet " << before[1] + g_cam[1] - player[1] << " -> " << f[1] + g_cam[1] - player[1]
+                  << " m)";
+            t << " rgb " << f[4] << "," << f[5] << "," << f[6];
+            if (boss)
+                t << " boss chr " << std::hex << boss->ins << std::dec << " at " << boss->pos[0] << "," << boss->pos[1]
+                  << "," << boss->pos[2] << " yaw field " << boss->yaw * 57.29578f << " deg";
+            if (boss)
+                t << " light above boss feet " << before[1] + g_cam[1] - boss->pos[1] << " (smoothed " << feetHeight
+                  << ", tall at " << g_bossTallAboveFeet << ", huge at " << g_bossHugeAboveFeet << ")";
+            if (boss)
+            {
+                const auto it = g_bossFeetHeight.find(boss->ins);
+                if (it != g_bossFeetHeight.end() && it->second.npcTier >= 0)
+                    t << " NpcParam " << it->second.npcId << " at ChrIns+0x" << std::hex << it->second.npcOff << std::dec
+                      << " -> " << kTierName[it->second.npcTier];
+                else
+                    t << " no listed NpcParam id in the ChrIns: tier by height";
+            }
+            if (boss && havePlayer)
+                t << " (bearing to player atan2(dx,dz) "
+                  << std::atan2(player[0] - boss->pos[0], player[2] - boss->pos[2]) * 57.29578f << " deg)";
+            if (boss)
+                t
+                  << (std::isfinite(yawUsed) ? " -> facing placement" : " (yaw invalid: camera placement)");
+            else if (g_bossFacing)
+            {
+                t << " no character within " << kBossChrMatch << " m (" << g_bossChrs.size()
+                  << " known): camera placement; light world " << before[0] + g_cam[0] << "," << before[1] + g_cam[1]
+                  << "," << before[2] + g_cam[2];
+                // Nearest three characters by horizontal distance, to see why none matched.
+                std::vector<std::pair<float, size_t>> closest;
+                for (size_t ci = 0; ci < g_bossChrs.size(); ++ci)
+                {
+                    const auto& c = g_bossChrs[ci];
+                    const float dx = float(before[0] + g_cam[0] - c.pos[0]), dz = float(before[2] + g_cam[2] - c.pos[2]);
+                    closest.emplace_back(std::sqrt(dx * dx + dz * dz), ci);
+                }
+                std::sort(closest.begin(), closest.end());
+                for (size_t k = 0; k < closest.size() && k < 3; ++k)
+                {
+                    const auto& c = g_bossChrs[closest[k].second];
+                    t << "; chr " << std::hex << c.ins << std::dec << " " << closest[k].first << " m at " << c.pos[0] << ","
+                      << c.pos[1] << "," << c.pos[2];
+                }
+            }
+        }
+    }
+    if (log && n + restored > 0)
+    {
+        g_bossLogTick = now;
+        std::ostringstream h;
+        h << "[bosslight] " << n << " boss lights moved (" << faced << " by boss facing), " << restored
+          << " other FFX 90006 lights (" << lone << " with no character after a heap scan) back to R "
+          << kVanillaFfxRadius << " (player offset back " << g_place.back << " up " << g_place.up << " side "
+          << g_place.side << " m x each profile's scale)";
+        rc::LogLine(h.str() + t.str());
     }
 }
 
@@ -655,7 +1153,9 @@ void OnLightWrite(uint8_t* data, UINT bytes)
     if (!data)
         return;
     const UINT count = bytes / 48;
+    LogLightCensus(data, count); // before placement and scaling: what the game wrote
     PlacePlayerLight(data, count, s.loaded && g_haveFrame);
+    PlaceBossLights(data, count, s.loaded && g_haveFrame);
     if (!s.loaded)
     {
         // GI tracer not loaded (GI off or not run yet): only the brightness scale, which does not depend on it.

@@ -288,6 +288,30 @@ move to 2 m, because the game's CPU cluster lists come from the original sphere.
 tags, so the GI tracer sees the moved light. While GI runs the log shows, about every 10 s, `[playerlight] vanilla
 light - player` (the game's spot relative to the player's world position, before the move).
 
+**Boss hero light** (2026-11-28, rc_voxel.cpp `PlaceBossLights`, read live with the player-light keys). The
+GameParam in the assets zip gives Ornstein, Smough and the Stray Demon (NpcParam 527000, 527100, 236000, 236001,
+223000) spEffect 99001, which shows FFX 90006 (the PTDE bonfire light, patched to R 15 in
+`sfx/FRPG_SfxBnd_CommonEffects_ptdebonfire.ffxbnd.dcx`) on dummy 220. Every FFX 90006 light is matched to the
+character within 3 m horizontally. Characters come from a pointer walk plus a background heap scan for character
+vtables (about 2 s, at most every 15 s, only while a light is unmatched). The light is set in front of the boss
+(yaw field + `BossLightYawOffset`), on the camera's side, with a fixed colour. It goes when the boss dies, because the
+spEffect goes. The tier comes from the boss's NpcParam id (int32 at ChrIns+0xC8) in `BossLightNpcNormal` /
+`BossLightNpcTall` / `BossLightNpcHuge`. For other bosses it comes from the light's smoothed height above the boss's
+feet (`BossLightTallAboveFeet`, `BossLightHugeAboveFeet`). A light that no character carries after a heap scan
+(a bonfire) gets its vanilla R 5 back. `BossLight=0` restores every FFX 90006 light to vanilla.
+
+| Key | Default | Notes |
+|---|---|---|
+| BossLight | 1 | |
+| BossLightFacing | 1 | 0: camera-frame placement like the player light |
+| BossLightYawOffset / BossLightYawMirror | 180 / 0 | yaw field + 180 deg = facing |
+| BossLightNpcNormal / _Tall / _Huge | 527000,527100 / 236000,236001 / 223000 | comma lists |
+| BossLightTallAboveFeet / HugeAboveFeet | 2.35 / 3.0 | fallback for bosses that aren't listed |
+| BossLightTallAbove | 3.3 | unmatched lights: height above the player's feet |
+| BossLightScale, Strength, Saturation, Down, Reach, Front, Up, Side | 1.4, 0.27, 0.4, 0, 10, 1.2, 0.4, 0.8 | normal tier |
+| same with `_Tall` | 1.4, 0.6, 0.4, 0.5, 12, 1.6, 0.4, 1.0 | |
+| same with `_Huge` | 2.0, 0.8, 0.4, 0.8, 13, 2.4, 0.6, 1.5 | |
+
 There is no radius scale. Float 7 is the radius, but attenuation is `sat(((R - d) * w)^3)`, so w would have to
 change with it. `IsPlayerLight` also tests R and w, and the game builds its cluster light lists on the CPU from the
 unscaled radius, so a larger radius would be cut off at cluster cell edges.

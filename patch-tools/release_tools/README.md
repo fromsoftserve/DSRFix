@@ -1,4 +1,4 @@
-# DSRFix by FSS — 1.0 pre-alpha 2
+# DSRFix by FSS — 1.0 pre-alpha 3
 
 A rendering overhaul for DARK SOULS: REMASTERED. It adds:
 - path-traced-style GI (radiance cascades) and ambient occlusion
@@ -12,14 +12,35 @@ It also restores the Prepare to Die look on Re-Remastered assets.
 
 **Pre-alpha:** expect bugs. Some features are still being checked in game.
 
-## What's new in 1.0 pre-alpha 2
+## What's new since 1.0 pre-alpha
+
+**Both zips changed in pre-alpha 3.** Coming from pre-alpha or pre-alpha 2, install the new core zip *and* the new
+assets zip.
+
+### 1.0 pre-alpha 3
+
+- **Boss hero lights.** Ornstein, Smough and the Stray Demon (Northern Undead Asylum) now carry a soft light of their
+  own, like the player's, so they read well in dark arenas.
+  - It sits in front of the boss, where they are looking, and turns with them.
+  - It is scaled to the boss's size: Ornstein, Smough and the much larger Stray Demon each get their own size,
+    strength and reach.
+  - The colour is fixed and less saturated than firelight.
+  - It goes out when the boss dies.
+  - Bonfires use the same effect and keep their vanilla light.
+  - Settings are the `BossLight*` keys in `dsr_rc_trace.ini`; `BossLight=0` turns it off. More bosses can be added
+    with the `BossLightNpc*` lists.
+- Assets: `param/GameParam/GameParam.parambnd.dcx` gives those bosses the light. Both
+  `sfx/FRPG_SfxBnd_CommonEffects*.ffxbnd.dcx` files raise that light's reach; DSRfix sets bonfires back to vanilla.
+- The shipped settings are the tuned ones from the test runs: area profiles (`dsr_maps/`), lights, GI, fog,
+  tone and menu defaults.
+
+### 1.0 pre-alpha 2
 
 - NVIDIA DLAA / Streamline removed. The mod now only needs a DirectX 11 (feature level 11_0) GPU; tested on NVIDIA only so far.
 - `dsr_dlaa.dll` is now `dsrfix.dll`, and its settings moved to `dsrfix.ini`. F9 is gone; use the menu's Effects toggle.
 - New CORTAO ambient occlusion mode, a faster alternative to GTAO.
 - Anti-aliasing presets are now New TAA and Vanilla TAA.
 - Diagnostics, probes and tracers are off by default, so the log stays small and there are no periodic captures.
-- The assets zip has the same content as 1.0 pre-alpha. If you already have it installed, you only need the new core zip.
 
 ## Two downloads, both required
 
@@ -67,6 +88,8 @@ It also restores the Prepare to Die look on Re-Remastered assets.
    - `dsrfix.log`
    - from older builds, if still there: `dsr_dlaa.dll`, `nvngx_dlss.dll`, `sl.*.dll`, `dsr_dlaa.log`, `sl.log`
    - `sfx/FRPG_SfxBnd_CommonEffects_ptdebonfire.ffxbnd.dcx`
+   - If you use other param mods: this mod replaces `param/GameParam/GameParam.parambnd.dcx`, so restore yours after
+     uninstalling, or re-apply your edits on top of this one while it is installed.
 2. Restore your backup. Or, in Steam, right-click the game > Properties > Installed Files >
    **Verify integrity of game files**. Steam then restores every vanilla file. Files the mod added stay
    behind but are never loaded.

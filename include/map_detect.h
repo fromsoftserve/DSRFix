@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace mapdetect
 {
@@ -31,6 +32,25 @@ void Tick();
 // The player's world position right now (any thread; a guarded memory read). false = no player / not resolved yet.
 // Used by the player light placement diagnostic (rc_voxel.cpp).
 bool PlayerWorldPosition(float pos[3]);
+
+// Characters for the boss light facing (rc_voxel.cpp). yaw: radians from the position struct (+0x4), NaN if out of
+// range. Any thread; guarded reads.
+struct ChrPose
+{
+    uintptr_t ins = 0;
+    float pos[3]{};
+    float yaw = 0.0f;
+};
+bool PlayerPose(ChrPose& out);
+// Poses of the non-player characters the last background scan found (still valid ones only).
+void CharacterPoses(std::vector<ChrPose>& out);
+// Starts a background scan for characters unless one runs or the last one finished less than minGapMs ago.
+void RequestCharacterScan(uint64_t minGapMs);
+// GetTickCount64 at the start of the last finished heap scan (0: none yet). A light still unmatched after a heap scan
+// that started after the light was first seen belongs to no character (a bonfire).
+uint64_t LastHeapScanStartMs();
+// First int32 in the character's first 4 KB equal to one of ids (NpcParam ids): its value and offset.
+bool FindChrInt32(uintptr_t ins, const int32_t* ids, size_t n, int32_t& id, uint32_t& off);
 
 // Offline test (tools/map_detect_test): fake clock and player position instead of the game's.
 namespace test

@@ -15,7 +15,11 @@
 #include <cstdint>
 #include <cstdio>
 #include <cwchar>
+#include <cstring>
+#include <map>
 #include <mutex>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace mapdetect
@@ -307,6 +311,287 @@ bool PlayerPosition(float pos[3])
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Characters (boss light facing, rc_voxel.cpp). A ChrIns starts with a vtable inside the exe image and has the same
+// +0x68 -> +0x28 position chain as the player; the yaw (radians) is read from the position struct at +0x4 (DSR-Gadget
+// layout, from memory: rc_voxel.cpp logs it against the player's movement heading to confirm it). Enemy lists are
+// found by a pointer walk from WorldChrManImp on a one-shot background thread; the paths it finds are logged.
+
+uintptr_t g_imageLo = 0, g_imageHi = 0;
+
+void InitImageRange()
+{
+    if (g_imageLo)
+        return;
+    const auto module = reinterpret_cast<const uint8_t*>(GetModuleHandleW(nullptr));
+    const auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(module);
+    const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(module + dos->e_lfanew);
+    g_imageHi = reinterpret_cast<uintptr_t>(module) + nt->OptionalHeader.SizeOfImage;
+    g_imageLo = reinterpret_cast<uintptr_t>(module);
+}
+
+bool PtrOk(uintptr_t p) { return p >= 0x10000 && p < 0x7FFFFFFFFFFFull && (p & 7) == 0; }
+
+// Direct read; an access violation (object freed meanwhile) just fails. No C++ objects in this frame (SEH).
+bool PeekRaw(uintptr_t a, void* out, size_t n)
+{
+    if (a < 0x10000 || a + n > 0x7FFFFFFFFFFFull)
+        return false;
+    __try
+    {
+        std::memcpy(out, reinterpret_cast<const void*>(a), n);
+        return true;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        return false;
+    }
+}
+
+// Scan reads also check every page once (committed, readable, not a guard page: touching a thread stack's guard page
+// would break that thread's stack growth).
+struct PageCache
+{
+    std::unordered_map<uintptr_t, bool> ok;
+    bool Page(uintptr_t page)
+    {
+        auto it = ok.find(page);
+        if (it != ok.end())
+            return it->second;
+        MEMORY_BASIC_INFORMATION mbi{};
+        constexpr DWORD kReadable = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ |
+            PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+        const bool good = VirtualQuery(reinterpret_cast<const void*>(page), &mbi, sizeof(mbi)) &&
+            mbi.State == MEM_COMMIT && (mbi.Protect & kReadable) && !(mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS));
+        ok.emplace(page, good);
+        return good;
+    }
+    bool Read(uintptr_t a, void* out, size_t n)
+    {
+        if (a < 0x10000 || a + n > 0x7FFFFFFFFFFFull)
+            return false;
+        for (uintptr_t pg = a & ~uintptr_t(0xFFF); pg < a + n; pg += 0x1000)
+            if (!Page(pg))
+                return false;
+        return PeekRaw(a, out, n);
+    }
+};
+
+template <class Reader>
+bool ReadPoseWith(Reader&& read, uintptr_t ins, ChrPose& o)
+{
+    if (!PtrOk(ins))
+        return false;
+    uintptr_t vt = 0, ctrl = 0, pd = 0;
+    if (!read(ins, &vt, 8) || vt < g_imageLo || vt >= g_imageHi)
+        return false;
+    if (!read(ins + 0x68, &ctrl, 8) || !PtrOk(ctrl) || !read(ctrl + 0x28, &pd, 8) || !PtrOk(pd))
+        return false;
+    float b[7];
+    if (!read(pd, b, sizeof(b)))
+        return false;
+    for (int i = 0; i < 3; ++i)
+        if (!std::isfinite(b[4 + i]) || std::fabs(b[4 + i]) > 1e5f)
+            return false;
+    if (std::fabs(b[4]) + std::fabs(b[5]) + std::fabs(b[6]) < 1e-3f)
+        return false;
+    o.ins = ins;
+    std::memcpy(o.pos, b + 4, sizeof(o.pos));
+    o.yaw = std::isfinite(b[1]) && std::fabs(b[1]) <= 7.0f ? b[1] : NAN;
+    return true;
+}
+
+bool ReadPose(uintptr_t ins, ChrPose& o)
+{
+    return ReadPoseWith([](uintptr_t a, void* out, size_t n) { return PeekRaw(a, out, n); }, ins, o);
+}
+
+std::mutex g_chrMutex;
+std::vector<uintptr_t> g_chrs; // non-player ChrIns found by the last scan
+std::atomic<bool> g_chrScanning{ false };
+std::atomic<uint64_t> g_chrScanDone{ 0 }; // NowMs of the last finished scan
+uint64_t g_chrScans = 0;
+std::unordered_map<uintptr_t, uint32_t> g_chrVtables; // vtable -> characters found with it so far (scan thread only)
+uint64_t g_heapScanDone = 0;                // GetTickCount64 of the last heap scan (scan thread only)
+// Characters only the heap scan found; re-tested by the walk-only scans in between, which would drop them otherwise
+// (Stray Demon 2026-11-28: matched after a heap scan, lost on the next walk-only scan 5 s later).
+std::vector<uintptr_t> g_heapKept;
+std::atomic<uint64_t> g_heapScanStartPub{ 0 }; // GetTickCount64 at the start of the last finished heap scan
+
+// Bosses (O&S 2026-11-28) are not reachable by the pointer walk. Second route: every committed private read-write
+// region is searched for qwords equal to a known character vtable; each hit is tested as a ChrIns. ~1-2 GB, background.
+// No C++ objects in this frame (SEH); hits go to a plain array.
+size_t HeapScanChunk(uintptr_t a, size_t n, const uintptr_t* vts, size_t nvt, uintptr_t* hits, size_t maxHits)
+{
+    size_t h = 0;
+    __try
+    {
+        const auto* q = reinterpret_cast<const uint64_t*>(a);
+        for (size_t i = 0; i < n / 8 && h < maxHits; ++i)
+        {
+            const uint64_t v = q[i];
+            for (size_t k = 0; k < nvt; ++k)
+                if (v == vts[k])
+                {
+                    hits[h++] = a + i * 8;
+                    break;
+                }
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+    }
+    return h;
+}
+
+// Walk: WorldChrManImp 0x4000 bytes -> each pointer 0x800 bytes -> each pointer 0x80 bytes; every qword is tested as a
+// ChrIns. Paths are logged by their first-level offset.
+DWORD WINAPI ChrScanThread(void*)
+{
+    const uint64_t t0 = GetTickCount64();
+    PageCache pc;
+    auto read = [&](uintptr_t a, void* out, size_t n) { return pc.Read(a, out, n); };
+    uintptr_t man = 0, player = 0;
+    if (!g_worldChrGlobal || !pc.Read(g_worldChrGlobal, &man, 8) || !PtrOk(man) || !pc.Read(man + 0x68, &player, 8))
+    {
+        g_chrScanDone = NowMs();
+        g_chrScanning = false;
+        return 0;
+    }
+    std::unordered_set<uintptr_t> found, expanded;
+    std::vector<uintptr_t> list;
+    std::map<uint32_t, std::pair<int, std::string>> byFirst; // first-level offset -> count, example path
+    auto block = [&](uintptr_t a, size_t bytes, std::vector<uint64_t>& v) {
+        v.assign(bytes / 8, 0);
+        size_t got = 0;
+        for (; got < bytes; got += 0x80)
+            if (!pc.Read(a + got, &v[got / 8], 0x80))
+                break;
+        v.resize(got / 8);
+    };
+    auto test = [&](uintptr_t p, uint32_t first, const std::string& path) {
+        if (p == player || found.count(p))
+            return found.count(p) != 0;
+        ChrPose q;
+        if (!ReadPoseWith(read, p, q))
+            return false;
+        found.insert(p);
+        list.push_back(p);
+        auto& e = byFirst[first];
+        if (!e.first++)
+            e.second = path;
+        return true;
+    };
+    std::vector<uint64_t> l1, l2, l3;
+    block(man, 0x4000, l1);
+    for (size_t i = 0; i < l1.size(); ++i)
+    {
+        const uintptr_t a = l1[i];
+        const uint32_t o1 = uint32_t(i * 8);
+        if (!PtrOk(a) || test(a, o1, "+" + Hex(o1)) || !expanded.insert(a).second)
+            continue;
+        block(a, 0x800, l2);
+        for (size_t j = 0; j < l2.size(); ++j)
+        {
+            const uintptr_t b = l2[j];
+            if (!PtrOk(b) || test(b, o1, "+" + Hex(o1) + "->+" + Hex(j * 8)) || !expanded.insert(b).second)
+                continue;
+            block(b, 0x80, l3);
+            for (size_t k = 0; k < l3.size(); ++k)
+                if (PtrOk(l3[k]))
+                    test(l3[k], o1, "+" + Hex(o1) + "->+" + Hex(j * 8) + "->+" + Hex(k * 8));
+        }
+    }
+    for (uintptr_t c : list)
+    {
+        uintptr_t vt = 0;
+        if (pc.Read(c, &vt, 8))
+            ++g_chrVtables[vt];
+    }
+    size_t heapHits = 0, heapNew = 0, kept = 0;
+    uint64_t heapMs = 0;
+    const size_t walkCount = list.size();
+    const uint64_t th = GetTickCount64();
+    // The walk also accepts other objects with the same layout; the most common vtables are the characters (EnemyIns).
+    // Asylum 2026-11-28: >16 distinct vtables, so take the 6 seen most often.
+    std::vector<std::pair<uint32_t, uintptr_t>> ranked;
+    for (const auto& [vt, cnt] : g_chrVtables)
+        ranked.emplace_back(cnt, vt);
+    std::sort(ranked.rbegin(), ranked.rend());
+    if (ranked.size() > 6)
+        ranked.resize(6);
+    if (!ranked.empty() && (!g_heapScanDone || th - g_heapScanDone >= 15000))
+    {
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+        std::vector<uintptr_t> vts;
+        for (const auto& rv : ranked)
+            vts.push_back(rv.second);
+        std::vector<uintptr_t> hits(4096);
+        uintptr_t a = 0x10000;
+        MEMORY_BASIC_INFORMATION mbi{};
+        while (a < 0x7FFFFFFF0000ull && VirtualQuery(reinterpret_cast<const void*>(a), &mbi, sizeof(mbi)))
+        {
+            const uintptr_t base = reinterpret_cast<uintptr_t>(mbi.BaseAddress), end = base + mbi.RegionSize;
+            if (mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE && (mbi.Protect & 0xFF) == PAGE_READWRITE &&
+                !(mbi.Protect & (PAGE_GUARD | PAGE_NOCACHE | PAGE_WRITECOMBINE)))
+            {
+                for (uintptr_t c = base; c < end; c += 0x10000)
+                {
+                    const size_t n = size_t(std::min<uintptr_t>(0x10000, end - c));
+                    const size_t got = HeapScanChunk(c, n, vts.data(), vts.size(), hits.data(), hits.size());
+                    heapHits += got;
+                    for (size_t i = 0; i < got; ++i)
+                        if (test(hits[i], 0xFFFFFFFFu, "heap"))
+                            ++heapNew;
+                }
+            }
+            if (end <= a)
+                break;
+            a = end;
+        }
+        g_heapScanDone = GetTickCount64();
+        g_heapScanStartPub = th;
+        g_heapKept.assign(list.begin() + walkCount, list.end());
+        heapMs = g_heapScanDone - th;
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
+    }
+    else
+    {
+        std::vector<uintptr_t> still;
+        for (uintptr_t p : g_heapKept)
+        {
+            uintptr_t vt = 0;
+            if (!pc.Read(p, &vt, 8) || !g_chrVtables.count(vt))
+                continue;
+            if (found.count(p) || test(p, 0xFFFFFFFEu, "kept"))
+            {
+                still.push_back(p);
+                ++kept;
+            }
+        }
+        g_heapKept.swap(still);
+    }
+    std::string paths;
+    int shown = 0;
+    for (const auto& [o, e] : byFirst)
+        if (shown++ < 10)
+            paths += " " + e.second + " (" + std::to_string(e.first) + ")";
+    Log("character scan " + std::to_string(++g_chrScans) + ": " + std::to_string(list.size()) +
+        " non-player characters in " + std::to_string(GetTickCount64() - t0) + " ms, " + std::to_string(pc.ok.size()) +
+        " pages; WorldChrManImp paths (first per offset, count):" + (paths.empty() ? std::string(" none") : paths) +
+        "; heap scan: " + (heapMs || heapHits ? std::to_string(heapHits) + " vtable hits, " + std::to_string(heapNew) +
+        " characters in " + std::to_string(heapMs) + " ms (top " + std::to_string(ranked.size()) + " of " +
+                                                  std::to_string(g_chrVtables.size()) + " vtables)"
+                                              : "skipped, " + std::to_string(kept) + " kept from the last one"));
+    {
+        std::lock_guard lock(g_chrMutex);
+        g_chrs = std::move(list);
+    }
+    g_chrScanDone = NowMs();
+    g_chrScanning = false;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // State machine (Present thread)
 
 uint64_t g_lastTick = 0;
@@ -342,6 +627,71 @@ std::string MapList(uint32_t bits)
 bool PlayerWorldPosition(float pos[3])
 {
     return PlayerPosition(pos);
+}
+
+bool PlayerPose(ChrPose& out)
+{
+    if (g_fake || !g_worldChrGlobal)
+        return false;
+    InitImageRange();
+    uintptr_t man = 0, player = 0;
+    return PeekRaw(g_worldChrGlobal, &man, 8) && PtrOk(man) && PeekRaw(man + 0x68, &player, 8) && ReadPose(player, out);
+}
+
+void CharacterPoses(std::vector<ChrPose>& out)
+{
+    out.clear();
+    if (g_fake || !g_worldChrGlobal)
+        return;
+    InitImageRange();
+    std::lock_guard lock(g_chrMutex);
+    for (uintptr_t ins : g_chrs)
+    {
+        ChrPose q;
+        if (ReadPose(ins, q))
+            out.push_back(q);
+    }
+}
+
+bool FindChrInt32(uintptr_t ins, const int32_t* ids, size_t n, int32_t& id, uint32_t& off)
+{
+    if (g_fake || !ins || !n)
+        return false;
+    for (uint32_t base = 0; base < 0x1000; base += 0x100)
+    {
+        int32_t v[64];
+        if (!PeekRaw(ins + base, v, sizeof(v)))
+            return false;
+        for (uint32_t k = 0; k < 64; ++k)
+            for (size_t j = 0; j < n; ++j)
+                if (v[k] == ids[j])
+                {
+                    id = v[k];
+                    off = base + k * 4;
+                    return true;
+                }
+    }
+    return false;
+}
+
+uint64_t LastHeapScanStartMs()
+{
+    return g_heapScanStartPub;
+}
+
+void RequestCharacterScan(uint64_t minGapMs)
+{
+    if (g_fake || !g_worldChrGlobal || g_chrScanning)
+        return;
+    const uint64_t done = g_chrScanDone;
+    if (done && NowMs() - done < minGapMs)
+        return;
+    InitImageRange();
+    g_chrScanning = true;
+    if (HANDLE h = CreateThread(nullptr, 0, &ChrScanThread, nullptr, 0, nullptr))
+        CloseHandle(h);
+    else
+        g_chrScanning = false;
 }
 
 void Configure(const std::filesystem::path& root, LogFn log)

@@ -29,6 +29,7 @@ RELEASE_INI = {
     "dsr_prof.ini": [("Prof", "Enabled", "0"), ("Prof", "Stats", "0")],
     "dsr_rc.ini": [("RC", "Diagnostics", "0"), ("AO", "ProbeReports", "0"), ("Shadows", "LogBinds", "0")],
     "dsr_taa.ini": [("TAA", "Debug", "0")],
+    "dsr_rc_trace.ini": [("RCTrace", "LightCensus", "0")],  # light-buffer dump every 3 s
 }
 
 STORE_EXT = (".dcx", ".dll", ".exe")  # already compressed (DCX = zlib/kraken) or not worth it

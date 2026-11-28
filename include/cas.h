@@ -8,7 +8,7 @@
 // AMD FidelityFX CAS sharpening ("dsrr shader mod/cas-findings.md", docs/cas-integration.md).
 // One full-screen pass right after the game's final tonemap draw (FRPG_Fil_HDR_PBL_ColAdj, DXBC ac68bbad...), in
 // place on its render target: display-referred colour, before the HUD / menus / the mod's own overlays are drawn,
-// and after the TAA / DLAA resolve, whose input and history are the R11G11B10F HDR scene that ColAdj only reads,
+// and after the TAA resolve, whose input and history are the R11G11B10F HDR scene that ColAdj only reads,
 // so the sharpened image never reaches the TAA history. Hooked from tonemap::DrawScope (src/tonemap.cpp); no
 // core.cpp change.
 //

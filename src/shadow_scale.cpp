@@ -1,4 +1,5 @@
 #include "prof.h"
+#include "frametime.h"
 #include "shadow_scale.h"
 #include "reflect.h"
 #include "sssr.h"
@@ -282,6 +283,7 @@ void OnDepthBound(ID3D11DeviceContext* context, const Originals& o, ID3D11DepthS
 HRESULT STDMETHODCALLTYPE CreateTexture2DHook(ID3D11Device* device, const D3D11_TEXTURE2D_DESC* desc,
     const D3D11_SUBRESOURCE_DATA* initial, ID3D11Texture2D** texture)
 {
+    ft::Count(ft::Ev::TexCreate);
     const bool depth = desc && (desc->BindFlags & D3D11_BIND_DEPTH_STENCIL);
     const bool candidate = depth && (desc->BindFlags & D3D11_BIND_SHADER_RESOURCE) && IsDepthFormat(desc->Format) &&
         desc->ArraySize == 1 && desc->MipLevels == 1 && desc->SampleDesc.Count == 1 && !initial &&

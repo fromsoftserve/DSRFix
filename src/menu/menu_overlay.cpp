@@ -500,7 +500,7 @@ double Clamp(const Setting& s, double v)
 
 const wchar_t kMenuIniDefault[] =
     L"[Menu]\n"
-    L"; In-game settings menu of dsr_dlaa.dll. It edits the other dsr_*.ini files; most changes apply live.\n"
+    L"; In-game settings menu of dsrfix.dll. It edits the other dsr_*.ini files; most changes apply live.\n"
     L"; Enabled: 0 = the menu is fully off (read at game start).\n"
     L"Enabled=1\n"
     L"; Hotkey: virtual-key code that opens and closes the menu (Esc also closes it). Read at game start.\n"
@@ -701,7 +701,7 @@ bool WriteProfile(const std::string& key, const char* why)
     std::error_code ec;
     std::filesystem::create_directories(g_root / "dsr_maps", ec);
     std::ostringstream o;
-    o << "; Per-map settings of dsr_dlaa.dll: " << m->name << " (" << key << ").\n"
+    o << "; Per-map settings of dsrfix.dll: " << m->name << " (" << key << ").\n"
       << "; Written by the in-game menu (Save). Applied when the player enters this map. Keys are the menu's\n"
       << "; setting ids (docs/menu-settings.md); a setting missing here keeps its current value.\n"
       << "[Profile]\nMap=" << key << "\nName=" << m->name << "\n\n[Settings]\n";
@@ -2164,7 +2164,7 @@ void DrawMapControls(float scale)
     ImGui::SameLine();
     ImGui::BeginDisabled(!selected);
     if (ImGui::Button("Save") && selected)
-        Note(WriteProfile(g_selectedMap, "Save button") ? "Saved" : "Save failed (see dsr_dlaa.log)");
+        Note(WriteProfile(g_selectedMap, "Save button") ? "Saved" : "Save failed (see dsrfix.log)");
     ImGui::EndDisabled();
     Rect("map.save");
     if (selected)
@@ -2186,7 +2186,7 @@ void DrawMapControls(float scale)
             Log("profiles: saved to " + std::to_string(saved) + " of " + std::to_string(maps::kMapCount) + " maps");
             Note(saved == maps::kMapCount ? "Saved to all maps"
                                           : "Saved " + std::to_string(saved) + " of " + std::to_string(maps::kMapCount) +
-                        " (see dsr_dlaa.log)");
+                        " (see dsrfix.log)");
             ImGui::CloseCurrentPopup();
         }
         Rect("map.saveall.confirm");

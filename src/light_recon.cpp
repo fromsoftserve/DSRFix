@@ -1,3 +1,4 @@
+#include "frametime.h"
 #include "light_recon.h"
 #include "foliage.h" // [Foliage] forwarded hook
 #include "menu.h" // [menu] hotkeys are ignored while the menu is open
@@ -103,6 +104,7 @@ HRESULT STDMETHODCALLTYPE CreateBufferHook(ID3D11Device* device, const D3D11_BUF
     const D3D11_SUBRESOURCE_DATA* initial, ID3D11Buffer** buffer)
 {
     const HRESULT hr = g_createBuffer(device, desc, initial, buffer);
+    ft::Count(ft::Ev::BufCreate);
     if (SUCCEEDED(hr) && buffer && *buffer)
         foliage::OnCreateBuffer(desc, initial, *buffer); // [Foliage] vertex buffer identities (we own this hook)
     if (!desc || !(desc->MiscFlags & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED))

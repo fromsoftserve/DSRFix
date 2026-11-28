@@ -1,5 +1,10 @@
 # Volumetric fog: passes, resources, maths
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
+
 Owner: volumetrics implementer. Status 2026-11-21: **v1 tested once in game (too bright, round-2 calibration below), round 2 untested**.
 Facts on the game's data: `docs/vol-contract.md`. Shared-file edits: `docs/vol-integration.md`.
 

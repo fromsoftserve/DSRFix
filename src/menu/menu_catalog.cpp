@@ -1,4 +1,4 @@
-// In-game menu catalog (lane 1): every user-facing ini key of dsr_dlaa.dll as static tables (include/menu_schema.h).
+// In-game menu catalog (lane 1): every user-facing ini key of dsrfix.dll as static tables (include/menu_schema.h).
 // Key-by-key audit, defaults, ranges, live/restart behaviour and the keys left out: docs/menu-settings.md.
 //
 // Conventions (see the doc, "Conventions for the overlay"):
@@ -24,7 +24,7 @@ constexpr Apply L = Apply::Live;
 constexpr Apply R = Apply::Restart;
 
 // Files
-constexpr const wchar_t* kDlaaIni = L"dsr_dlaa.ini";
+constexpr const wchar_t* kCoreIni = L"dsrfix.ini";
 constexpr const wchar_t* kRcIni = L"dsr_rc.ini";
 constexpr const wchar_t* kTraceIni = L"dsr_rc_trace.ini";
 constexpr const wchar_t* kSssrIni = L"dsr_sssr.ini";
@@ -151,7 +151,7 @@ constexpr Setting kSettings[] = {
     // ===== Anti-aliasing & Upscaling: dsr_taa.ini [TAA] (taa.cpp, live: re-read on menu writes and every 30 frames)
     C("taa.Mode", kAA, "TAA", "TAA mode",
         "Vanilla = the game's own TAA (no jitter). New = the mod's TAA resolve with subpixel jitter: sharper edges, "
-        "less shimmer. (The optional DLAA, if enabled, replaces both.)",
+        "less shimmer.",
         kTaaIni, L"TAA", L"Mode", L, kTaaMode, L"1"),
     F("taa.Blend", kAA, "TAA", "Temporal stability",
         "New TAA: the smallest share of the current frame. Lower = steadier and smoother, but more ghosting.",
@@ -209,20 +209,19 @@ constexpr Setting kSettings[] = {
         "New TAA: show what the resolve does instead of the image.",
         kTaaIni, L"TAA", L"Debug", L, kTaaDebug, L"0", true),
 
-    // ----- [dlaa-optional] TAA-wide keys that still live in dsr_dlaa.ini [DLAA] (ids and ini keys unchanged; read
-    // once at startup by core.cpp LoadConfig). They drive the new TAA's jitter whether or not DLAA is on.
-    B("dlaa.Jitter", kAA, "TAA", "Subpixel jitter",
-        "Subpixel camera jitter for the new TAA (and for DLAA if it is on); the vanilla TAA never jitters. F10 "
+    // ----- Core keys in dsrfix.ini [Core] (read once at startup by core.cpp LoadConfig).
+    B("core.Jitter", kAA, "TAA", "Subpixel jitter",
+        "Subpixel camera jitter for the new TAA; the vanilla TAA never jitters. F10 "
         "toggles it while playing.",
-        kDlaaIni, L"DLAA", L"Jitter", R, L"1"),
-    C("dlaa.JitterBoundary", kAA, "TAA", "Jitter advance point",
+        kCoreIni, L"Core", L"Jitter", R, L"1"),
+    C("core.JitterBoundary", kAA, "TAA", "Jitter advance point",
         "When the subpixel jitter steps to the next sample. F6 cycles it while playing.",
-        kDlaaIni, L"DLAA", L"JitterBoundary", R, kJitterBoundary, L"2", true),
-    B("dlaa.ForceVsync", kAA, "Display", "Force vsync",
+        kCoreIni, L"Core", L"JitterBoundary", R, kJitterBoundary, L"2", true),
+    B("core.ForceVsync", kAA, "Display", "Force vsync",
         "Present with vsync. The game asks for none, which can show as a horizontal tear.",
-        kDlaaIni, L"DLAA", L"ForceVsync", R, L"1"),
+        kCoreIni, L"Core", L"ForceVsync", R, L"1"),
     // ----- CAS sharpening (lane taa-cas): dsr_taa.ini [CAS], src/cas.cpp, live (file write time checked every 15
-    // presents). The pass runs after the final tonemap, before the HUD, with DLAA and with the game's TAA.
+    // presents). The pass runs after the final tonemap, before the HUD, with the new and with the game's TAA.
     F("cas.Sharpness", kAA, "Sharpening", "Sharpening (CAS)",
         "AMD FidelityFX CAS on the final image, before the HUD. 0 = off (no cost), 1 = CAS's maximum. Applies "
         "within a quarter second.",
@@ -232,23 +231,6 @@ constexpr Setting kSettings[] = {
         "(0.62 = AMD's lowest, 1 = maximum either way).",
         kTaaIni, L"CAS", L"Ramp", L, kCasRamp, L"0", true),
     // ----- end CAS
-
-    // ----- [dlaa-optional] NVIDIA DLAA: an optional extra, last in the category. Nothing else depends on it; with
-    // Enabled=0 Streamline is not even loaded (core.cpp EnsureStreamline), so F9 needs Enabled=1 and a restart.
-    B("dlaa.Enabled", kAA, "DLAA (optional, NVIDIA)", "Use NVIDIA DLAA",
-        "Optional. 1 = NVIDIA DLAA (DLSS at native resolution, RTX GPUs) replaces the TAA and costs noticeably more "
-        "GPU time; F9 then switches it while playing. 0 = DLAA is not loaded at all and costs nothing. No other "
-        "feature needs it. Restart to apply.",
-        kDlaaIni, L"DLAA", L"Enabled", R, L"1"),
-    B("dlaa.UpgradeSwapchain", kAA, "DLAA (optional, NVIDIA)", "Streamline present proxy",
-        "DLAA only: route the swapchain through NVIDIA Streamline's proxy. Turn off if you see screen tearing.",
-        kDlaaIni, L"DLAA", L"UpgradeSwapchain", R, L"1", true),
-    B("dlaa.JitterFlipX", kAA, "DLAA (optional, NVIDIA)", "Flip DLSS jitter X",
-        "DLAA only: flip the sign of the horizontal jitter given to DLSS. Try it if edges shimmer only with jitter on.",
-        kDlaaIni, L"DLAA", L"JitterFlipX", R, L"0", true),
-    B("dlaa.JitterFlipY", kAA, "DLAA (optional, NVIDIA)", "Flip DLSS jitter Y",
-        "DLAA only: flip the sign of the vertical jitter given to DLSS. Try it if edges shimmer only with jitter on.",
-        kDlaaIni, L"DLAA", L"JitterFlipY", R, L"0", true),
 
     // ===== Global Illumination: [RC] (rc.cpp, startup), [RCMerge] (rc_merge.cpp, startup / End key)
     B("rc.Enabled", kGI, "Radiance Cascades", "Radiance Cascades GI",
@@ -369,10 +351,10 @@ constexpr Setting kSettings[] = {
         "Primary CORTAO quality/performance knob (compiled as an unrolled permutation). 12 is recommended. Live.",
         kRcIni, L"AO", L"CortaoSamples", L, kCortaoSamples, L"12"),
     C("ao.CortaoFilter", kAO, "CORTAO", "Spatial prefilter",
-        "Depth-slope and normal-aware sparse prefilter designed to feed TAA / DLAA. Fast 5-tap is recommended. Live.",
+        "Depth-slope and normal-aware sparse prefilter designed to feed TAA. Fast 5-tap is recommended. Live.",
         kRcIni, L"AO", L"CortaoFilter", L, kCortaoFilter, L"1"),
     B("ao.CortaoTemporal", kAO, "CORTAO", "Temporal jitter",
-        "Randomize the sample pattern each frame for TAA/DLAA denoising. Disable if playing without temporal AA. Live.",
+        "Randomize the sample pattern each frame for TAA denoising. Disable if playing without temporal AA. Live.",
         kRcIni, L"AO", L"CortaoTemporal", L, L"1"),
     B("ao.CortaoFilterSymmetry", kAO, "CORTAO", "Symmetrical filter weights",
         "Enforce symmetric kernel weights to keep contact shadows sharp (slightly more noise near edges). Live.",
@@ -459,7 +441,7 @@ constexpr Setting kSettings[] = {
         "Extra depth bias per metre of lateral tap offset. Live, about 2 s.",
         kRcIni, L"Shadows", L"SlopeBias", L, 0.0f, 20.0f, 0.1f, "%.1f", L"1", true),
     B("pcss.Jitter", kShadows, "Soft sun shadows (PCSS)", "Rotate samples per frame",
-        "Rotate the sample pattern every frame (the TAA/DLAA averages it). Live, about 2 s.",
+        "Rotate the sample pattern every frame (the TAA averages it). Live, about 2 s.",
         kRcIni, L"Shadows", L"Jitter", L, L"1", true),
     // Shadow-map resolution: dsr_shadow.ini [Shadow] (shadow_scale.cpp), startup
     C("shadow.Scale", kShadows, "Shadow map", "Shadow map resolution",
@@ -1017,7 +999,7 @@ constexpr Setting kSettings[] = {
         "PTDE-matched only: PTDE's internal render height (720). Live, about 2 s.",
         kDofIni, L"Dof", L"RefHeight", L, 64.0f, 8192.0f, 16.0f, "%.0f", L"720", true),
     B("dof.Recon", kDev, "Depth of field", "DoF log",
-        "Write the depth-of-field passes, sizes and constants to dsr_dlaa.log every LogSeconds. Live, about 2 s.",
+        "Write the depth-of-field passes, sizes and constants to dsrfix.log every LogSeconds. Live, about 2 s.",
         kDofIni, L"Dof", L"Recon", L, L"0", true),
 
     // ===== Performance
@@ -1069,12 +1051,9 @@ constexpr Setting kSettings[] = {
     // ===== Hotkeys (read-only). Hard-coded keys: file/section/key nullptr.
     H("hotkey.jitter", "Anti-aliasing", "Toggle jitter", "Subpixel jitter on/off.",
         nullptr, nullptr, nullptr, L"F10"),
-    H("hotkey.dlaa", "Anti-aliasing", "Toggle DLAA (optional)",
-        "Switches the optional DLAA and the TAA. Only works when DLAA was on at launch ([DLAA] Enabled=1).",
-        nullptr, nullptr, nullptr, L"F9"),
     H("hotkey.split", "Anti-aliasing", "Toggle command-list split", "Developer: the command-list split at the TAA draw.",
         nullptr, nullptr, nullptr, L"F7"),
-    H("hotkey.mvec", "Anti-aliasing", "Toggle full motion vectors", "Developer: full motion vectors (DLAA, SSSR denoiser).",
+    H("hotkey.mvec", "Anti-aliasing", "Toggle full motion vectors", "Developer: full motion vectors (SSSR denoiser).",
         nullptr, nullptr, nullptr, L"F8"),
     H("hotkey.boundary", "Anti-aliasing", "Cycle jitter boundary", "Developer: when the jitter advances.",
         nullptr, nullptr, nullptr, L"F6"),
@@ -1121,28 +1100,27 @@ constexpr Setting kSettings[] = {
         kFoliageIni, L"Foliage", L"PrevKey", L"["),
 
     // ===== Developer (all advanced)
-    // Render pipeline ([dlaa-optional]: these [DLAA] keys serve the effects and the TAA, not only DLAA)
-    B("dlaa.EffectsWithoutDlaa", kDev, "Pipeline", "Run the mod's effects",
-        "1 = GI, AO, reflections and fog run before the TAA (normal). 0 = they all switch off while DLAA is off "
-        "(old F9 behaviour, for comparisons).",
-        kDlaaIni, L"DLAA", L"EffectsWithoutDlaa", R, L"1", true),
-    B("dlaa.SplitCommandList", kDev, "Pipeline", "Split command list",
-        "Split the post-process command list at the TAA draw so the effects, the new TAA and DLAA (when on) run in "
+    // Render pipeline (dsrfix.ini [Core])
+    B("core.Effects", kDev, "Pipeline", "Run the mod's effects",
+        "1 = GI, AO, reflections and fog run before the TAA (normal). 0 = they all switch off (for comparisons).",
+        kCoreIni, L"Core", L"Effects", R, L"1", true),
+    B("core.SplitCommandList", kDev, "Pipeline", "Split command list",
+        "Split the post-process command list at the TAA draw so the effects and the new TAA run in "
         "the right place. Leave on. F7 toggles.",
-        kDlaaIni, L"DLAA", L"SplitCommandList", R, L"1", true),
-    B("dlaa.FullMotionVectors", kDev, "Pipeline", "Full motion vectors",
-        "Object motion + depth reprojection for DLAA and the SSSR denoiser, built only on frames one of them uses. "
+        kCoreIni, L"Core", L"SplitCommandList", R, L"1", true),
+    B("core.FullMotionVectors", kDev, "Pipeline", "Full motion vectors",
+        "Object motion + depth reprojection for the SSSR denoiser, built only on frames it uses them. "
         "0 = the game's raw object-only buffer. F8 toggles.",
-        kDlaaIni, L"DLAA", L"FullMotionVectors", R, L"1", true),
-    C("dlaa.MaxFeatureLevel", kDev, "Pipeline", "Max D3D11 feature level",
+        kCoreIni, L"Core", L"FullMotionVectors", R, L"1", true),
+    C("core.MaxFeatureLevel", kDev, "Pipeline", "Max D3D11 feature level",
         "Highest feature level requested for the game's device (falls back if creation fails).",
-        kDlaaIni, L"DLAA", L"MaxFeatureLevel", R, kFeatureLevel, L"3", true),
+        kCoreIni, L"Core", L"MaxFeatureLevel", R, kFeatureLevel, L"3", true),
     // Foliage mode (the window itself opens from the button at the top of this category)
     B("foliage.Enabled", kDev, "Foliage", "Per-piece wind tuning",
         "Applies the wind settings saved in Foliage mode (dsr_foliage.ini). Needs the patched wind shaders.",
         kFoliageIni, L"Foliage", L"Enabled", L, L"1", true),
     B("foliage.Recon", kDev, "Foliage", "Foliage log",
-        "Logs every new wind-shaded piece once to dsr_dlaa.log (vertex buffer, input layout, vanilla wind values).",
+        "Logs every new wind-shaded piece once to dsrfix.log (vertex buffer, input layout, vanilla wind values).",
         kFoliageIni, L"Foliage", L"Recon", L, L"1", true),
     // RC diagnostics
     B("rc.Diagnostics", kDev, "GI", "GI diagnostics",
@@ -1205,7 +1183,7 @@ constexpr Setting kSettings[] = {
         "Frames captured per F5 press.",
         kLightsIni, L"Lights", L"BurstFrames", R, 1.0f, 600.0f, 1.0f, L"60", true),
     I("lights.SummaryEvery", kDev, "Lights recon", "Summary interval",
-        "Frames between pass summaries in dsr_dlaa.log (0 = off).",
+        "Frames between pass summaries in dsrfix.log (0 = off).",
         kLightsIni, L"Lights", L"SummaryEvery", R, 0.0f, 36000.0f, 60.0f, L"600", true),
     I("lights.LogLimit", kDev, "Lights recon", "Buffer log lines",
         "Max buffer-creation log lines.",
@@ -1221,7 +1199,7 @@ constexpr Setting kSettings[] = {
         "Max recon log lines.",
         kSssrIni, L"SSSR", L"LogLimit", R, 0.0f, 1000.0f, 1.0f, L"48", true),
     B("reflect.Recon", kDev, "Reflections", "Reflection recon",
-        "Read-only [reflect] capture reports in dsr_dlaa.log. Shift+F12 captures now.",
+        "Read-only [reflect] capture reports in dsrfix.log. Shift+F12 captures now.",
         kReflectIni, L"Reflect", L"Recon", R, L"1", true),
     I("reflect.CaptureFrames", kDev, "Reflections", "Recon capture frames",
         "Presents per capture.",
@@ -1266,7 +1244,7 @@ constexpr Setting kSettings[] = {
         kBonfireIni, L"Bonfire", L"PTDEBonfire", R, L"0"),
     // Profiler: dsr_prof.ini [Prof], live every 120 presents
     B("prof.Enabled", kDev, "Profiler", "GPU profiler",
-        "Sample GPU timings and log a [prof] table to dsr_dlaa.log. Live, about 2 s.",
+        "Sample GPU timings and log a [prof] table to dsrfix.log. Live, about 2 s.",
         kProfIni, L"Prof", L"Enabled", L, L"0", true),
     I("prof.Frames", kDev, "Profiler", "Frames per window",
         "Consecutive frames per sample window. Live, about 2 s.",
@@ -1304,12 +1282,9 @@ constexpr Preset P(const char* id, const char* cat, const char* label, const cha
 }
 
 // AA
-// [dlaa-optional] the TAA is the main choice; DLAA is the optional extra (taa.Mode is ignored while DLAA is on)
-constexpr PresetValue kAaNewTaa[] = { { "dlaa.Enabled", L"0" }, { "taa.Mode", L"1" } };
-constexpr PresetValue kAaVanillaTaa[] = { { "dlaa.Enabled", L"0" }, { "taa.Mode", L"0" } };
-constexpr PresetValue kAaDlaa[] = { { "dlaa.Enabled", L"1" } };
-constexpr PresetOption kAaOptions[] = { O("New TAA", kAaNewTaa), O("Vanilla TAA", kAaVanillaTaa),
-    O("NVIDIA DLAA (optional)", kAaDlaa) };
+constexpr PresetValue kAaNewTaa[] = { { "taa.Mode", L"1" } };
+constexpr PresetValue kAaVanillaTaa[] = { { "taa.Mode", L"0" } };
+constexpr PresetOption kAaOptions[] = { O("New TAA", kAaNewTaa), O("Vanilla TAA", kAaVanillaTaa) };
 
 // GI
 constexpr PresetValue kGiVanilla[] = { { "rc.Enabled", L"0" } };
@@ -1393,8 +1368,7 @@ constexpr PresetOption kBloomOptions[] = { O("DSR default", kBloomDsr), O("PTDE"
 
 constexpr Preset kPresets[] = {
     P("preset.aa", kAA, "Anti-aliasing",
-        "New TAA (the mod's resolve with jitter) or the game's vanilla TAA: live. NVIDIA DLAA is an optional extra "
-        "that costs more GPU time and needs a restart; nothing else depends on it.",
+        "New TAA (the mod's resolve with jitter) or the game's vanilla TAA: live.",
         kAaOptions),
     P("preset.gi", kGI, "Global illumination",
         "Vanilla ambient lighting or Radiance Cascades bounce lighting. Restart to apply; Home toggles GI "

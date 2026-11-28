@@ -16,6 +16,7 @@
 
 #if __has_include("taa/generated/g_taaResolvePS.h")
 #include "taa/generated/g_taaResolvePS.h"
+#include "ini_stamp.h"
 #define TAA_HAVE_RESOLVE 1
 #else
 #define TAA_HAVE_RESOLVE 0
@@ -362,7 +363,8 @@ void RequestReload() { g_reload = true; }
 
 void OnPresent()
 {
-    if (g_reload.exchange(false) || g_presents.fetch_add(1) % kReloadEvery == 0)
+    static IniStamp stamp; // OnPresent runs on the present thread only
+    if (g_reload.exchange(false) || (g_presents.fetch_add(1) % kReloadEvery == 0 && stamp.Changed(g_ini)))
     {
         std::lock_guard lock(g_mutex);
         ReloadLocked();
@@ -374,7 +376,6 @@ bool WantsJitter() { return g_wantsJitter.load(std::memory_order_relaxed); }
 uint32_t JitterPhases() { return g_phases.load(std::memory_order_relaxed); }
 float JitterScale() { return g_jitterScale.load(std::memory_order_relaxed); }
 bool WantsSplit() { return g_wantsSplit.load(std::memory_order_relaxed); }
-void NoteDlaaFrame() { g_resetPending = true; }
 
 Plan MakePlan(ID3D11DeviceContext* context, uint64_t seq)
 {

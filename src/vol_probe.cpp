@@ -101,7 +101,7 @@ void LoadSettings(const char* why)
     std::ostringstream t;
     t << why << ": Enabled " << s.enabled << ", Debug " << s.debug << ", DebugKey 0x" << std::hex << s.debugKey
       << std::dec << ", BurstFrames " << s.burstFrames << ", PeriodFrames " << s.periodFrames << ", JumpMeters "
-      << s.jumpMeters << ", LoadGapFrames " << s.loadGapFrames << " (fog and Debug views need DLAA F9)";
+      << s.jumpMeters << ", LoadGapFrames " << s.loadGapFrames << " (fog and Debug views need effects on)";
     Log(t.str());
     fog::LoadSettings(g_ini);
 }
@@ -1048,7 +1048,7 @@ void OnPresent()
             "GATE-0 cascades", "fog only", "fog transmittance", "sun visibility in the volume" };
         const int m = (g_debug.load() + 1) % kDebugModes;
         g_debug = m;
-        Log("Debug -> " + std::to_string(m) + " (" + kNames[m] + (m ? "; needs DLAA F9 on)" : ")"));
+        Log("Debug -> " + std::to_string(m) + " (" + kNames[m] + (m ? "; needs effects on)" : ")"));
         StartBurst("hotkey");
     }
     keyWas = key;

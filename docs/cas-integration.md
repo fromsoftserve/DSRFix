@@ -1,5 +1,9 @@
 # CAS sharpening: integration notes (lane taa-cas, branch `taa-cas`)
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
 Findings and reasoning: `dsrr shader mod/cas-findings.md`. This page is what `taa-core` needs to merge.
 
 **Placement ruling (parent session, 2026-11-23):** CAS runs **only** after the final tonemap

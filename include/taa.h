@@ -17,7 +17,6 @@
 //   JitterPhases=8         ; Halton(2,3) length, 4..32
 //   JitterScale=1.0        ; jitter amplitude 0..1
 //   Debug=0                ; resolve debug view 0..3
-// DLAA ([DLAA] Enabled=1 / F9) wins: nothing here runs while it is on.
 namespace taa
 {
 using LogFn = void (*)(const std::string&);
@@ -52,7 +51,7 @@ struct DrawHooks
     void* user;
 };
 
-// At the game TAA draw with DLAA off: decides what runs and validates the bindings. resolve false = vanilla.
+// At the game TAA draw: decides what runs and validates the bindings. resolve false = vanilla.
 Plan MakePlan(ID3D11DeviceContext* context, uint64_t seq);
 // Issues the draw (substituted or vanilla) for `plan`, restoring the state it touched.
 void Draw(ID3D11DeviceContext* context, const Plan& plan, const DrawHooks& hooks);
@@ -61,6 +60,4 @@ void Draw(ID3D11DeviceContext* context, const Plan& plan, const DrawHooks& hooks
 // recording context itself (no split / immediate draw). jitter = pixels as rendered; applied = jitter was in the frame.
 void WriteConstants(ID3D11DeviceContext* context, const Plan& plan, float jitterX, float jitterY, bool applied);
 
-// DLAA ran this frame (our history is stale when Mode 1 comes back).
-void NoteDlaaFrame();
 } // namespace taa

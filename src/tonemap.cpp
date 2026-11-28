@@ -29,6 +29,7 @@
 #include <mutex>
 #include <sstream>
 #include <vector>
+#include "ini_stamp.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -57,7 +58,7 @@ enum Kind : int
 const char* const kKindNames[kKindCount] = { "lumInit", "lumFinal", "adapt", "colAdj", "bright", "bloom", "menu",
                                              "down4x4", "down2x2", "gauss5x5", "star" };
 
-// DXBC checksum (bytes 4..20) of the shipped FRPG_Filter programs, verified against dsr_dlaa.log binds.
+// DXBC checksum (bytes 4..20) of the shipped FRPG_Filter programs, verified against dsrfix.log binds.
 constexpr const char* kKindHashes[kKindCount] = {
     "ff230612b5d9c2e5f1f8013345b6d72b", // FRPG_Fil_SampleLumInitial
     "3046ad5daff286c36dd855a334dfca20", // FRPG_Fil_SampleLumFinal
@@ -1945,7 +1946,8 @@ void OnPresent(ID3D11DeviceContext* immediate)
     using Clock = std::chrono::steady_clock;
     static Clock::time_point last = Clock::now();
     std::lock_guard lock(g.mutex);
-    if (frame % 120 == 0)
+    static IniStamp stamp; // under g.mutex
+    if (frame % 120 == 0 && stamp.Changed(g.ini))
         ReadIni();
     if (!g.recon)
     {

@@ -109,7 +109,7 @@ float4 main(float3 p : POSITION) : SV_Position
 }
 )";
 
-// dsr_dlaa.log "[vol] last frame capture" c3 receiver matrix (camera-relative), as in suncache_test.
+// dsrfix.log "[vol] last frame capture" c3 receiver matrix (camera-relative), as in suncache_test.
 const double kRx[16] = { 0.618679, -0.341203, 0.725276, 82.154, 0.0260592, 0.143791, -0.471226, 164.032,
     -0.0758877, -0.418196, 0.90224, 106.808, -0.0528193, -0.291451, 0.955127, 108.169 };
 const double kSun[3] = { -0.17101, -0.93969, -0.2962 };

@@ -7,8 +7,10 @@
 """
 import hashlib, json, os, subprocess, sys, zipfile
 
-MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.dirname(MOD)
+GAME = "D:/SteamLibrary/steamapps/common/DARK SOULS REMASTERED"
+MOD = os.path.join(GAME, "dsrr shader mod")  # rc4_backup lookups only
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+OUT = "D:/download"
 zips = sys.argv[1:]  # one full zip, or the core + assets zips (verified together as one build)
 fail = 0
 
@@ -35,8 +37,8 @@ for zp in zips:
         man["files"] += part
         names |= set(z.namelist())
 
-inv_p = os.path.join(MOD, "release", "inventory.verify.json")
-subprocess.run([sys.executable, os.path.join(MOD, "release_tools", "inventory.py"), "--out", inv_p], check=True)
+inv_p = os.path.join(OUT, "inventory.verify.json")
+subprocess.run([sys.executable, os.path.join(TOOLS, "inventory.py"), "--out", inv_p], check=True)
 inv = json.load(open(inv_p, encoding="utf-8"))
 mpaths = {e["path"]: e for e in man["files"]}
 ipaths = {r["path"] for r in inv["ship"]}

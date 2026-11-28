@@ -1,5 +1,5 @@
 """Match every distinct captured lit-cbuffer value (FogCol, HemAmbCol_u/_d, SpcLightCol, EnvDifMapMulCol) from
-dsr_dlaa.log against all DSR bank rows under candidate CPU transforms. Writes out/capture_matches.txt."""
+dsrfix.log against all DSR bank rows under candidate CPU transforms. Writes out/capture_matches.txt."""
 import re, glob, os, sys, paramlib
 SP = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))

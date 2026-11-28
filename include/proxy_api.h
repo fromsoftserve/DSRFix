@@ -5,7 +5,7 @@
 
 extern "C" {
 
-HRESULT WINAPI DSRDLAA_D3D11CreateDevice(
+HRESULT WINAPI DSRFIX_D3D11CreateDevice(
     IDXGIAdapter* adapter,
     D3D_DRIVER_TYPE driverType,
     HMODULE software,
@@ -17,7 +17,7 @@ HRESULT WINAPI DSRDLAA_D3D11CreateDevice(
     D3D_FEATURE_LEVEL* featureLevel,
     ID3D11DeviceContext** immediateContext);
 
-HRESULT WINAPI DSRDLAA_D3D11CreateDeviceAndSwapChain(
+HRESULT WINAPI DSRFIX_D3D11CreateDeviceAndSwapChain(
     IDXGIAdapter* adapter,
     D3D_DRIVER_TYPE driverType,
     HMODULE software,
@@ -31,9 +31,9 @@ HRESULT WINAPI DSRDLAA_D3D11CreateDeviceAndSwapChain(
     D3D_FEATURE_LEVEL* featureLevel,
     ID3D11DeviceContext** immediateContext);
 
-HRESULT WINAPI DSRDLAA_CreateDXGIFactory(REFIID riid, void** factory);
-HRESULT WINAPI DSRDLAA_CreateDXGIFactory1(REFIID riid, void** factory);
-HRESULT WINAPI DSRDLAA_CreateDXGIFactory2(UINT flags, REFIID riid, void** factory);
-HRESULT WINAPI DSRDLAA_DXGIGetDebugInterface1(UINT flags, REFIID riid, void** debug);
+HRESULT WINAPI DSRFIX_CreateDXGIFactory(REFIID riid, void** factory);
+HRESULT WINAPI DSRFIX_CreateDXGIFactory1(REFIID riid, void** factory);
+HRESULT WINAPI DSRFIX_CreateDXGIFactory2(UINT flags, REFIID riid, void** factory);
+HRESULT WINAPI DSRFIX_DXGIGetDebugInterface1(UINT flags, REFIID riid, void** debug);
 
 }

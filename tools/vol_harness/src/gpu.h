@@ -50,7 +50,7 @@ ComPtr<ID3D11Buffer> MakeCB(UINT bytes);
 void UpdateCB(ID3D11Buffer* cb, const void* data, UINT bytes);
 
 // The game's s7: filter 0x94 (COMPARISON_MIN_MAG_LINEAR_MIP_POINT), address 4 (BORDER), cmp 5 (GREATER), border 0,
-// lod 0..0 (dsr_dlaa.log "s7 filter 0x94 addr 4/4 cmp 5 border 0,0,0,0 lod 0..0").
+// lod 0..0 (dsrfix.log "s7 filter 0x94 addr 4/4 cmp 5 border 0,0,0,0 lod 0..0").
 ComPtr<ID3D11SamplerState> GameShadowSampler();
 
 // Full-screen VS + PS draw into rtv (viewport = w x h), no blend.

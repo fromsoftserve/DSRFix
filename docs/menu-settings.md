@@ -1,7 +1,7 @@
 # In-game menu: settings catalog
 
 Lane 1 of the in-game menu. The menu is an ini editor: `src/menu/menu_catalog.cpp` lists every user-facing ini key
-of `dsr_dlaa.dll` as `menu::Setting` rows, using the contract in `include/menu_schema.h`. It also defines the quality
+of `dsrfix.dll` as `menu::Setting` rows, using the contract in `include/menu_schema.h`. It also defines the quality
 dropdowns (`menu::Preset`) and the category order. This document covers:
 
 - every key the DLL reads, audited from the code at `ingame-menu` (cut from `vol-chroma-cap` bb1eda0);
@@ -27,7 +27,7 @@ Totals: 230 rows. That is 208 settings (105 live, 103 restart, 150 advanced) plu
   is pressed. Fixing that needs a change in `rc_merge.cpp`, either a periodic re-read or an exported reload call,
   which neither lane owns.
 - **Hotkey rows** (`Type::Hotkey`):
-  - `defaultValue` is the display name of the default key (`"F9"`, `"Shift+F4"`).
+  - `defaultValue` is the display name of the default key (`"F10"`, `"Shift+F4"`).
   - `file`/`section`/`key` are `nullptr` for keys hard-coded in the DLL. Skip ini I/O for those rows.
   - When `file`/`section`/`key` are set, that ini key holds a **decimal virtual-key code** that overrides the
     default (for example `ActiveKey=112` = F1). Convert it to a name for display.
@@ -44,7 +44,7 @@ Totals: 230 rows. That is 208 settings (105 live, 103 restart, 150 advanced) plu
 
 1. **Insert is NOT free.** It is the default `[RC] DebugKey`, which cycles the GI probe debug view (`rc.cpp`). See
    "Menu hotkey" below.
-2. **Hotkeys flip runtime state without writing the ini.** These are F9 (DLAA), F10 (jitter), F6/F7/F8, Home (GI),
+2. **Hotkeys flip runtime state without writing the ini.** These are F10 (jitter), F6/F7/F8, Home (GI),
    F1 (SSSR), F11 (SSSR variant), F4 (point shadows), Shift+F4 (two-sided casters) and the debug-view keys. After a
    hotkey press the ini, and so the menu, no longer reflects the game. For Restart keys the ini is the value at the
    next start, which is what the menu should show. Label those rows "at startup".
@@ -54,8 +54,8 @@ Totals: 230 rows. That is 208 settings (105 live, 103 restart, 150 advanced) plu
    - resets the fog debug view to the ini's `Debug`.
 
    Write on slider release or edit end, not on every drag tick.
-4. **Missing files.** All 11 inis exist in the user's game root today. Only `dsr_dlaa.ini` is auto-created, with
-   a template, by the DLL.
+4. **Missing files.** All 11 inis exist in the user's game root today. Only `dsrfix.ini` is auto-created, with
+   a template, by the DLL (from the old `dsr_dlaa.ini [DLAA]` values when that file exists).
    - `WritePrivateProfileStringW` creates a missing file or section, so writes just work.
    - A missing file means code defaults, which are sometimes surprising:
      - `[Reflect] Recon=1` with `Every=3600`: recon logging is on.
@@ -71,7 +71,7 @@ Totals: 230 rows. That is 208 settings (105 live, 103 restart, 150 advanced) plu
      that system is ready.
    - **The player-light switch and point-light tagging** only act once the GI tracer has run, because
      `rcv::LoadSettings` is called from the first trace pass. With GI disabled (`[RC] Enabled=0`, `Active=0`, or
-     DLAA off with `EffectsWithoutDlaa=0`), the player light stays vanilla and point-light cube shadows get no
+     `[Core] Effects=0`), the player light stays vanilla and point-light cube shadows get no
      lights. The exception is `[RCTrace] PlayerLightStrength`: `OnLightWrite` applies it before that check and
      reads it on its own every 2 s, so the brightness slider works with GI off.
    - **`[SSSR] Enabled=0`** also removes the G-buffer that GI reads for normals. The catalog marks it advanced,
@@ -106,7 +106,7 @@ Atmosphere & Fog, Lights, Tone & Exposure, Effects, Performance, Hotkeys, Develo
 
 | Preset id | Category | Options and the keys each sets | Apply |
 |---|---|---|---|
-| `preset.aa` | AA | New TAA: `dlaa.Enabled=0`, `taa.Mode=1`. Vanilla TAA: `dlaa.Enabled=0`, `taa.Mode=0`. NVIDIA DLAA (optional): `dlaa.Enabled=1` | TAA mode live; DLAA restart (dlaa-optional: F9 works only if DLAA was on at launch) |
+| `preset.aa` | AA | New TAA: `taa.Mode=1`. Vanilla TAA: `taa.Mode=0` | Live |
 | `preset.gi` | GI | Vanilla: `rc.Enabled=0` (no RC pack, so `rc_merge.cpp` `OnSceneTargets` binds nothing and the patched shaders run vanilla). Radiance Cascades: `rc.Enabled=1`, `rc.Active=1`, `rcm.Enabled=1`, `rct.Enabled=1` | Restart |
 | `preset.ao` | AO | Vanilla (game SSAO): `ao.Enabled=0`. Mod AO: `ao.Enabled=1`, `ao.Power=1`. Mod AO (strong): `ao.Enabled=1`, `ao.Power=2` (the user's current choice) | Live |
 | `preset.shadows` | Shadows | Vanilla: `pcss.PCSS=0`. PCSS soft: `pcss.PCSS=1` | Live |
@@ -134,26 +134,27 @@ Legend:
 - **Range**: the code clamp. `*` = no clamp in the code, so the range shown is the menu's editorial range.
 - **Menu**: the setting id (advanced rows marked `adv`), or `out` with the reason.
 
-### dsr_dlaa.ini `[DLAA]` (core.cpp `LoadConfig`, at startup; the file is created with a template if missing)
+### dsrfix.ini `[Core]` (core.cpp `LoadConfig`, at startup; created with a template if missing)
+
+On the first start after the rename the template takes its values from the old `dsr_dlaa.ini [DLAA]` (`Effects`
+from `EffectsWithoutDlaa`); the old file is left in place and no longer read. `[DLAA] Enabled`, `UpgradeSwapchain`
+and `JitterFlipX/Y` were removed with DLAA.
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| Enabled | bool | | 1 | R (F9 live only if 1 at launch; 0 = Streamline not loaded) | AA, group "DLAA (optional, NVIDIA)" | `dlaa.Enabled`, preset.aa |
-| EffectsWithoutDlaa | bool | | 1 | R | Developer, group "Pipeline" | `dlaa.EffectsWithoutDlaa` adv |
-| Jitter | bool | | 1 | R (F10 live) | AA, group "TAA" | `dlaa.Jitter` |
-| ForceVsync | bool | | 1 | R | AA, group "Display" | `dlaa.ForceVsync` |
-| UpgradeSwapchain | bool | | 1 | R | AA, group "DLAA (optional, NVIDIA)" | `dlaa.UpgradeSwapchain` adv |
-| JitterBoundary | choice | 0..2 | 2 | R (F6 live) | AA, group "TAA" | `dlaa.JitterBoundary` adv |
-| JitterFlipX / JitterFlipY | bool | | 0 / 0 | R | AA, group "DLAA (optional, NVIDIA)" (DLSS constants only) | `dlaa.JitterFlipX` / `Y` adv |
-| SplitCommandList | bool | | 1 | R (F7 live) | Developer, group "Pipeline" | `dlaa.SplitCommandList` adv |
-| FullMotionVectors | bool | | 1 | R (F8 live; the pass runs only for DLAA or the SSSR denoiser) | Developer, group "Pipeline" | `dlaa.FullMotionVectors` adv |
-| MaxFeatureLevel | choice | 0..3 | 3 | R | Developer, group "Pipeline" | `dlaa.MaxFeatureLevel` adv |
+| Effects | bool | | 1 | R | Developer, group "Pipeline" | `core.Effects` adv |
+| Jitter | bool | | 1 | R (F10 live) | AA, group "TAA" | `core.Jitter` |
+| ForceVsync | bool | | 1 | R | AA, group "Display" | `core.ForceVsync` |
+| JitterBoundary | choice | 0..2 | 2 | R (F6 live) | AA, group "TAA" | `core.JitterBoundary` adv |
+| SplitCommandList | bool | | 1 | R (F7 live) | Developer, group "Pipeline" | `core.SplitCommandList` adv |
+| FullMotionVectors | bool | | 1 | R (F8 live; the pass runs only for the SSSR denoiser) | Developer, group "Pipeline" | `core.FullMotionVectors` adv |
+| MaxFeatureLevel | choice | 0..3 | 3 | R | Developer, group "Pipeline" | `core.MaxFeatureLevel` adv |
 
 ### dsr_taa.ini `[CAS]` (cas.cpp, live: the file's write time is checked every 15 presents; lane taa-cas)
 
 The file may be absent (built-in defaults below); taa.cpp writes a default one at start-up when it is missing. `[TAA]` in
 the same file is taa-core's (keys and defaults: docs/taa-contract.md §7). Its menu row `taa.Mode` (TAA mode,
-Vanilla/New) defaults to **New** (`Mode=1`); DLAA (`[DLAA] Enabled=1` / F9) still replaces both (optional; dlaa-optional: F9 only if Enabled=1 at launch).
+Vanilla/New) defaults to **New** (`Mode=1`).
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
@@ -271,7 +272,7 @@ the GI tracer runs.
 
 `PlayerLightStrength` is not read by `LoadSettings`. `OnLightWrite` (rc_voxel.cpp `ScalePlayerLight`, at the t18
 light-buffer Unmap) reads it every 2 s, whether or not GI is on. It only needs core.cpp's Map/Unmap hooks, which the device
-path installs at device creation (with or without Streamline). The F9 toggle and `EffectsWithoutDlaa` do not gate them. It multiplies the RGB of every light the slot-0 rule (`IsPlayerLight`) matches, after the
+path installs at device creation. `[Core] Effects` does not gate them. It multiplies the RGB of every light the slot-0 rule (`IsPlayerLight`) matches, after the
 `DisablePlayerLight` pass and before the tags. Radius, position and the other bytes are untouched, and at exactly 1
 nothing is written. While `DisablePlayerLight=1` is applied (GI running) it does nothing. With GI off,
 `DisablePlayerLight` is not applied, so the light is on and the slider acts. The scale is applied before the
@@ -560,7 +561,6 @@ No key slider: it would equal ExposureEV (both scale ColAdj c54.x).
 
 | Key | Action | Condition |
 |---|---|---|
-| F9 | optional DLAA / TAA | only when `[DLAA] Enabled=1` at launch |
 | F10 | jitter | always |
 | F7 / F8 | command-list split / full motion vectors | always |
 | F6 | cycle the jitter boundary | always |
@@ -573,7 +573,7 @@ No key slider: it would equal ExposureEV (both scale ColAdj c54.x).
 
 These are startup-read keys; the menu should show "Restart the game to apply" for them.
 
-- **dsr_dlaa.ini**: the whole `[DLAA]` section. F9, F10, F6, F7 and F8 change the running state without the ini.
+- **dsrfix.ini**: the whole `[Core]` section. F10, F6, F7 and F8 change the running state without the ini.
 - **dsr_rc.ini `[RC]`**: Enabled, Active, MaxDistance, C0CellPixels, C0CellPixelsMax, Lifetime, SeedCharacters,
   EarlyEvict, Diagnostics, DebugView, LogInterval.
 - **dsr_rc.ini `[RCMerge]`**: everything except Blend, OcclusionStrength and BounceGain (End key). In the menu:
@@ -649,14 +649,9 @@ AO (`--rc-ao-b`), point-light cubes (pcube bundle), the GI composite and lit sha
      ini sets 0.
    - `[Shadow] Scale` defaults to **1**, while shadow_scale.h's example shows `Scale=2`.
    - `[PointShadow] Enabled` defaults to 0, while point_shadow.h's example line shows `Enabled=1`.
-8. **Stale "needs DLAA on" comments.** These were written before `[DLAA] EffectsWithoutDlaa` (default 1), which
-   lets GI, AO, SSSR and fog run at the game's TAA point with DLAA off:
-   - rc.h: "DLAA must be on";
-   - sssr.h and dsr_sssr.ini: "needs DLAA on";
-   - vol.h and dsr_vol.ini: "Needs DLAA (F9) on".
-
-   The DLL's auto-created dsr_dlaa.ini template also says "RC, SSSR and fog" and omits AO, while the user's file
-   says "RC, SSSR, AO and fog". Some debug views may still need DLAA; that was not verified.
+8. **Stale "needs DLAA on" comments: resolved (2026-11-28).** DLAA was removed. The headers and the game-folder inis
+   no longer say it, and the `dsrfix.ini` template names GI, AO, SSSR and fog. The SSSR trace debug views (4/7/8/9)
+   now draw into the TAA input like the other views.
 9. **The AO re-read interval.** ao.h says "every 120 frames". It is every 120 runs of the game's SSAO prepare pass:
    the same in practice, but it would stop if that pass stopped.
 10. **dsr_sssr.ini comments.**

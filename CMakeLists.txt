@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
-project(DSRDLAA LANGUAGES C CXX)
+project(DSRFIX LANGUAGES C CXX)
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "DSRDLAA requires 64-bit Windows")
+    message(FATAL_ERROR "DSRFIX requires 64-bit Windows")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -11,7 +11,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 
 add_subdirectory(third_party/MinHook)
 
-add_library(dsr_dlaa SHARED
+add_library(dsrfix SHARED
     src/core.cpp
     src/d3d11_state.cpp
     src/shadow_scale.cpp
@@ -29,6 +29,7 @@ add_library(dsr_dlaa SHARED
     src/tonemap.cpp
     src/dof.cpp
     src/prof.cpp
+    src/frametime.cpp
     src/bonfire.cpp
     src/sun_cache.cpp
     src/sun_cache_passes.cpp
@@ -41,21 +42,20 @@ add_library(dsr_dlaa SHARED
     src/skin.cpp
     src/wet.cpp
     src/foliage.cpp
-    src/dsr_dlaa.def
+    src/dsrfix.def
 )
 # Split RC stage files (rc_trace.cpp, rc_voxel.cpp, rc_merge.cpp, ...) are picked up automatically.
 file(GLOB DSR_RC_STAGES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/rc_*.cpp")
-target_sources(dsr_dlaa PRIVATE ${DSR_RC_STAGES})
+target_sources(dsrfix PRIVATE ${DSR_RC_STAGES})
 file(GLOB DSR_VOL_STAGES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/vol*.cpp")  # volumetrics (docs/vol-*.md)
-target_sources(dsr_dlaa PRIVATE ${DSR_VOL_STAGES})
-target_include_directories(dsr_dlaa PRIVATE
+target_sources(dsrfix PRIVATE ${DSR_VOL_STAGES})
+target_include_directories(dsrfix PRIVATE
     include
     shaders
-    third_party/include
     shaders/sssr
     third_party/FidelityFX-SDK/sdk/src/components/sssr
 )
-target_link_libraries(dsr_dlaa PRIVATE
+target_link_libraries(dsrfix PRIVATE
     minhook
     d3d11
     dxgi
@@ -64,8 +64,8 @@ target_link_libraries(dsr_dlaa PRIVATE
     d3dcompiler
     gdi32
 )
-target_compile_definitions(dsr_dlaa PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_compile_options(dsr_dlaa PRIVATE /W4 /permissive- /EHsc)
+target_compile_definitions(dsrfix PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(dsrfix PRIVATE /W4 /permissive- /EHsc)
 
 # --- In-game settings menu (include/menu.h, src/menu/) ---------------------------------------------------
 # Dear ImGui 1.92.9b (extern/imgui, unmodified) as its own static library at the default warning level.
@@ -88,11 +88,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/menu/menu_catalog.cpp")
 else()
     set(DSR_MENU_CATALOG src/menu/menu_catalog_stub.cpp)
 endif()
-target_sources(dsr_dlaa PRIVATE src/menu/menu_overlay.cpp ${DSR_MENU_CATALOG})
-target_link_libraries(dsr_dlaa PRIVATE imgui_menu dxguid)
+target_sources(dsrfix PRIVATE src/menu/menu_overlay.cpp ${DSR_MENU_CATALOG})
+target_link_libraries(dsrfix PRIVATE imgui_menu dxguid)
 # Map detection offline test (not part of ALL): cmake --build ... --target map_detect_test
 add_executable(map_detect_test EXCLUDE_FROM_ALL tools/map_detect_test/test.cpp src/map_detect.cpp)
-target_include_directories(map_detect_test PRIVATE include third_party/include)
+target_include_directories(map_detect_test PRIVATE include)
 target_link_libraries(map_detect_test PRIVATE minhook)
 target_compile_definitions(map_detect_test PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(map_detect_test PRIVATE /W4 /permissive- /EHsc)
@@ -103,7 +103,7 @@ add_executable(menu_harness EXCLUDE_FROM_ALL
     src/menu/menu_catalog_stub.cpp
     src/d3d11_state.cpp
 )
-target_include_directories(menu_harness PRIVATE include third_party/include)
+target_include_directories(menu_harness PRIVATE include)
 target_link_libraries(menu_harness PRIVATE imgui_menu minhook d3d11 dxgi dxguid windowscodecs ole32)
 target_compile_definitions(menu_harness PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(menu_harness PRIVATE /W4 /permissive- /EHsc)
@@ -115,7 +115,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/menu/menu_catalog.cpp")
         src/menu/menu_catalog.cpp
         src/d3d11_state.cpp
     )
-    target_include_directories(menu_harness_real PRIVATE include third_party/include)
+    target_include_directories(menu_harness_real PRIVATE include)
     target_link_libraries(menu_harness_real PRIVATE imgui_menu minhook d3d11 dxgi dxguid windowscodecs ole32)
     target_compile_definitions(menu_harness_real PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN MENU_HARNESS_REAL_CATALOG)
     target_compile_options(menu_harness_real PRIVATE /W4 /permissive- /EHsc)
@@ -197,6 +197,3 @@ foreach(proxy IN ITEMS d3d11 dxgi)
     set_target_properties(${proxy} PROPERTIES PREFIX "")
 endforeach()
 
-foreach(runtime IN ITEMS sl.interposer.dll sl.common.dll sl.dlss.dll nvngx_dlss.dll)
-    configure_file("third_party/bin/x64/${runtime}" "${CMAKE_CURRENT_SOURCE_DIR}/bin/${runtime}" COPYONLY)
-endforeach()

@@ -12,7 +12,7 @@
 //   [Vol]
 //   Enabled=1          ; 0 = every vol hook returns immediately
 //   Debug=0            ; 0 off, 1..3 GATE-0 (red shadow, visibility, cascades), 4 fog only, 5 transmittance,
-//                      ; 6 sun visibility in the volume. Needs DLAA (F9) on: it draws at the TAA point.
+//                      ; 6 sun visibility in the volume. Needs effects on: it draws at the TAA point.
 //   DebugKey=46        ; virtual key that cycles Debug (46 = Delete). Also starts a log burst.
 //   BurstFrames=6      ; frames of full per-draw inspection per burst
 //   PeriodFrames=1800  ; a burst every N presented frames (0 = only on scene change / hotkey)
@@ -33,7 +33,7 @@ void OnDraw(ID3D11DeviceContext* context);
 void OnFinishCommandList(ID3D11DeviceContext* context, ID3D11CommandList* list);
 // ExecuteCommandList hook, on entry, before anything is executed.
 void OnExecuteCommandList(ID3D11DeviceContext* context, ID3D11CommandList* list);
-// TAA point (DLAA evaluate path; the caller saves and restores state). clipToWorld: the TAA's unjittered
+// TAA point (effects evaluate path; the caller saves and restores state). clipToWorld: the TAA's unjittered
 // clip -> world matrix (DirectXMath row-vector layout, 16 floats); cameraPosition: absolute eye.
 void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_TEXTURE2D_DESC& colorDesc,
     ID3D11ShaderResourceView* depth, const float* clipToWorld, const float* cameraPosition);

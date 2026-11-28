@@ -13,15 +13,20 @@ import argparse, json, os, re, sys, time, datetime
 GAME = r"D:\SteamLibrary\steamapps\common\DARK SOULS REMASTERED"
 WIN_LO = datetime.datetime(2026, 11, 18, 2, 21, 0).timestamp()
 WIN_HI = datetime.datetime(2026, 11, 18, 2, 23, 0).timestamp()
+# 2026-11-26 the game folder was re-installed by Steam: a second vanilla window (13:59:15..14:00:59 observed)
+WINDOWS = [(WIN_LO, WIN_HI), (datetime.datetime(2026, 11, 26, 13, 59, 0).timestamp(), datetime.datetime(2026, 11, 26, 14, 1, 0).timestamp())]
 
 # top-level dirs that are not game content
-SKIP_TOP = {"dlaa-native", "dsrr shader mod", "reremastered mod", "dsrr_backup"}
+SKIP_TOP = {"dlaa-native", "dsrr shader mod", "reremastered mod", "dsrr_backup", "dsrfix mod", "_dsrfix_readme"}
+SKIP_TOP_PREFIX = ("_dsrfix_backup",)  # dated backups of replaced files
 
 EXCLUDE_RULES = [
     (re.compile(r"-(tpfbhd|tpf-dcx|objbnd-dcx|partsbnd-dcx|chrbnd-dcx|chrtpfbhd|flver-dcx|ffxbnd-dcx|msgbnd-dcx|[a-z]+bnd(-dcx)?)/", re.I), "witchy unpacked folder"),
     (re.compile(r"\.(bak|orig|old|prev)(\.dcx)?$|\.bak[_.]|\.pre_[^/]*$| - copy|\(\d\)\.", re.I), "backup copy"),
     (re.compile(r"\.(log|csv|tmp|xml)$", re.I), "log/dump/xml"),
     (re.compile(r"^(dsr_rc\.ini\.bak_pre_stats)$", re.I), "backup copy"),
+    # retired with the DLAA / Streamline removal (dsr_dlaa.dll -> dsrfix.dll); left in old installs, never shipped
+    (re.compile(r"^(dsr_dlaa\.(dll|ini)|sl\.[a-z]+\.dll|nvngx_dlss\.dll)$", re.I), "retired DLAA/Streamline file"),
 ]
 
 
@@ -44,13 +49,13 @@ def main():
     for root, dirs, files in os.walk(GAME):
         relroot = os.path.relpath(root, GAME).replace("\\", "/")
         if relroot == ".":
-            dirs[:] = [d for d in dirs if d not in SKIP_TOP]
+            dirs[:] = [d for d in dirs if d.lower() not in SKIP_TOP and not d.lower().startswith(SKIP_TOP_PREFIX)]
             relroot = ""
         for f in files:
             p = os.path.join(root, f)
             rel = (relroot + "/" + f) if relroot else f
             st = os.stat(p)
-            if WIN_LO <= st.st_mtime <= WIN_HI:
+            if any(lo <= st.st_mtime <= hi for lo, hi in WINDOWS):
                 vanilla_n += 1
                 continue
             rec = {"path": rel, "size": st.st_size,

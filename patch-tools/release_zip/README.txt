@@ -22,9 +22,9 @@ REMASTERED > Properties > Installed Files) restores every vanilla file that was
 overwritten. It does NOT delete files the mod added. After a verify, delete
 these files from the game folder so the mod no longer loads:
 
-    d3d11.dll  dxgi.dll  dsr_dlaa.dll
-    sl.common.dll  sl.dlss.dll  sl.interposer.dll  nvngx_dlss.dll
-    dsr_*.ini  dsr_dlaa.log  sl.log
+    d3d11.dll  dxgi.dll  dsrfix.dll
+    dsrfix.ini  dsr_*.ini  dsrfix.log
+    (older builds also left: dsr_dlaa.dll  sl.*.dll  nvngx_dlss.dll  dsr_dlaa.log  sl.log)
     the _DSRR_README_and_Redist folder
 
 Extra map/object/character archives added by RC4 also stay behind after a
@@ -49,26 +49,20 @@ and start the game again.
 
 4. GPU REQUIREMENTS
 -------------------
-An NVIDIA RTX graphics card with a current driver is required.
+A DirectX 11 graphics card (feature level 11_0 or newer) with a current driver.
+The mod no longer uses NVIDIA Streamline or DLSS, so it is meant to run on AMD
+and Intel cards too; so far it has only been tested on NVIDIA.
 
-- DLAA (anti-aliasing through NVIDIA DLSS) needs an RTX card.
-- The other effects need that same path too: the mod installs its rendering
-  hooks only after NVIDIA Streamline and DLSS have initialised. On a GPU or
-  driver where that fails (AMD, Intel, GTX, old driver), the game is designed to
-  start normally, but DLAA and almost all effects (global illumination,
-  reflections, ambient occlusion, volumetric fog, planar-reflection fixes,
-  point-light shadows) stay off. That case is untested: the modified shaders
-  and the RC4 content still load without the effects, and they may look wrong.
-- DLAA is OFF at game start in this configuration (press F9 to toggle it); the
-  effects run on top of the game's own anti-aliasing. The RTX/Streamline
-  requirement applies either way.
+Updating from an older build: delete dsr_dlaa.dll, sl.common.dll, sl.dlss.dll,
+sl.interposer.dll, nvngx_dlss.dll and sl.log. Keep dsr_dlaa.ini until the first
+start (its settings are copied into the new dsrfix.ini), then it can go too.
 
 
 5. IN-GAME MENU
 ---------------
 Press the ` ~ key (the key left of 1 on a US keyboard) to open the settings
 menu; press it again or Esc to close. Most changes apply immediately and are
-saved to the dsr_*.ini files. The menu key can be changed with Hotkey= in
+saved to dsrfix.ini and the dsr_*.ini files. The menu key can be changed with Hotkey= in
 dsr_menu.ini (a Windows virtual-key code; 192 is ` ~).
 
 
@@ -88,7 +82,7 @@ dsr_menu.ini (a Windows virtual-key code; 192 is ` ~).
 - Parallax occlusion mapping on most map geometry (patched shaders)
 - Material fixes: object materials moved onto the remaster's material system,
   a sun light-leak fix in the Depths
-- DLAA anti-aliasing via NVIDIA DLSS (off at start, F9)
+- Jittered TAA with CAS sharpening
 - Point-light cube shadows are included but switched off (dsr_pointshadow.ini
   MaxDistance=0)
 
@@ -100,5 +94,5 @@ respective authors, as installed under this mod (some of them modified by this
 mod). All credit for that content goes to them.
 
 
-Logs: the mod writes dsr_dlaa.log and sl.log into the game folder. They grow
+Logs: the mod writes dsrfix.log into the game folder. It grows
 over time and can be deleted while the game is closed.

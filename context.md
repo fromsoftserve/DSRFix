@@ -1,5 +1,9 @@
 # DSRFix CORTAO Port — Compact LLM Handoff
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
 ## State (2026-11-26)
 - Repo: `fromsoftserve/DSRFix` @ `67f826e` in `d:\DSRFix google neon test`
 - Status: CORTAO v1.0.3 integrated, audited, built (Release x64 `/W4` 0 warnings), offline-verified, deployed to game dir. Next: in-game test & iteration.

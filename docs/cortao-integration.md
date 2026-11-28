@@ -1,5 +1,9 @@
 # CORTAO Integration in DSRFix
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
 This document covers the integration of **CORTAO (Circular Occluder Ray-Traced Ambient Occlusion, v1.0.3)** alongside the game's built-in SSAO and DSRFix's existing visibility-bitmask GTAO.
 
 ## Ambient Occlusion Modes (`dsr_rc.ini` `[AO]`)

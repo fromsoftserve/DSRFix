@@ -5,6 +5,7 @@
 #include "reflect.h"
 #include "shadow_scale.h"
 #include "prof.h"
+#include "frametime.h"
 #include "sun_cache.h"
 
 #include <MinHook.h>
@@ -21,6 +22,7 @@
 #include <mutex>
 #include <sstream>
 #include <unordered_map>
+#include "ini_stamp.h"
 
 namespace pshadow
 {
@@ -444,9 +446,28 @@ bool Hook(void* target, void* detour, void** original, const char* name)
 PSSetShaderResourcesFn OriginalPSSetSrv(ID3D11DeviceContext* context)
 {
     void* vtable = *reinterpret_cast<void***>(context);
-    std::lock_guard lock(g_mutex);
-    const auto it = g_psSetSrv.find(vtable);
-    return it != g_psSetSrv.end() ? it->second : nullptr;
+    // Per-thread cache of found entries: g_psSetSrv only gains entries and a vtable's original never changes, so a
+    // cached hit is always current (every SRV bind on every recording thread used to take g_mutex here).
+    thread_local void* cachedVtable[2]{};
+    thread_local PSSetShaderResourcesFn cachedFn[2]{};
+    thread_local unsigned next = 0;
+    for (int i = 0; i < 2; ++i)
+        if (cachedVtable[i] == vtable)
+            return cachedFn[i];
+    PSSetShaderResourcesFn found = nullptr;
+    {
+        std::lock_guard lock(g_mutex);
+        const auto it = g_psSetSrv.find(vtable);
+        if (it != g_psSetSrv.end())
+            found = it->second;
+    }
+    if (found)
+    {
+        cachedVtable[next] = vtable;
+        cachedFn[next] = found;
+        next ^= 1u;
+    }
+    return found;
 }
 
 void STDMETHODCALLTYPE PSSetShaderResourcesHook(ID3D11DeviceContext* context, UINT start, UINT count,
@@ -1255,6 +1276,7 @@ static bool OnDrawReplays(ID3D11DeviceContext* context, DrawThunk draw, void* us
     {
         prof::CpuTimer cpu(prof::Cpu::Pcube);
         prof::Scope scope(context, dynamicDraw ? "pcube replay dynamic" : "pcube replay static");
+        ft::Count(dynamicDraw ? ft::Ev::PcubeDynamic : ft::Ev::PcubeStatic);
         draw(user);
     }
     g_replays.fetch_add(1, std::memory_order_relaxed);
@@ -1292,7 +1314,8 @@ void OnPresent()
     if (!g_ready)
         return;
     // SunTwoSidedMaxDistance is live (re-read about every 2 s).
-    if (g_frame % 120 == 0)
+    static IniStamp stamp; // present thread only
+    if (g_frame % 120 == 0 && stamp.Changed(g_root / "dsr_pointshadow.ini"))
     {
         wchar_t text[64]{};
         GetPrivateProfileStringW(L"PointShadow", L"SunTwoSidedMaxDistance", L"500", text, 64,

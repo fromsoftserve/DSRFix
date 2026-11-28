@@ -12,7 +12,8 @@ live inis are never touched. Every file is sha256-hashed while it is written.
 import argparse, configparser, hashlib, io, json, os, re, sys, time, zipfile
 
 GAME = r"D:\SteamLibrary\steamapps\common\DARK SOULS REMASTERED"
-MOD = os.path.join(GAME, "dsrr shader mod")
+MOD = os.path.join(GAME, "dsrr shader mod")  # old tool folder (rc4_backup lookups only; may no longer exist)
+OUT = "D:/download"  # zips + manifests are written here (on D:, outside the game root)
 VCREDIST = r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Redist\MSVC\v143\vc_redist.x64.exe"
 EXTRA = "_DSRFix_README"
 
@@ -21,6 +22,13 @@ RELEASE_INI = {
     "dsr_tonemap.ini": [("Tonemap", "Recon", "0")],          # read-only "[tonemap]" log line every second
     "dsr_pointshadow.ini": [("PointShadow", "LogEvery", "0")],  # stats block + cube readback stall every 600 frames
     "dsr_vol.ini": [("Vol", "PeriodFrames", "0")],            # periodic recon burst dump every 1800 frames
+    # diagnostics/tracers forced off in every release, whatever the live dev config is
+    "dsr_frametime.ini": [("FrameTime", "Enabled", "0"), ("FrameTime", "Overlay", "0"), ("FrameTime", "SummaryEvery", "0")],
+    "dsr_foliage.ini": [("Foliage", "Recon", "0")],           # per-piece draw logging (sway itself only needs saved pieces)
+    "dsr_reflect.ini": [("Reflect", "Recon", "0")],           # water capture dumps + Shift+F12 thread
+    "dsr_prof.ini": [("Prof", "Enabled", "0"), ("Prof", "Stats", "0")],
+    "dsr_rc.ini": [("RC", "Diagnostics", "0"), ("AO", "ProbeReports", "0"), ("Shadows", "LogBinds", "0")],
+    "dsr_taa.ini": [("TAA", "Debug", "0")],
 }
 
 STORE_EXT = (".dcx", ".dll", ".exe")  # already compressed (DCX = zlib/kraken) or not worth it
@@ -80,6 +88,8 @@ def main():
     ap.add_argument("--part", choices=["full", "core", "assets"], default="full",
                     help="core = the mod's own files (root DLLs/inis, dsr_maps, shader, mtd); assets = everything else")
     ap.add_argument("--name", default="DSRFix")
+    ap.add_argument("--store", action="store_true", help="no compression for any entry (ZIP_STORED, level 0)")
+    ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
     inv = json.load(open(a.inventory, encoding="utf-8"))
     new_files = set()
@@ -92,15 +102,17 @@ def main():
     if a.part != "full":
         inv["ship"] = [r for r in inv["ship"] if is_core(r["path"]) == (a.part == "core")]
     suffix = "" if a.part == "full" else f"-{a.part}"
-    out_zip = os.path.join(MOD, "release", f"{a.name}-{a.version}{suffix}.zip")
+    os.makedirs(a.out, exist_ok=True)
+    out_zip = os.path.join(a.out, f"{a.name}-{a.version}{suffix}.zip")
     tmp = out_zip + ".part"
     entries, t0, done_bytes = [], time.time(), 0
     total = sum(r["size"] for r in inv["ship"])
+    meta_ct = zipfile.ZIP_STORED if a.store else zipfile.ZIP_DEFLATED
     with zipfile.ZipFile(tmp, "w", allowZip64=True) as z:
         for n, r in enumerate(inv["ship"]):
             rel = r["path"]
             src = os.path.join(GAME, rel.replace("/", os.sep))
-            ct = zipfile.ZIP_STORED if rel.lower().endswith(STORE_EXT) else zipfile.ZIP_DEFLATED
+            ct = zipfile.ZIP_STORED if a.store or rel.lower().endswith(STORE_EXT) else zipfile.ZIP_DEFLATED
             h = hashlib.sha256()
             edited = rel in RELEASE_INI
             if edited:
@@ -146,16 +158,16 @@ def main():
             "modName": "DSRFix by FSS", "version": a.version, "part": a.part,
             "built": time.strftime("%Y-%m-%d %H:%M:%S"), "steamAppId": 570940,
             "gameExeSha256": hashlib.sha256(open(os.path.join(GAME, "DarkSoulsRemastered.exe"), "rb").read()).hexdigest(),
-            "dsr_dlaa.dll_md5": hashlib.md5(open(os.path.join(GAME, "dsr_dlaa.dll"), "rb").read()).hexdigest(),
+            "dsrfix.dll_md5": hashlib.md5(open(os.path.join(GAME, "dsrfix.dll"), "rb").read()).hexdigest(),
             "fileCount": len(entries), "totalBytes": sum(e["size"] for e in entries),
             "files": entries,
         }
-        z.writestr(f"{EXTRA}/manifest{suffix}.json", json.dumps(manifest, indent=1), compress_type=zipfile.ZIP_DEFLATED)
-        z.write(a.readme, f"{EXTRA}/README.md", compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr(f"{EXTRA}/manifest{suffix}.json", json.dumps(manifest, indent=1), compress_type=meta_ct)
+        z.write(a.readme, f"{EXTRA}/README.md", compress_type=meta_ct)
         if a.part != "assets":
             z.write(VCREDIST, f"{EXTRA}/vc_redist.x64.exe", compress_type=zipfile.ZIP_STORED)
     os.replace(tmp, out_zip)
-    with open(os.path.join(MOD, "release", f"{a.name}-{a.version}{suffix}.manifest.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(a.out, f"{a.name}-{a.version}{suffix}.manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=1)
     print(f"wrote {out_zip}  {os.path.getsize(out_zip)/1e9:.2f} GB  {len(entries)} files  {time.time()-t0:.0f}s")
 

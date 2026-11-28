@@ -17,8 +17,7 @@
 // Checks that need a shader a lane has not delivered are reported as SKIP from the DLL log.
 //
 // Setup (a scratch folder, never the game root):
-//   copy bin/Release/{dsr_dlaa.dll,d3d11.dll,dxgi.dll} next to taa_hosttest.exe; WITHOUT the sl.*.dll files this
-//   is also the "no Streamline" test (the DLL must still hook and run the TAA path).
+//   copy bin/Release/{dsrfix.dll,d3d11.dll,dxgi.dll} next to taa_hosttest.exe.
 //   taa_hosttest.exe <analysis/shaders folder>
 // Exit code 0 = all checks passed.
 #include <windows.h>
@@ -425,22 +424,17 @@ int main(int argc, char** argv)
         return 2;
     }
     const fs::path shaders = argc > 1 ? fs::path(argv[1]) : root / "shaders";
-    const bool haveDll = fs::exists(root / "dsr_dlaa.dll") && fs::exists(root / "d3d11.dll");
-    const bool haveSl = fs::exists(root / "sl.interposer.dll");
-    std::printf("DLL %s, Streamline %s\n", haveDll ? "present" : "MISSING", haveSl ? "present" : "absent");
-    // Options after the shaders folder: --effects ([DLAA] EffectsWithoutDlaa=1, the user's setting: RC / SSSR / fog
-    // before the TAA, then our constants), --dlaa ([DLAA] Enabled=1 with [TAA] Mode=1: DLAA must evaluate and win),
-    // --fresh-ini (below).
-    bool optEffects = false, optDlaa = false;
+    const bool haveDll = fs::exists(root / "dsrfix.dll") && fs::exists(root / "d3d11.dll");
+    std::printf("DLL %s\n", haveDll ? "present" : "MISSING");
+    // Options after the shaders folder: --effects ([Core] Effects=1, the user's setting: RC / SSSR / fog before the
+    // TAA, then our constants), --fresh-ini (below).
+    bool optEffects = false;
     for (int i = 2; i < argc; ++i)
-    {
         optEffects |= std::string(argv[i]) == "--effects";
-        optDlaa |= std::string(argv[i]) == "--dlaa";
-    }
-    WriteIni(root / "dsr_dlaa.ini", std::string("[DLAA]\r\nEnabled=") + (optDlaa ? "1" : "0") + "\r\nEffectsWithoutDlaa=" +
-        (optEffects ? "1" : "0") + "\r\nForceVsync=0\r\nJitter=1\r\n");
+    WriteIni(root / "dsrfix.ini", std::string("[Core]\r\nEffects=") + (optEffects ? "1" : "0") +
+        "\r\nForceVsync=0\r\nJitter=1\r\n");
     if (optEffects)
-        std::printf("option: EffectsWithoutDlaa=1\n");
+        std::printf("option: Effects=1\n");
     WriteIni(root / "dsr_prof.ini", "[Prof]\r\nEnabled=0\r\n");
     WriteIni(root / "dsr_shadow.ini", "[Shadow]\r\nScale=1\r\nFarCascadeCache=0\r\n");
     // --fresh-ini: no dsr_taa.ini; the DLL must write one with the shipped defaults ([TAA] Mode 1, HistorySharpness 1.0,
@@ -451,7 +445,7 @@ int main(int argc, char** argv)
     {
         std::error_code rm;
         fs::remove(root / "dsr_taa.ini", rm);
-        fs::remove(root / "dsr_dlaa.log", rm);
+        fs::remove(root / "dsrfix.log", rm);
         if (optNoModeKey)
             WriteIni(root / "dsr_taa.ini", "[TAA]\r\nBlend=0.06\r\n");
         WNDCLASSW fw{};
@@ -468,7 +462,7 @@ int main(int argc, char** argv)
         if (optNoModeKey)
         {
             Check(!has("Mode="), "dsr_taa.ini left as written (no Mode key)");
-            Check(ReadText(root / "dsr_dlaa.log").find("[taa] settings: Mode 1") != std::string::npos,
+            Check(ReadText(root / "dsrfix.log").find("[taa] settings: Mode 1") != std::string::npos,
                 "no Mode key: built-in default Mode 1 (log: [taa] settings: Mode 1)");
             DestroyWindow(w);
             std::printf("%d checks, %d failed\n", g_checks, g_failed);
@@ -478,7 +472,7 @@ int main(int argc, char** argv)
         Check(has("[TAA]") && has("Mode=1") && !has("Mode=0") && has("HistorySharpness=1.0") && !has("KernelSharp") && !has("\nSharpness=0.0"),
             "fresh [TAA]: Mode=1, HistorySharpness=1.0, no KernelSharp / [TAA] Sharpness");
         Check(has("[CAS]") && has("Sharpness=0.5") && has("Ramp=0"), "fresh [CAS]: Sharpness=0.5, Ramp=0");
-        Check(ReadText(root / "dsr_dlaa.log").find("[taa] settings: Mode 1") != std::string::npos,
+        Check(ReadText(root / "dsrfix.log").find("[taa] settings: Mode 1") != std::string::npos,
             "fresh start runs Mode 1 (log: [taa] settings: Mode 1)");
         DestroyWindow(w);
         std::printf("%d checks, %d failed\n", g_checks, g_failed);
@@ -490,7 +484,7 @@ int main(int argc, char** argv)
     };
     taaIni("0", "0", "1");
     std::error_code ec;
-    fs::remove(root / "dsr_dlaa.log", ec);
+    fs::remove(root / "dsrfix.log", ec);
 
     WNDCLASSW wc{};
     wc.lpfnWndProc = WndProc;
@@ -514,7 +508,7 @@ int main(int argc, char** argv)
         }
         g.imm->Flush();
     };
-    const auto logText = [&] { return ReadText(root / "dsr_dlaa.log"); };
+    const auto logText = [&] { return ReadText(root / "dsrfix.log"); };
     const auto logCount = [&](const std::string& needle) {
         const std::string t = logText();
         size_t n = 0;
@@ -522,33 +516,6 @@ int main(int argc, char** argv)
             ++n;
         return n;
     };
-
-    if (optDlaa)
-    {
-        // DLAA on (needs Streamline next to the test), Mode=1 asked for: DLAA must evaluate with jitter, the new TAA
-        // must stay out (no plan, no history), output finite.
-        taaIni("1", "0", "1");
-        run(150);
-        const Readback r = Read(g);
-        const std::string t = logText();
-        if (!haveSl)
-        {
-            Check(t.find("Enabled forced to 0") != std::string::npos, "no Streamline: DLAA Enabled forced to 0 (logged)");
-        }
-        else
-        {
-            const size_t ok = t.find("DLAA evaluation succeeded");
-            Check(ok != std::string::npos, "DLAA evaluates in the stand-in (slEvaluateFeature succeeded)");
-            Check(ok != std::string::npos && t.find("(applied 1, scene buffer patches 1", ok) != std::string::npos,
-                "DLAA frames are jittered (a success line with applied 1, scene buffer patches 1)");
-            Check(t.find("[taa] history targets") == std::string::npos && t.find("[taa] bindings") == std::string::npos,
-                "the new TAA stays out while DLAA is on (no plan, no history)");
-        }
-        Check(NonFinite(r.out) == 0, "output finite with DLAA on");
-        DestroyWindow(window);
-        std::printf("%d checks, %d failed\n", g_checks, g_failed);
-        return g_failed == 0 ? 0 : 1;
-    }
 
     // A: vanilla.
     run(120);
@@ -558,7 +525,7 @@ int main(int argc, char** argv)
     {
         Check(logA.find("Matched DSR FRPG_Fil_ResolveTAA pixel shader") != std::string::npos, "DLL matched the game's TAA program");
         Check(logA.find("D3D11 hooks installed") != std::string::npos,
-            std::string("device hooks installed") + (haveSl ? "" : " without Streamline"));
+            "device hooks installed");
         Check(logA.find("[taa] settings: Mode 0") != std::string::npos, "dsr_taa.ini read (Mode 0)");
         Check(logA.find("t1 VERIFIED") != std::string::npos && logA.find("t4 VERIFIED") != std::string::npos,
             "runtime check: t1 = previous RTV0, t4 = previous RTV1 (stand-in ping-pong)");

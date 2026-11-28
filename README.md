@@ -5,7 +5,7 @@ A rendering overhaul for **DARK SOULS: REMASTERED**. It adds:
 - screen-space reflections and planar reflection fixes
 - volumetric fog with light shafts
 - PCSS sun shadows and point-light shadows
-- TAA/DLAA with CAS sharpening
+- jittered TAA with CAS sharpening
 - PTDE-style tone curve, bloom and depth of field
 - skin SSS, wetness and foliage sway
 - per-area profiles and an in-game settings menu (backtick key)
@@ -19,7 +19,7 @@ It also restores the Prepare to Die look on Dark Souls Re-Remastered assets.
 You need **both** packages:
 
 1. **Core**, from [Releases](../../releases): `DSRFix-<ver>-core.zip`. It holds the renderer DLL and loaders,
-   the NVIDIA DLSS / Streamline runtime, the settings inis, area profiles, the patched shader bundles and
+   the settings inis, area profiles, the patched shader bundles and
    materials, and the VC++ runtime installer.
 2. **Assets**, from Nexus Mods: `DSRFix-<ver>-assets.zip`. It holds every modified texture, model, map, param
    and effects file, including the Re-Remastered content the mod is built on.
@@ -28,13 +28,14 @@ Back up your game folder, run `_DSRFix_README/vc_redist.x64.exe`, then extract b
 `...\steamapps\common\DARK SOULS REMASTERED\` and overwrite everything. The full instructions are in the
 `README.md` inside the zips, and in [`patch-tools/release_tools/README.md`](patch-tools/release_tools/README.md).
 
-**You need an NVIDIA RTX GPU.** The hooks run through NVIDIA Streamline. Other GPUs are untested.
+**GPU:** any DirectX 11 card (feature level 11_0 or newer). There is no NVIDIA Streamline / DLSS dependency any
+more, so AMD and Intel should work, but so far only NVIDIA has been tested.
 
 ## Repository layout
 
 | path | what |
 |---|---|
-| `src/`, `include/`, `shaders/` | `dsr_dlaa.dll` (the renderer) and the `d3d11.dll` / `dxgi.dll` proxy loaders. C++20 / D3D11 / HLSL |
+| `src/`, `include/`, `shaders/` | `dsrfix.dll` (the renderer) and the `d3d11.dll` / `dxgi.dll` proxy loaders. C++20 / D3D11 / HLSL |
 | `extern/imgui/` | Dear ImGui 1.92.9b (MIT), unmodified, for the settings menu |
 | `docs/` | design notes and contracts for each effect |
 | `tools/` | offline test harnesses (TAA, RC, volumetrics, DoF, tonemap, ...) |
@@ -46,8 +47,6 @@ Back up your game folder, run `_DSRFix_README/vc_redist.x64.exe`, then extract b
 You need Visual Studio 2022 (MSVC 14.44, x64) and CMake 3.24 or newer.
 
 Put these third-party dependencies in `third_party/` (they are not committed):
-- [NVIDIA Streamline SDK 2.14.16](https://github.com/NVIDIA-RTX/Streamline): `include/` and `bin/x64/`
-  (`sl.interposer.dll`, `sl.common.dll`, `sl.dlss.dll`, `nvngx_dlss.dll`)
 - [MinHook](https://github.com/TsudaKageyu/minhook) in `third_party/MinHook`
 - [AMD FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) in `third_party/FidelityFX-SDK`
   (SSSR component)
@@ -63,7 +62,6 @@ The output goes to `bin/Release/`.
 
 ## Credits and licenses
 
-- NVIDIA DLSS / Streamline © NVIDIA Corporation, under their SDK licenses.
 - AMD FidelityFX (SSSR, CAS) © AMD, MIT.
 - Dear ImGui © Omar Cornut, MIT.
 - MinHook © Tsuda Kageyu, BSD-2-Clause.

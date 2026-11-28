@@ -13,6 +13,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <vector>
+#include "ini_stamp.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -84,7 +85,13 @@ struct CpuLocal
 };
 CpuSet g_cpu[2]; // 0 = between GPU windows, 1 = inside one
 std::atomic<bool> g_cpuOn{ false };
+std::atomic<bool> g_forceCpu{ false };                // [FrameTime] recording keeps the CPU counters on
+std::atomic<int64_t> g_frameTicks[static_cast<int>(Cpu::Count)]{}; // since the last TakeFrame
+std::atomic<uint64_t> g_frameN[static_cast<int>(Cpu::Count)]{};
 std::atomic<uint32_t> g_replayScopes{ 0 };
+// Occlusion Begin / SetPredication counters run only while profiling is on (they are printed only in its report; the
+// QueryInterface + GetDesc per Begin cost every frame otherwise).
+std::atomic<bool> g_counting{ false };
 thread_local CpuLocal t_cpu;
 int64_t g_qpcFrequency = 0;
 int64_t g_lastPresent = 0, g_presentStart = 0; // immediate thread only
@@ -560,6 +567,8 @@ void CpuFlush(ID3D11DeviceContext* context)
             {
                 set.ticks[i] += t.ticks[i];
                 set.n[i] += t.n[i];
+                g_frameTicks[i].fetch_add(t.ticks[i], std::memory_order_relaxed);
+                g_frameN[i].fetch_add(t.n[i], std::memory_order_relaxed);
                 t.ticks[i] = 0;
                 t.n[i] = 0;
             }
@@ -666,16 +675,37 @@ HRESULT STDMETHODCALLTYPE CreatePredicateHook(ID3D11Device* device, const D3D11_
     return g_createPredicate(device, desc, predicate);
 }
 
-void STDMETHODCALLTYPE BeginHook(ID3D11DeviceContext* context, ID3D11Asynchronous* async)
+// Per-thread cache of the by-vtable originals: the maps only gain entries and an entry never changes, so a cached hit
+// is current. Begin/SetPredication run per occlusion query on every recording thread; this skips g_hookMutex there.
+template <class Fn>
+Fn CachedOriginal(const std::unordered_map<void**, Fn>& map, void** vtable)
 {
-    BeginFn original = nullptr;
+    thread_local void** cachedVtable[2]{};
+    thread_local Fn cachedFn[2]{};
+    thread_local unsigned next = 0;
+    for (int i = 0; i < 2; ++i)
+        if (cachedVtable[i] == vtable)
+            return cachedFn[i];
+    Fn found = nullptr;
     {
         std::lock_guard lock(g_hookMutex);
-        const auto it = g_begin.find(*reinterpret_cast<void***>(context));
-        if (it != g_begin.end())
-            original = it->second;
+        const auto it = map.find(vtable);
+        if (it != map.end())
+            found = it->second;
     }
-    if (async)
+    if (found)
+    {
+        cachedVtable[next] = vtable;
+        cachedFn[next] = found;
+        next ^= 1u;
+    }
+    return found;
+}
+
+void STDMETHODCALLTYPE BeginHook(ID3D11DeviceContext* context, ID3D11Asynchronous* async)
+{
+    BeginFn original = CachedOriginal(g_begin, *reinterpret_cast<void***>(context));
+    if (async && g_counting.load(std::memory_order_relaxed))
     {
         ComPtr<ID3D11Query> q;
         if (SUCCEEDED(async->QueryInterface(IID_PPV_ARGS(&q))))
@@ -692,14 +722,9 @@ void STDMETHODCALLTYPE BeginHook(ID3D11DeviceContext* context, ID3D11Asynchronou
 
 void STDMETHODCALLTYPE SetPredicationHook(ID3D11DeviceContext* context, ID3D11Predicate* predicate, BOOL value)
 {
-    SetPredicationFn original = nullptr;
-    {
-        std::lock_guard lock(g_hookMutex);
-        const auto it = g_setPred.find(*reinterpret_cast<void***>(context));
-        if (it != g_setPred.end())
-            original = it->second;
-    }
-    ++(predicate ? g_setPredication : g_setPredicationNull);
+    SetPredicationFn original = CachedOriginal(g_setPred, *reinterpret_cast<void***>(context));
+    if (g_counting.load(std::memory_order_relaxed))
+        ++(predicate ? g_setPredication : g_setPredicationNull);
     if (original)
         original(context, predicate, value);
 }
@@ -739,7 +764,8 @@ void Configure(const std::filesystem::path& root, LogFn log)
         LabelLocked("(between lists: immediate context, GPU waits for the CPU here)", 0);
         LabelLocked("(list start: before its first target bind)", 0);
     }
-    g_cpuOn = g_set.enabled && g_set.cpu;
+    g_cpuOn = (g_set.enabled && g_set.cpu) || g_forceCpu.load();
+    g_counting = g_set.enabled;
     g_replayScopes = g_set.enabled ? g_set.replayScopes : 0u;
     LARGE_INTEGER f{};
     QueryPerformanceFrequency(&f);
@@ -896,7 +922,8 @@ void OnPresent(ID3D11DeviceContext* immediate)
         g_lastPresent = g_presentStart = 0;
     std::lock_guard lock(g_mutex);
     ++g_frame;
-    if (g_frame % kReloadEvery == 0)
+    static IniStamp stamp; // under g_mutex
+    if (g_frame % kReloadEvery == 0 && stamp.Changed(g_ini))
     {
         const Settings s = Read();
         if (s.enabled != g_set.enabled || s.frames != g_set.frames || s.every != g_set.every || s.top != g_set.top ||
@@ -905,7 +932,8 @@ void OnPresent(ID3D11DeviceContext* immediate)
             if (s.enabled && !g_set.enabled)
                 g_nextStart = g_frame + 30; // first window soon after switching on
             g_set = s;
-            g_cpuOn = s.enabled && s.cpu;
+            g_cpuOn = (s.enabled && s.cpu) || g_forceCpu.load();
+            g_counting = s.enabled;
             g_replayScopes = s.enabled ? s.replayScopes : 0u;
             Log("reloaded: " + SettingsText(s));
         }
@@ -1097,5 +1125,34 @@ void CpuDrawEnd(int64_t begin)
     if (t_cpu.shadow)
         CpuAdd(Cpu::DrawHookShadow, ticks);
     CpuAdd(Cpu::DrawHook, ticks);
+}
+
+void ForceCpu(bool on)
+{
+    g_forceCpu = on;
+    if (on)
+    {
+        if (g_qpcFrequency <= 0)
+        {
+            LARGE_INTEGER f{};
+            QueryPerformanceFrequency(&f);
+            g_qpcFrequency = f.QuadPart;
+        }
+        g_cpuOn = true;
+    }
+}
+
+void TakeFrame(int64_t* ticks, uint64_t* n)
+{
+    for (int i = 0; i < kCpuCount; ++i)
+    {
+        ticks[i] = g_frameTicks[i].exchange(0, std::memory_order_relaxed);
+        n[i] = g_frameN[i].exchange(0, std::memory_order_relaxed);
+    }
+}
+
+bool WindowActive()
+{
+    return g_active.load(std::memory_order_relaxed);
 }
 }

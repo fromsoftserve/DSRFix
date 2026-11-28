@@ -15,7 +15,7 @@ HMODULE Core()
             reinterpret_cast<LPCWSTR>(&Core), &self);
         GetModuleFileNameW(self, path, MAX_PATH);
         std::filesystem::path core(path);
-        core.replace_filename(L"dsr_dlaa.dll");
+        core.replace_filename(L"dsrfix.dll");
         return LoadLibraryW(core.c_str());
     }();
     return module;
@@ -33,7 +33,7 @@ extern "C" HRESULT WINAPI D3D11CreateDevice(
     const D3D_FEATURE_LEVEL* featureLevels, UINT featureLevelCount, UINT sdkVersion,
     ID3D11Device** device, D3D_FEATURE_LEVEL* featureLevel, ID3D11DeviceContext** immediateContext)
 {
-    auto function = Function<decltype(&DSRDLAA_D3D11CreateDevice)>("DSRDLAA_D3D11CreateDevice");
+    auto function = Function<decltype(&DSRFIX_D3D11CreateDevice)>("DSRFIX_D3D11CreateDevice");
     return function ? function(adapter, driverType, software, flags, featureLevels, featureLevelCount,
         sdkVersion, device, featureLevel, immediateContext) : E_FAIL;
 }
@@ -44,7 +44,7 @@ extern "C" HRESULT WINAPI D3D11CreateDeviceAndSwapChain(
     const DXGI_SWAP_CHAIN_DESC* swapChainDesc, IDXGISwapChain** swapChain,
     ID3D11Device** device, D3D_FEATURE_LEVEL* featureLevel, ID3D11DeviceContext** immediateContext)
 {
-    auto function = Function<decltype(&DSRDLAA_D3D11CreateDeviceAndSwapChain)>("DSRDLAA_D3D11CreateDeviceAndSwapChain");
+    auto function = Function<decltype(&DSRFIX_D3D11CreateDeviceAndSwapChain)>("DSRFIX_D3D11CreateDeviceAndSwapChain");
     return function ? function(adapter, driverType, software, flags, featureLevels, featureLevelCount,
         sdkVersion, swapChainDesc, swapChain, device, featureLevel, immediateContext) : E_FAIL;
 }

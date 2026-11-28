@@ -77,6 +77,11 @@ enum class Cpu : int
     Count
 };
 bool CpuOn();
+// [FrameTime]: keep the CPU counters on while recording (whatever [Prof] says); per-frame totals since the last call
+// (arrays of Cpu::Count); is a GPU profiling window open (it perturbs the frames it covers).
+void ForceCpu(bool on);
+void TakeFrame(int64_t* ticks, uint64_t* n);
+bool WindowActive();
 int64_t CpuNow(); // QueryPerformanceCounter ticks
 void CpuAdd(Cpu what, int64_t ticks, uint32_t count = 1);
 // A shadow-atlas draw of `cascade` on this context: recording span (first to last draw of a cascade run) and count.

@@ -19,7 +19,7 @@
 //   MaxPenumbra=0.25   ; metres: the largest filter radius, and the blocker-search radius
 //   Bias=0.03          ; metres along the light: a texel must be this much in front to count as a blocker
 //   SlopeBias=1.0      ; metres of extra depth bias per metre of lateral tap offset (search and filter)
-//   Jitter=1           ; 1 = rotate the sample disks per frame (DLAA averages it), 0 = fixed per-pixel rotation
+//   Jitter=1           ; 1 = rotate the sample disks per frame (TAA averages it), 0 = fixed per-pixel rotation
 //   Debug=0            ; 1 = every pixel PCSS handles reads fully shadowed (coverage check), 2 = penumbra size as shade
 namespace pcss
 {

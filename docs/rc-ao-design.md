@@ -1,5 +1,9 @@
 # AO replacement matched to Split RC (design, 2026-11-21)
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
 Goal: replace the game's SSAO with an AO that
 1. **adds to RC without double counting**: our AO covers only the near interval `[0, t0)` at pixel resolution, and RC
    covers `[t0, ...)`. Where the two agree, the approved RC look stays the same;

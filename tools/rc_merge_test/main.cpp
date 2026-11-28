@@ -2353,7 +2353,7 @@ void SuiteAo()
     // Noise of the blurred 8-bit output (what the lit shaders read): every floor row has one true AO value (same
     // view depth, same distance to the wall), so the spread along a row is noise. Std-dev over the middle half of
     // the corner row and of an open-floor row, and the mean |frame 0 - frame 1| over the frame (the per-frame
-    // rotation, which the game's TAA / DLAA then has to average). Per slices x steps.
+    // rotation, which the game's TAA then has to average). Per slices x steps.
     if (openY >= 0 && cornerY >= 0)
     {
         const auto rowStd = [&](const std::vector<uint32_t>& o, int y) {

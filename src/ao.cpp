@@ -9,6 +9,11 @@
 #include "rc/generated/g_aoBlurSplit.h"
 #include "rc/generated/g_aoDepth.h"
 #include "rc/generated/g_aoMain.h"
+namespace cortao_blob { // names clash with the ComPtr globals below (g_cortaoPrepass)
+#include "rc/generated/g_cortaoFilter5Sym.h"
+#include "rc/generated/g_cortaoMain12.h"
+#include "rc/generated/g_cortaoPrepass.h"
+}
 
 #include <d3dcompiler.h>
 #include <windows.h>
@@ -25,6 +30,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include "ini_stamp.h"
 
 namespace ao
 {
@@ -65,7 +71,7 @@ struct Settings
     bool cortaoFilterSymmetry = true;     // CORTAO_FILTER_SYMMETRY
     float cortaoFilterDepthSens = 512.0f; // filterDepthSensitivity (0..2048)
     float cortaoFilterNormalSens = 128.0f;// filterNormalSensitivity (0..512)
-    bool cortaoTemporal = true;           // randomize seed per frame (1 for TAA/DLAA, 0 static)
+    bool cortaoTemporal = true;           // randomize seed per frame (1 for TAA, 0 static)
 };
 
 struct GtaoConstants
@@ -422,6 +428,21 @@ ComPtr<ID3D11ComputeShader> CompileCortaoShader(
     return shader;
 }
 
+// Default permutations precompiled by shaders/rc/compile.py (same source + macros, fxc /O3): created from the
+// blob without the runtime D3DCompile hitch. Other permutations, or a rejected blob, fall back to D3DCompile.
+ComPtr<ID3D11ComputeShader> CortaoShader(const BYTE* blob, size_t bytes, const char* entry,
+    const D3D_SHADER_MACRO* macros, const char* label) // g_mutex held
+{
+    if (blob)
+    {
+        ComPtr<ID3D11ComputeShader> shader;
+        if (SUCCEEDED(g_device->CreateComputeShader(blob, bytes, nullptr, &shader)))
+            return shader;
+        Log(std::string("CORTAO precompiled ") + label + " rejected: compiling at runtime");
+    }
+    return CompileCortaoShader(entry, macros, label);
+}
+
 bool EnsureCortaoResources(ID3D11DeviceContext* context, UINT width, UINT height, const Settings& s) // g_mutex held
 {
     if (g_cortaoFailed)
@@ -471,7 +492,8 @@ bool EnsureCortaoResources(ID3D11DeviceContext* context, UINT width, UINT height
         init.SysMemSlicePitch = cortao::kOccluderLutWidth * cortao::kOccluderLutHeight * sizeof(uint16_t);
 
         const D3D_SHADER_MACRO preMacros[] = { { "CORTAO_PASS_PREPASS", "1" }, { nullptr, nullptr } };
-        g_cortaoPrepass = CompileCortaoShader("CSCortaoPrepass", preMacros, "prepass");
+        g_cortaoPrepass = CortaoShader(cortao_blob::g_cortaoPrepass, sizeof(cortao_blob::g_cortaoPrepass),
+            "CSCortaoPrepass", preMacros, "prepass");
 
         if (!g_cortaoPrepass || !makeCb(sizeof(CortaoPrepassCB), g_cortaoPrepassCb) ||
             !makeCb(sizeof(CortaoMainCB), g_cortaoMainCb) || !makeCb(sizeof(CortaoFilterCB), g_cortaoFilterCb) ||
@@ -502,7 +524,9 @@ bool EnsureCortaoResources(ID3D11DeviceContext* context, UINT width, UINT height
             { nullptr, nullptr },
         };
         const std::string label = "main(" + samplesStr + (directOutput ? ",direct)" : ",filtered)");
-        ComPtr<ID3D11ComputeShader> cs = CompileCortaoShader("CSCortaoMain", mainMacros, label.c_str());
+        const bool pre = s.cortaoSamples == 12u && !directOutput; // g_cortaoMain12: 12 samples, 16 rays, LUT, filtered
+        ComPtr<ID3D11ComputeShader> cs = CortaoShader(pre ? cortao_blob::g_cortaoMain12 : nullptr,
+            sizeof(cortao_blob::g_cortaoMain12), "CSCortaoMain", mainMacros, label.c_str());
         if (!cs)
         {
             g_cortaoFailed = true;
@@ -526,7 +550,9 @@ bool EnsureCortaoResources(ID3D11DeviceContext* context, UINT width, UINT height
             };
             const std::string label = std::string("filter(") + (largeFilter ? "13tap," : "5tap,") +
                 (s.cortaoFilterSymmetry ? "sym)" : "asym)");
-            ComPtr<ID3D11ComputeShader> cs = CompileCortaoShader("CSCortaoFilter", fltMacros, label.c_str());
+            const bool pre = !largeFilter && s.cortaoFilterSymmetry; // g_cortaoFilter5Sym: 5-tap, symmetric
+            ComPtr<ID3D11ComputeShader> cs = CortaoShader(pre ? cortao_blob::g_cortaoFilter5Sym : nullptr,
+                sizeof(cortao_blob::g_cortaoFilter5Sym), "CSCortaoFilter", fltMacros, label.c_str());
             if (!cs)
             {
                 g_cortaoFailed = true;
@@ -935,7 +961,8 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         {
             std::lock_guard lock(g_mutex);
             const bool forced = g_reloadRequested.exchange(false, std::memory_order_relaxed);
-            if (forced || (++g_prepares % 120 == 0))
+            static IniStamp stamp; // under g_mutex
+            if (forced || (++g_prepares % 120 == 0 && stamp.Changed(g_ini)))
             {
                 const Settings fresh = ReadSettings();
                 if (SettingsText(fresh) != SettingsText(g_set))

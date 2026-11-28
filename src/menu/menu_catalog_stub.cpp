@@ -1,5 +1,5 @@
 // Stub settings catalog for the in-game menu (lane 2 test data).
-// Built into dsr_dlaa.dll only while lane 1's src/menu/menu_catalog.cpp does not exist (see CMakeLists.txt),
+// Built into dsrfix.dll only while lane 1's src/menu/menu_catalog.cpp does not exist (see CMakeLists.txt),
 // and always into tools/menu_harness, whose checks rely on these exact entries. The keys are real keys of
 // the game-root inis, but ranges and defaults here are placeholders, not the audited values.
 
@@ -17,14 +17,12 @@ const ChoiceItem kCurves[] = { { "Vanilla", L"0" }, { "GT7", L"1" } };
 
 const Setting kSettings[] = {
     // id, category, group, label, tooltip, file, section, key, type, apply, min, max, step, fmt, default, choices, count, advanced
-    { "dlaa.Enabled", "Anti-aliasing", "DLAA", "DLAA at start", "1 = start with DLAA, 0 = the game's TAA. F9 switches in game.",
-      L"dsr_dlaa.ini", L"DLAA", L"Enabled", Type::Bool, Apply::Restart, 0, 1, 1, nullptr, L"1", nullptr, 0, false },
-    { "dlaa.ForceVsync", "Anti-aliasing", "DLAA", "Force vsync", "Present with vsync; the game asks for none, which tears.",
-      L"dsr_dlaa.ini", L"DLAA", L"ForceVsync", Type::Bool, Apply::Restart, 0, 1, 1, nullptr, L"1", nullptr, 0, false },
-    { "dlaa.MaxFeatureLevel", "Anti-aliasing", "Device", "Max feature level", "Highest D3D11 feature level requested for the game's device.",
-      L"dsr_dlaa.ini", L"DLAA", L"MaxFeatureLevel", Type::Choice, Apply::Restart, 0, 0, 0, nullptr, L"3", kFeatureLevels, 4, true },
-    { "dlaa.JitterBoundary", "Anti-aliasing", "Device", "Jitter boundary", "When the subpixel jitter advances.",
-      L"dsr_dlaa.ini", L"DLAA", L"JitterBoundary", Type::Choice, Apply::Restart, 0, 0, 0, nullptr, L"2", kBoundaries, 3, true },
+    { "core.ForceVsync", "Anti-aliasing", "Display", "Force vsync", "Present with vsync; the game asks for none, which tears.",
+      L"dsrfix.ini", L"Core", L"ForceVsync", Type::Bool, Apply::Restart, 0, 1, 1, nullptr, L"1", nullptr, 0, false },
+    { "core.MaxFeatureLevel", "Anti-aliasing", "Device", "Max feature level", "Highest D3D11 feature level requested for the game's device.",
+      L"dsrfix.ini", L"Core", L"MaxFeatureLevel", Type::Choice, Apply::Restart, 0, 0, 0, nullptr, L"3", kFeatureLevels, 4, true },
+    { "core.JitterBoundary", "Anti-aliasing", "Device", "Jitter boundary", "When the subpixel jitter advances.",
+      L"dsrfix.ini", L"Core", L"JitterBoundary", Type::Choice, Apply::Restart, 0, 0, 0, nullptr, L"2", kBoundaries, 3, true },
 
     { "ao.Enabled", "Lighting", "Ambient occlusion", "Mod AO", "Replace the vanilla SSAO with the mod's AO.",
       L"dsr_rc.ini", L"AO", L"Enabled", Type::Bool, Apply::Live, 0, 1, 1, nullptr, L"1", nullptr, 0, false },

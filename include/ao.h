@@ -37,17 +37,17 @@
 //   CortaoSlopeCompensation=4.0; max occluder enlargement at grazing angles (1..16)
 //   CortaoBackfaceThreshold=0.5; front/backface heuristic threshold (0..1)
 //   CortaoBackfaceBoost=0.0    ; extra slope compensation on backfaces to reduce thin-wall light leak (0..1)
-//   CortaoFilter=1             ; 0 = off, 1 = fast 5-tap prefilter (recommended with TAA/DLAA), 2 = large 13-tap filter
+//   CortaoFilter=1             ; 0 = off, 1 = fast 5-tap prefilter (recommended with TAA), 2 = large 13-tap filter
 //   CortaoFilterSymmetry=1     ; 1 = symmetrical kernel weights (sharper contact shadows), 0 = asymmetric (smoother)
 //   CortaoFilterDepthSens=512  ; filter depth-slope sensitivity (0..2048; 0 disables depth test)
 //   CortaoFilterNormalSens=128 ; filter normal sensitivity (0..512; 0 disables normal test)
-//   CortaoTemporal=1           ; 1 = per-frame random seed (for TAA/DLAA), 0 = static seed (no temporal flicker)
+//   CortaoTemporal=1           ; 1 = per-frame random seed (for TAA), 0 = static seed (no temporal flicker)
 //
 // The game's SSAO_PrepareDepthBuffers1 still runs (its input is the scene depth we read).
 namespace ao
 {
 using LogFn = void (*)(const std::string&);
-// Camera projection of the last DLAA-evaluated frame: m00, m11, m22, m32. False if none yet.
+// Camera projection of the last effects-evaluated frame (TAA point): m00, m11, m22, m32. False if none yet.
 using ProjectionFn = bool (*)(float out[4]);
 
 enum class Mode : uint32_t { Vanilla = 0, Gtao = 1, Cortao = 2 };

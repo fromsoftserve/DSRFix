@@ -803,7 +803,7 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
     if (!EnsureVolumes(device.Get())) return;
     if (!EnsureRtv(device.Get(), color)) return skip("colour RTV creation failed");
 
-    // Time step (s), clamped; a long gap (DLAA off, loading, GATE-0 view) resets the history.
+    // Time step (s), clamped; a long gap (effects off, loading, GATE-0 view) resets the history.
     LARGE_INTEGER now{}, freq{};
     QueryPerformanceCounter(&now);
     QueryPerformanceFrequency(&freq);
@@ -812,7 +812,7 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
     if (g_st.haveTime)
     {
         const double gap = static_cast<double>(now.QuadPart - g_st.lastTime.QuadPart) / static_cast<double>(freq.QuadPart);
-        frameGap = gap > 0.25;  // loading screen, warp, DLAA off: treated as a scene change (snap)
+        frameGap = gap > 0.25;  // loading screen, warp, effects off: treated as a scene change (snap)
         dt = static_cast<float>(std::clamp(gap, 0.0, 0.1));
     }
     g_st.lastTime = now;

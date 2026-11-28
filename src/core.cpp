@@ -11,6 +11,7 @@
 #include "vol.h"
 #include "pcss.h"
 #include "prof.h"
+#include "frametime.h" // [FrameTime] per-frame frametime CSV
 #include "constant_capture.h"
 #include "sun_cache.h"
 #include "tonemap.h"
@@ -25,13 +26,11 @@
 #include "map_detect.h" // [maps] current map for the per-map profiles
 #include "bonfire.h" // [Bonfire] PTDE bonfire effects (file redirect)
 #include "foliage.h" // [Foliage] per-piece wind sway (Developer -> Foliage mode)
+#include "ini_stamp.h"
 #include "taa.h" // [TAA] new resolve at the game's TAA draw (docs/taa-contract.md); CAS is in cas.cpp
 
 #include <dxgi1_2.h>
 #include <MinHook.h>
-#include <sl.h>
-#include <sl_dlss.h>
-#include <sl_security.h>
 
 #include <d3dcompiler.h>
 #include <DirectXMath.h>
@@ -48,6 +47,7 @@
 #include <fstream>
 #include <iomanip>
 #include <mutex>
+#include <shared_mutex>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -65,60 +65,36 @@ constexpr std::array<uint8_t, 16> kTaaHash = {
     0x65, 0xec, 0xec, 0xa0, 0xd3, 0x71, 0xbd, 0xf7,
     0x9b, 0x3e, 0x0b, 0xe5, 0x32, 0x73, 0x67, 0x61
 };
-constexpr uint32_t kViewportId = 0;
 constexpr size_t kRequiredConstantBytes = 1264;
-
-struct StreamlineApi
-{
-    HMODULE module{};
-    PFun_slInit* init{};
-    PFun_slIsFeatureSupported* isFeatureSupported{};
-    PFun_slGetFeatureRequirements* getFeatureRequirements{};
-    PFun_slSetD3DDevice* setD3DDevice{};
-    PFun_slGetNewFrameToken* getNewFrameToken{};
-    PFun_slSetConstants* setConstants{};
-    PFun_slSetTagForFrame* setTagForFrame{};
-    PFun_slEvaluateFeature* evaluateFeature{};
-    PFun_slGetFeatureFunction* getFeatureFunction{};
-    PFun_slUpgradeInterface* upgradeInterface{};
-    PFun_slDLSSSetOptions* dlssSetOptions{};
-    PFun_slDLSSGetOptimalSettings* dlssGetOptimalSettings{};
-};
 
 std::recursive_mutex g_initMutex;
 std::mutex g_logMutex;
-std::mutex g_shaderMutex;
+std::shared_mutex g_shaderMutex; // shared on every PS bind (all recording threads), unique on create / first log
 std::mutex g_contextMutex;
 std::unordered_map<ID3D11PixelShader*, std::array<uint8_t, 16>> g_shaderHashes;
 std::unordered_set<ID3D11PixelShader*> g_loggedShaderBindings;
 std::filesystem::path g_root;
-StreamlineApi g_sl;
 bool g_initAttempted = false;
-bool g_streamlineReady = false;
-bool g_streamlineSkipped = false; // [dlaa-optional] [DLAA] Enabled=0 at launch: Streamline is never loaded
 bool g_deviceReady = false;
 ComPtr<ID3D11Device> g_device;
 ComPtr<ID3D11DeviceContext> g_context;
 ComPtr<ID3D11PixelShader> g_taaShader;
-ComPtr<ID3D11Texture2D> g_dlaaOutput;
 ComPtr<ID3D11Buffer> g_constantStaging;
 std::vector<std::byte> g_constantBytes;
-UINT g_outputWidth = 0;
-UINT g_outputHeight = 0;
 UINT g_loggedTaaFrames = 0;
-uint64_t g_evaluatedFrames = 0;
-bool g_resetDlaa = true;
+// Next BuildConstants uses the current camera as the previous one (no camera motion): set on hotkeys that change the
+// image (F6 / F7 / F8 / F10) and on a TAA target size change. Hotkey thread writes it, the frame thread exchanges it.
+std::atomic_bool g_resetCamera = true;
 bool g_hasPreviousCamera = false;
 XMFLOAT4X4 g_previousClipToWorld{};
 std::array<float, 3> g_previousCameraPosition{};
-std::atomic_bool g_dlaaEnabled = true;
-// [DLAA] EffectsWithoutDlaa: with DLAA off (F9 or [DLAA] Enabled=0) the game's own TAA runs and RC / SSSR / fog
-// still run at the TAA point (before the game's TAA draw). 0 = DLAA off also switches those off (old F9 behaviour).
-std::atomic_bool g_effectsWithoutDlaa = true;
+// Effects: RC / SSSR / fog run at the TAA point (before the game's TAA draw). 0 = they are off.
+std::atomic_bool g_effects = true;
 std::atomic_bool g_jitterEnabled = true;
 std::atomic<float> g_jitterX = 0.0f;
 std::atomic<float> g_jitterY = 0.0f;
 std::array<std::atomic<float>, 3> g_sceneCameraPosition{};
+std::array<std::atomic<float>, 3> g_sceneCameraForward{}; // [FrameTime] view +z in world
 std::atomic_uint32_t g_projectionJitterUpdates = 0;
 std::atomic_uint32_t g_jitterPhase = 0;
 std::atomic<float> g_sceneNear = 0.0f;
@@ -127,21 +103,18 @@ std::atomic_uint32_t g_projectionRepatches = 0;
 std::atomic_uint32_t g_projectionNoOverwrite = 0;
 thread_local bool g_taaBound = false;
 thread_local bool g_inTaaDraw = false;
-// Size the subpixel jitter is computed for: the TAA target (set at every TAA draw, DLAA or not). 0 = no TAA seen yet.
+// Size the subpixel jitter is computed for: the TAA target (set at every TAA draw). 0 = no TAA seen yet.
 std::atomic_uint32_t g_jitterWidth = 0;
 std::atomic_uint32_t g_jitterHeight = 0;
-// Jitter goes into the scene: DLAA on, or the new TAA resolve ([TAA] Mode=1). The game's own TAA stays unjittered.
+// Jitter goes into the scene only for the new TAA resolve ([TAA] Mode=1). The game's own TAA stays unjittered.
 bool JitterActive()
 {
-    return g_jitterEnabled.load() && (g_dlaaEnabled.load() || taa::WantsJitter()) && g_jitterWidth.load() != 0;
+    return g_jitterEnabled.load() && taa::WantsJitter() && g_jitterWidth.load() != 0;
 }
 
-// dsr_dlaa.ini [DLAA]
-float g_jitterSignX = 1.0f;
-float g_jitterSignY = 1.0f;
+// dsrfix.ini [Core]
 std::atomic_bool g_splitCommandLists = true;
 std::atomic_bool g_fullMotionVectors = true;
-bool g_upgradeSwapchain = true;
 bool g_forceVsync = true;
 // Highest D3D11 feature level added in front of the game's own request: 0 = the game's list unchanged,
 // 1 = 11_1, 2 = 12_0, 3 = 12_1 (the highest a D3D11 device can have; 12_2 exists only in D3D12).
@@ -237,7 +210,7 @@ struct TaaCapture
     ComPtr<ID3D11RenderTargetView> target;
     std::vector<std::byte> constantData;
     ComPtr<ID3D11CommandList> preList; // everything recorded up to and including the TAA draw (native: before it)
-    bool native = false; // recorded with DLAA off and effects on: preList ends before the game's TAA draw
+    bool native = false; // split for effects / the new TAA: preList ends before the game's TAA draw
     taa::Plan taaPlan; // [TAA] what our resolve / CAS does at this draw (empty = the game's TAA as is)
     FrameJitter jitter;
     uint64_t seq = 0; // recording order (exact next-frame eye: oldest unexecuted capture = next frame)
@@ -296,8 +269,20 @@ ID3D11Buffer* BufferOf(ID3D11Resource* resource)
 void Log(const std::string& message)
 {
     std::lock_guard lock(g_logMutex);
-    std::ofstream log(g_root / "dsr_dlaa.log", std::ios::app);
+    // One open stream instead of a CreateFile per line; flushed per line so a crash still leaves every line on disk.
+    // Reopened if g_root changes (a line logged before it was set).
+    static std::ofstream log;
+    static std::filesystem::path openPath;
+    const std::filesystem::path path = g_root / "dsrfix.log";
+    if (!log.is_open() || path != openPath)
+    {
+        log.close();
+        log.clear();
+        log.open(path, std::ios::app);
+        openPath = path;
+    }
     log << message << '\n';
+    log.flush();
 }
 
 std::string HashString(const std::array<uint8_t, 16>& hash)
@@ -328,167 +313,74 @@ std::filesystem::path SystemModule(const wchar_t* name)
     return std::filesystem::path(path) / name;
 }
 
-bool LoadFunction(HMODULE module, const char* name, auto& destination)
-{
-    destination = reinterpret_cast<std::remove_reference_t<decltype(destination)>>(GetProcAddress(module, name));
-    if (!destination)
-        Log(std::string("Missing Streamline export: ") + name);
-    return destination != nullptr;
-}
-
 void LoadConfig()
 {
-    const auto ini = (g_root / "dsr_dlaa.ini").wstring();
+    const auto ini = (g_root / "dsrfix.ini").wstring();
     if (!std::filesystem::exists(ini))
     {
-        std::ofstream out(g_root / "dsr_dlaa.ini");
-        out << "[DLAA]\n"
-               "; Flip the sign of the subpixel jitter reported to DLSS. Set one to 1 if edges shimmer or the image\n"
-               "; looks softer/doubled with jitter on (F10) than with jitter off.\n"
-               "JitterFlipX=0\n"
-               "JitterFlipY=0\n"
-               "; 1 = subpixel camera jitter for the new TAA ([TAA] Mode=1) and for DLAA. F10 toggles it in game.\n"
-               "Jitter=1\n"
+        // First run after the rename: carry the old dsr_dlaa.ini [DLAA] values over (it is left in place).
+        const auto old = (g_root / "dsr_dlaa.ini").wstring();
+        const bool haveOld = std::filesystem::exists(old);
+        const auto value = [&](const wchar_t* key, int fallback) {
+            return haveOld ? static_cast<int>(GetPrivateProfileIntW(L"DLAA", key, fallback, old.c_str())) : fallback;
+        };
+        std::ofstream out(g_root / "dsrfix.ini");
+        out << "[Core]\n"
+               "; 1 = subpixel camera jitter for the new TAA ([TAA] Mode=1). F10 toggles it in game.\n"
+               "Jitter=" << value(L"Jitter", 1) << "\n"
                "; 1 = split the game's post-process command list at the TAA draw, so the mod's effects and the new\n"
-               ";     TAA run before it (and DLAA, when on, is inserted before bloom/tonemap/UI read the result).\n"
-               "; 0 = debug only: effects / DLAA are applied after the whole command list ran.\n"
-               "SplitCommandList=1\n"
-               "; 1 = build full motion vectors (object motion + depth reprojection) for DLSS and the SSSR\n"
-               ";     denoiser, on frames where one of them uses them.\n"
+               ";     TAA run before it.\n"
+               "; 0 = debug only: effects are applied after the whole command list ran.\n"
+               "SplitCommandList=" << value(L"SplitCommandList", 1) << "\n"
+               "; 1 = build full motion vectors (object motion + depth reprojection) for the SSSR denoiser,\n"
+               ";     on frames where it uses them.\n"
                "; 0 = pass the game's raw object-only motion buffer (debug).\n"
-               "FullMotionVectors=1\n"
-               "; 1 = route the game's swapchain through Streamline's present proxy (original behaviour).\n"
-               "; 0 = leave presentation untouched (try this if you see screen tearing).\n"
-               "UpgradeSwapchain=1\n"
+               "FullMotionVectors=" << value(L"FullMotionVectors", 1) << "\n"
                "; When the subpixel jitter advances: 2 = right after the frame's TAA executes (default),\n"
                "; 1 = at Present, 0 = when the TAA draw is recorded (old). F6 cycles 0/1/2 in game.\n"
-               "JitterBoundary=2\n"
-               "; 1 = present with vsync (the game requests none, which tears once DLAA adds frame time).\n"
-               "ForceVsync=1\n"
+               "JitterBoundary=" << value(L"JitterBoundary", 2) << "\n"
+               "; 1 = present with vsync (the game requests none, which tears once the effects add frame time).\n"
+               "ForceVsync=" << value(L"ForceVsync", 1) << "\n"
                "; Highest D3D11 feature level requested for the game's device, above the game's own 11_0:\n"
                "; 0 = the game's request unchanged, 1 = 11_1, 2 = 12_0, 3 = 12_1 (default). Falls back to the\n"
                "; game's request if device creation fails. Read once at startup.\n"
-               "MaxFeatureLevel=3\n"
-               "; Optional NVIDIA DLAA. 1 = load Streamline and start with DLAA on (F9 switches it in game);\n"
-               "; 0 = Streamline is not loaded and DLAA costs nothing (restart after changing this).\n"
-               "Enabled=1\n"
-               "; With DLAA off: 1 = GI, AO, SSSR and fog run (before the TAA); 0 = they are off too (old F9).\n"
-               "EffectsWithoutDlaa=1\n";
+               "MaxFeatureLevel=" << value(L"MaxFeatureLevel", 3) << "\n"
+               "; 1 = GI, AO, SSSR and fog run (before the TAA); 0 = they are off.\n"
+               "Effects=" << value(L"EffectsWithoutDlaa", 1) << "\n";
+        out.close();
+        Log(haveOld ? "Created dsrfix.ini from the old dsr_dlaa.ini [DLAA] values." : "Created dsrfix.ini with defaults.");
     }
-    g_jitterSignX = GetPrivateProfileIntW(L"DLAA", L"JitterFlipX", 0, ini.c_str()) != 0 ? -1.0f : 1.0f;
-    g_jitterSignY = GetPrivateProfileIntW(L"DLAA", L"JitterFlipY", 0, ini.c_str()) != 0 ? -1.0f : 1.0f;
-    g_splitCommandLists = GetPrivateProfileIntW(L"DLAA", L"SplitCommandList", 1, ini.c_str()) != 0;
-    g_fullMotionVectors = GetPrivateProfileIntW(L"DLAA", L"FullMotionVectors", 1, ini.c_str()) != 0;
-    g_jitterEnabled = GetPrivateProfileIntW(L"DLAA", L"Jitter", 1, ini.c_str()) != 0;
-    g_upgradeSwapchain = GetPrivateProfileIntW(L"DLAA", L"UpgradeSwapchain", 1, ini.c_str()) != 0;
-    g_jitterBoundary = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"DLAA", L"JitterBoundary", 2, ini.c_str())), 0, 2);
-    g_forceVsync = GetPrivateProfileIntW(L"DLAA", L"ForceVsync", 1, ini.c_str()) != 0;
-    g_dlaaEnabled = GetPrivateProfileIntW(L"DLAA", L"Enabled", 1, ini.c_str()) != 0;
-    g_effectsWithoutDlaa = GetPrivateProfileIntW(L"DLAA", L"EffectsWithoutDlaa", 1, ini.c_str()) != 0;
-    g_maxFeatureLevel = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"DLAA", L"MaxFeatureLevel", 3, ini.c_str())), 0, 3);
+    g_splitCommandLists = GetPrivateProfileIntW(L"Core", L"SplitCommandList", 1, ini.c_str()) != 0;
+    g_fullMotionVectors = GetPrivateProfileIntW(L"Core", L"FullMotionVectors", 1, ini.c_str()) != 0;
+    g_jitterEnabled = GetPrivateProfileIntW(L"Core", L"Jitter", 1, ini.c_str()) != 0;
+    g_jitterBoundary = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"Core", L"JitterBoundary", 2, ini.c_str())), 0, 2);
+    g_forceVsync = GetPrivateProfileIntW(L"Core", L"ForceVsync", 1, ini.c_str()) != 0;
+    g_effects = GetPrivateProfileIntW(L"Core", L"Effects", 1, ini.c_str()) != 0;
+    g_maxFeatureLevel = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"Core", L"MaxFeatureLevel", 3, ini.c_str())), 0, 3);
     std::ostringstream text;
-    text << "Config: JitterSign " << g_jitterSignX << ',' << g_jitterSignY << ", SplitCommandList "
-         << g_splitCommandLists.load() << ", FullMotionVectors " << g_fullMotionVectors.load() << ", Jitter "
-         << g_jitterEnabled.load() << ", UpgradeSwapchain " << g_upgradeSwapchain << ", JitterBoundary "
-         << BoundaryName() << ", ForceVsync " << g_forceVsync << ", MaxFeatureLevel " << g_maxFeatureLevel << ", Enabled (DLAA at start) "
-         << g_dlaaEnabled.load() << ", EffectsWithoutDlaa " << g_effectsWithoutDlaa.load();
+    text << "Config: SplitCommandList " << g_splitCommandLists.load() << ", FullMotionVectors "
+         << g_fullMotionVectors.load() << ", Jitter " << g_jitterEnabled.load() << ", JitterBoundary "
+         << BoundaryName() << ", ForceVsync " << g_forceVsync << ", MaxFeatureLevel " << g_maxFeatureLevel
+         << ", Effects " << g_effects.load();
     Log(text.str());
 }
 
-bool EnsureStreamline()
+// First export call: config, then the bonfire redirect (before the game loads its common effects).
+void EnsureConfig()
 {
     std::lock_guard lock(g_initMutex);
     if (g_initAttempted)
-        return g_streamlineReady;
+        return;
     g_initAttempted = true;
     g_root = ModuleDirectory();
     LoadConfig();
-    // before anything else: the game has not loaded its common effects yet
     bonfire::Install(g_root, &Log);
-
-    // [dlaa-optional] DLAA off at launch: do not load or initialise Streamline at all (the same path as a GPU
-    // without DLSS). slInit has to run before the device/swapchain exist, so DLAA needs Enabled=1 and a restart.
-    if (!g_dlaaEnabled.load())
-    {
-        g_streamlineSkipped = true;
-        Log("DLAA is off ([DLAA] Enabled=0): Streamline not loaded. Set Enabled=1 and restart the game to use DLAA.");
-        return false;
-    }
-
-    const auto interposer = g_root / "sl.interposer.dll";
-    if (!std::filesystem::exists(interposer))
-    {
-        Log("DLAA disabled: sl.interposer.dll is missing; using the original renderer.");
-        return false;
-    }
-    if (!sl::security::verifyEmbeddedSignature(interposer.c_str()))
-    {
-        Log("DLAA disabled: NVIDIA signature verification failed for sl.interposer.dll.");
-        return false;
-    }
-
-    g_sl.module = LoadLibraryW(interposer.c_str());
-    if (!g_sl.module)
-    {
-        Log("DLAA disabled: LoadLibrary failed for sl.interposer.dll.");
-        return false;
-    }
-
-    bool loaded = true;
-    loaded &= LoadFunction(g_sl.module, "slInit", g_sl.init);
-    loaded &= LoadFunction(g_sl.module, "slIsFeatureSupported", g_sl.isFeatureSupported);
-    loaded &= LoadFunction(g_sl.module, "slGetFeatureRequirements", g_sl.getFeatureRequirements);
-    loaded &= LoadFunction(g_sl.module, "slSetD3DDevice", g_sl.setD3DDevice);
-    loaded &= LoadFunction(g_sl.module, "slGetNewFrameToken", g_sl.getNewFrameToken);
-    loaded &= LoadFunction(g_sl.module, "slSetConstants", g_sl.setConstants);
-    loaded &= LoadFunction(g_sl.module, "slSetTagForFrame", g_sl.setTagForFrame);
-    loaded &= LoadFunction(g_sl.module, "slEvaluateFeature", g_sl.evaluateFeature);
-    loaded &= LoadFunction(g_sl.module, "slGetFeatureFunction", g_sl.getFeatureFunction);
-    loaded &= LoadFunction(g_sl.module, "slUpgradeInterface", g_sl.upgradeInterface);
-    if (!loaded)
-        return false;
-
-    const sl::Feature features[] = { sl::kFeatureDLSS };
-    const wchar_t* pluginPaths[] = { g_root.c_str() };
-    sl::Preferences preferences{};
-    preferences.featuresToLoad = features;
-    preferences.numFeaturesToLoad = 1;
-    preferences.engine = sl::EngineType::eCustom;
-    preferences.engineVersion = "Dark Souls Remastered 1.0";
-    preferences.projectId = "e4b7db30-981f-4a44-9f10-cf3b2b5475a1";
-    preferences.renderAPI = sl::RenderAPI::eD3D11;
-    preferences.flags = sl::PreferenceFlags::eUseFrameBasedResourceTagging |
-        sl::PreferenceFlags::eDisableCLStateTracking | sl::PreferenceFlags::eUseManualHooking;
-    preferences.pathsToPlugins = pluginPaths;
-    preferences.numPathsToPlugins = 1;
-    preferences.pathToLogsAndData = g_root.c_str();
-    preferences.logLevel = sl::LogLevel::eVerbose;
-
-    const sl::Result result = g_sl.init(preferences, sl::kSDKVersion);
-    if (result != sl::Result::eOk)
-    {
-        Log("slInit failed with result " + std::to_string(static_cast<int>(result)) +
-            "; using the original renderer.");
-        return false;
-    }
-    g_streamlineReady = true;
-    Log("Streamline initialized for native-resolution DLAA. F9 toggles DLAA.");
-    return true;
 }
 
 HMODULE LoadSystemLibrary(const wchar_t* name)
 {
     const auto path = SystemModule(name);
     return path.empty() ? nullptr : LoadLibraryW(path.c_str());
-}
-
-bool CheckResult(sl::Result result, const char* operation)
-{
-    if (result == sl::Result::eOk)
-        return true;
-    Log(std::string(operation) + " failed with result " + std::to_string(static_cast<int>(result)) +
-        "; original TAA will be used for this draw.");
-    return false;
 }
 
 bool HookFunction(void* target, void* detour, void** original, const char* name)
@@ -542,12 +434,13 @@ HRESULT STDMETHODCALLTYPE CreatePixelShaderHook(ID3D11Device* device, const void
     SIZE_T bytecodeLength, ID3D11ClassLinkage* linkage, ID3D11PixelShader** shader)
 {
     const HRESULT result = g_originalCreatePixelShader(device, bytecode, bytecodeLength, linkage, shader);
+    ft::Count(ft::Ev::PsCreate);
     if (SUCCEEDED(result) && shader && *shader && bytecode && bytecodeLength >= 20 && device == g_device.Get())
     {
         std::array<uint8_t, 16> hash{};
         std::memcpy(hash.data(), static_cast<const uint8_t*>(bytecode) + 4, hash.size());
         {
-            std::lock_guard lock(g_shaderMutex);
+            std::unique_lock lock(g_shaderMutex);
             g_shaderHashes[*shader] = hash;
         }
         vol::OnCreatePixelShader(*shader, bytecode, bytecodeLength);
@@ -584,15 +477,23 @@ void STDMETHODCALLTYPE PSSetShaderHook(ID3D11DeviceContext* context, ID3D11Pixel
     bool haveHash = false;
     if (shader)
     {
-        std::lock_guard lock(g_shaderMutex);
-        const auto found = g_shaderHashes.find(shader);
-        if (found != g_shaderHashes.end())
+        bool firstBind = false;
         {
-            isTaa = found->second == kTaaHash;
-            boundHash = found->second;
-            haveHash = true;
+            std::shared_lock lock(g_shaderMutex);
+            const auto found = g_shaderHashes.find(shader);
+            if (found != g_shaderHashes.end())
+            {
+                isTaa = found->second == kTaaHash;
+                boundHash = found->second;
+                haveHash = true;
+                firstBind = !g_loggedShaderBindings.contains(shader);
+            }
+        }
+        if (firstBind)
+        {
+            std::unique_lock lock(g_shaderMutex);
             if (g_loggedShaderBindings.insert(shader).second)
-                Log("Pixel shader bound: " + HashString(found->second));
+                Log("Pixel shader bound: " + HashString(boundHash));
         }
     }
     aoprobe::OnPSSetShader(context, haveHash ? &boundHash : nullptr);
@@ -695,15 +596,6 @@ bool Finite(const XMMATRIX& matrix)
         [](float value) { return std::isfinite(value); });
 }
 
-sl::float4x4 ToStreamline(const XMMATRIX& matrix)
-{
-    sl::float4x4 result{};
-    XMFLOAT4X4 values;
-    XMStoreFloat4x4(&values, matrix);
-    std::memcpy(&result, &values, sizeof(result));
-    return result;
-}
-
 void LogRawConstants()
 {
     static bool logged = false;
@@ -744,7 +636,15 @@ bool AoProjection(float out[4])
     return true;
 }
 
-bool BuildConstants(sl::Constants& constants, const FrameJitter& jitter, XMMATRIX& clipToPrevClipOut)
+struct CameraInfo
+{
+    float nearPlane = 0.0f;
+    float farPlane = 0.0f;
+    float m00 = 0.0f; // projection scale x / y
+    float m11 = 0.0f;
+};
+
+bool BuildConstants(const FrameJitter& jitter, XMMATRIX& clipToPrevClipOut, CameraInfo& info)
 {
     LogRawConstants();
     const auto storedInverse = ConstantAt<XMFLOAT4X4>(928);
@@ -784,7 +684,7 @@ bool BuildConstants(sl::Constants& constants, const FrameJitter& jitter, XMMATRI
         return false;
     const XMMATRIX viewToWorld = projection * clipToWorld;
 
-    const bool useCurrentAsPrevious = g_resetDlaa || !g_hasPreviousCamera;
+    const bool useCurrentAsPrevious = g_resetCamera.exchange(false) || !g_hasPreviousCamera;
     const XMMATRIX previousClipToWorld = useCurrentAsPrevious ? clipToWorld : XMLoadFloat4x4(&g_previousClipToWorld);
     const XMMATRIX previousViewClip = useCurrentAsPrevious
         ? currentViewClip : XMMatrixInverse(&determinant, previousClipToWorld);
@@ -799,35 +699,11 @@ bool BuildConstants(sl::Constants& constants, const FrameJitter& jitter, XMMATRI
         !std::isfinite(DirectX::XMVectorGetX(determinant)) || DirectX::XMVectorGetX(determinant) == 0.0f)
         return false;
 
-    XMFLOAT4X4 camera;
-    XMStoreFloat4x4(&camera, viewToWorld);
-    constants.cameraViewToClip = ToStreamline(projection);
-    constants.clipToCameraView = ToStreamline(inverseProjection);
-    constants.clipToLensClip = ToStreamline(DirectX::XMMatrixIdentity());
-    constants.clipToPrevClip = ToStreamline(clipToPreviousClip);
-    constants.prevClipToClip = ToStreamline(previousClipToClip);
     clipToPrevClipOut = clipToPreviousClip;
-    constants.jitterOffset = jitter.applied
-        ? sl::float2{ g_jitterSignX * jitter.x, g_jitterSignY * jitter.y } : sl::float2{ 0.0f, 0.0f };
-    // Overridden by EvaluateDlaa when the full motion vector pass runs.
-    constants.mvecScale = { -1.0f, 1.0f };
-    constants.cameraPinholeOffset = { 0.0f, 0.0f };
-    constants.cameraPos = { cameraPosition[0], cameraPosition[1], cameraPosition[2] };
-    constants.cameraRight = { camera.m[0][0], camera.m[0][1], camera.m[0][2] };
-    constants.cameraUp = { camera.m[1][0], camera.m[1][1], camera.m[1][2] };
-    constants.cameraFwd = { camera.m[2][0], camera.m[2][1], camera.m[2][2] };
-    constants.cameraNear = nearPlane;
-    constants.cameraFar = farPlane;
-    constants.cameraFOV = 2.0f * std::atan(1.0f / m11);
-    constants.cameraAspectRatio = m11 / m00;
-    constants.motionVectorsInvalidValue = 1.0f;
-    constants.depthInverted = sl::Boolean::eFalse;
-    constants.cameraMotionIncluded = sl::Boolean::eFalse;
-    constants.motionVectors3D = sl::Boolean::eFalse;
-    constants.reset = g_resetDlaa ? sl::Boolean::eTrue : sl::Boolean::eFalse;
-    constants.orthographicProjection = sl::Boolean::eFalse;
-    constants.motionVectorsDilated = sl::Boolean::eFalse;
-    constants.motionVectorsJittered = sl::Boolean::eFalse;
+    info.nearPlane = nearPlane;
+    info.farPlane = farPlane;
+    info.m00 = m00;
+    info.m11 = m11;
 
     XMStoreFloat4x4(&g_previousClipToWorld, clipToWorld);
     XMStoreFloat4x4(&g_sssrCamera.clipToWorld, clipToWorld);
@@ -839,41 +715,25 @@ bool BuildConstants(sl::Constants& constants, const FrameJitter& jitter, XMMATRI
     g_aoProjectionValid = true;
     XMStoreFloat4x4(&g_sssrCamera.clipToPrevClip, clipToPreviousClip);
     g_sssrCamera.position = { cameraPosition[0], cameraPosition[1], cameraPosition[2] };
-    // The rendered offset (see the projection patch): not the DLSS-reported sign, which JitterFlip may invert.
+    // The rendered offset (see the projection patch).
     g_sssrCamera.jitterPx = jitter.applied ? DirectX::XMFLOAT2{ jitter.x, jitter.y } : DirectX::XMFLOAT2{ 0.0f, 0.0f };
     g_previousCameraPosition = { cameraPosition[0], cameraPosition[1], cameraPosition[2] };
     for (size_t i = 0; i < g_sceneCameraPosition.size(); ++i)
         g_sceneCameraPosition[i] = cameraPosition[i];
+    {
+        const DirectX::XMVECTOR forward = DirectX::XMVector3Normalize(viewToWorld.r[2]);
+        g_sceneCameraForward[0] = DirectX::XMVectorGetX(forward);
+        g_sceneCameraForward[1] = DirectX::XMVectorGetY(forward);
+        g_sceneCameraForward[2] = DirectX::XMVectorGetZ(forward);
+    }
     g_sceneNear = nearPlane;
     g_hasPreviousCamera = true;
     return true;
 }
 
-bool EnsureOutput(const D3D11_TEXTURE2D_DESC& targetDesc)
-{
-    if (g_dlaaOutput && g_outputWidth == targetDesc.Width && g_outputHeight == targetDesc.Height)
-        return true;
-
-    g_dlaaOutput.Reset();
-    D3D11_TEXTURE2D_DESC desc = targetDesc;
-    desc.Usage = D3D11_USAGE_DEFAULT;
-    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
-    desc.CPUAccessFlags = 0;
-    desc.MiscFlags = 0;
-    if (FAILED(g_device->CreateTexture2D(&desc, nullptr, &g_dlaaOutput)))
-    {
-        Log("Could not create the DLAA output texture; original TAA will be used.");
-        return false;
-    }
-    g_outputWidth = desc.Width;
-    g_outputHeight = desc.Height;
-    g_resetDlaa = true;
-    return true;
-}
-
 // Mirrors FRPG_Fil_ResolveTAA: t3.x < 1 means a per-object vector (curr - prev in UV, Y flipped);
-// otherwise the pixel is reprojected from depth with the camera matrices. Output is DLSS
-// convention: UV-space offset from the current pixel to its previous-frame position.
+// otherwise the pixel is reprojected from depth with the camera matrices. Output: UV-space offset from the
+// current pixel to its previous-frame position (what the SSSR denoiser reads).
 constexpr char kMvecShader[] = R"(
 cbuffer C : register(b0)
 {
@@ -915,7 +775,7 @@ bool EnsureMvecPass(UINT width, UINT height)
     {
         ComPtr<ID3DBlob> code;
         ComPtr<ID3DBlob> errors;
-        if (FAILED(D3DCompile(kMvecShader, sizeof(kMvecShader) - 1, "dsr_dlaa_mvec", nullptr, nullptr, "main",
+        if (FAILED(D3DCompile(kMvecShader, sizeof(kMvecShader) - 1, "dsr_mvec", nullptr, nullptr, "main",
                 "cs_5_0", D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &code, &errors)) ||
             FAILED(g_device->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr,
                 &g_mvecShader)))
@@ -1007,7 +867,7 @@ bool RunMvecPass(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, 
 }
 
 void LogTaaInputs(const D3D11_TEXTURE2D_DESC& color, const D3D11_TEXTURE2D_DESC& depth,
-    const D3D11_TEXTURE2D_DESC& motion, const sl::Constants& constants)
+    const D3D11_TEXTURE2D_DESC& motion, const CameraInfo& camera)
 {
     if (g_loggedTaaFrames >= 5)
         return;
@@ -1016,24 +876,19 @@ void LogTaaInputs(const D3D11_TEXTURE2D_DESC& color, const D3D11_TEXTURE2D_DESC&
     text << "TAA frame " << g_loggedTaaFrames << ": color=" << color.Width << 'x' << color.Height
         << " format=" << color.Format << ", depth=" << depth.Width << 'x' << depth.Height
         << " format=" << depth.Format << ", motion=" << motion.Width << 'x' << motion.Height
-        << " format=" << motion.Format << ", near/far=" << constants.cameraNear << '/'
-        << constants.cameraFar << ", fov/aspect=" << constants.cameraFOV << '/'
-        << constants.cameraAspectRatio << ", projection m00/m11/m02/m12="
-        << constants.cameraViewToClip[0].x << '/' << constants.cameraViewToClip[1].y << '/'
-        << constants.cameraViewToClip[0].z << '/' << constants.cameraViewToClip[1].z;
+        << " format=" << motion.Format << ", near/far=" << camera.nearPlane << '/'
+        << camera.farPlane << ", fov/aspect=" << 2.0f * std::atan(1.0f / camera.m11) << '/'
+        << camera.m11 / camera.m00 << ", projection m00/m11=" << camera.m00 << '/' << camera.m11;
     Log(text.str());
 }
 
-// runDlaa false (native TAA mode): only the camera constants, the motion-vector pass and the effects (RC, SSSR,
-// fog) run; the game's own TAA draw follows and nothing is copied to its target.
-bool EvaluateDlaa(ID3D11DeviceContext* context, const std::vector<std::byte>* recordedConstants,
-    const FrameJitter& jitter, bool runDlaa = true, bool runEffects = true)
+// At the TAA point, before the game's TAA draw: the camera constants, the motion-vector pass and the effects (RC,
+// SSSR, fog). The game's TAA draw (or our resolve) follows and reads what the effects wrote into its input.
+// runEffects false (Effects=0 with the new TAA or CAS on): the camera constants still run (the jitter
+// matcher needs the scene near plane and eye), RC / SSSR / fog do not.
+bool EvaluateEffects(ID3D11DeviceContext* context, const std::vector<std::byte>* recordedConstants,
+    const FrameJitter& jitter, bool runEffects)
 {
-    // [TAA] runEffects false (native mode only, EffectsWithoutDlaa=0 with the new TAA or CAS on): the camera
-    // constants still run (the jitter matcher needs the scene near plane and eye), RC / SSSR / fog do not.
-    runEffects = runEffects || runDlaa;
-    if (!g_streamlineReady)
-        runDlaa = false; // no Streamline: never DLSS (g_dlaaEnabled is forced off at device init as well)
     ComPtr<ID3D11ShaderResourceView> colorView;
     ComPtr<ID3D11ShaderResourceView> depthView;
     ComPtr<ID3D11ShaderResourceView> motionView;
@@ -1080,10 +935,13 @@ bool EvaluateDlaa(ID3D11DeviceContext* context, const std::vector<std::byte>* re
         }
         return false;
     }
-    if (runDlaa && !EnsureOutput(targetDesc))
+    // A new TAA target size (resolution change): the previous camera does not match this image.
+    static UINT lastWidth = 0, lastHeight = 0;
+    if (targetDesc.Width != lastWidth || targetDesc.Height != lastHeight)
     {
-        Log("TAA output allocation failed; original TAA will be used.");
-        return false;
+        lastWidth = targetDesc.Width;
+        lastHeight = targetDesc.Height;
+        g_resetCamera = true;
     }
     if (recordedConstants && recordedConstants->size() >= kRequiredConstantBytes)
     {
@@ -1098,23 +956,20 @@ bool EvaluateDlaa(ID3D11DeviceContext* context, const std::vector<std::byte>* re
         return false;
     }
 
-    sl::Constants constants{};
     XMMATRIX clipToPrevClip = DirectX::XMMatrixIdentity();
-    if (!BuildConstants(constants, jitter, clipToPrevClip))
+    CameraInfo camera{};
+    if (!BuildConstants(jitter, clipToPrevClip, camera))
     {
         static bool logged = false;
         if (!logged) { Log("TAA camera constants were incomplete or singular."); logged = true; }
         return false;
     }
-    LogTaaInputs(colorDesc, depthDesc, motionDesc, constants);
+    LogTaaInputs(colorDesc, depthDesc, motionDesc, camera);
 
     if (!runEffects)
-    {
-        g_resetDlaa = true;
         return true;
-    }
     bool fullMotion = false;
-    if (runDlaa || sssr::WantsFullMotion()) // [dlaa-optional] only DLSS and the SSSR denoiser read them
+    if (sssr::WantsFullMotion()) // only the SSSR denoiser reads them
     {
         prof::Scope scope(context, "mvec");
         fullMotion = RunMvecPass(context, depthView.Get(), motionView.Get(), targetDesc.Width,
@@ -1128,12 +983,7 @@ bool EvaluateDlaa(ID3D11DeviceContext* context, const std::vector<std::byte>* re
         context->PSSetShaderResources(0, 4, nullViews);
         context->OMSetRenderTargets(1, nullTargets, nullptr);
         static bool logged = false;
-        if (!logged) { Log("Full motion vectors skipped: DLAA off and the SSSR denoiser not in use."); logged = true; }
-    }
-    if (fullMotion)
-    {
-        constants.mvecScale = { 1.0f, 1.0f };
-        constants.cameraMotionIncluded = sl::Boolean::eTrue;
+        if (!logged) { Log("Full motion vectors skipped: the SSSR denoiser is not in use."); logged = true; }
     }
     {
         prof::Scope scope(context, "rc evaluate");
@@ -1149,73 +999,13 @@ bool EvaluateDlaa(ID3D11DeviceContext* context, const std::vector<std::byte>* re
         prof::Scope scope(context, "vol evaluate");
         vol::Evaluate(context, color.Get(), colorDesc, depthView.Get(), &g_sssrCamera.clipToWorld.m[0][0], &g_sssrCamera.position.x);
     }
-    if (!runDlaa)
-    {
-        static uint64_t nativeFrames = 0;
-        if (++nativeFrames <= 3 || nativeFrames % 600 == 0)
-            Log("Native TAA mode: effects ran before the game TAA (DLAA off); frames: " + std::to_string(nativeFrames));
-        g_resetDlaa = true; // DLAA history is stale when it comes back on
-        return true;
-    }
-
-    sl::ViewportHandle viewport(kViewportId);
-    sl::DLSSOptions options{};
-    options.mode = sl::DLSSMode::eDLAA;
-    options.outputWidth = targetDesc.Width;
-    options.outputHeight = targetDesc.Height;
-    options.dlaaPreset = sl::DLSSPreset::ePresetM;
-    options.colorBuffersHDR = sl::Boolean::eTrue;
-    options.useAutoExposure = sl::Boolean::eTrue;
-    options.alphaUpscalingEnabled = sl::Boolean::eFalse;
-    if (!CheckResult(g_sl.dlssSetOptions(viewport, options), "slDLSSSetOptions"))
-        return false;
-
-    if (g_resetDlaa)
-    {
-        sl::DLSSOptimalSettings settings{};
-        if (!CheckResult(g_sl.dlssGetOptimalSettings(options, settings), "slDLSSGetOptimalSettings"))
-            return false;
-        if (settings.optimalRenderWidth != targetDesc.Width || settings.optimalRenderHeight != targetDesc.Height)
-        {
-            Log("DLAA optimal settings did not preserve native resolution; original TAA will be used.");
-            return false;
-        }
-    }
-
-    sl::FrameToken* token = nullptr;
-    if (!CheckResult(g_sl.getNewFrameToken(token, nullptr), "slGetNewFrameToken") || !token)
-        return false;
-    if (!CheckResult(g_sl.setConstants(constants, *token, viewport), "slSetConstants"))
-        return false;
-
-    const sl::Extent extent{ 0, 0, targetDesc.Width, targetDesc.Height };
-    sl::Resource colorResource(sl::ResourceType::eTex2d, color.Get(), 0);
-    sl::Resource outputResource(sl::ResourceType::eTex2d, g_dlaaOutput.Get(), 0);
-    sl::Resource depthResource(sl::ResourceType::eTex2d, depth.Get(), 0);
-    sl::Resource motionResource(sl::ResourceType::eTex2d, fullMotion ? g_mvecTexture.Get() : motion.Get(), 0);
-    const sl::ResourceTag tags[] = {
-        { &colorResource, sl::kBufferTypeScalingInputColor, sl::ResourceLifecycle::eValidUntilEvaluate, &extent },
-        { &outputResource, sl::kBufferTypeScalingOutputColor, sl::ResourceLifecycle::eValidUntilEvaluate, &extent },
-        { &depthResource, sl::kBufferTypeDepth, sl::ResourceLifecycle::eValidUntilEvaluate, &extent },
-        { &motionResource, sl::kBufferTypeMotionVectors, sl::ResourceLifecycle::eValidUntilEvaluate, &extent }
-    };
-    if (!CheckResult(g_sl.setTagForFrame(*token, viewport, tags, 4, context), "slSetTagForFrame"))
-        return false;
-    const sl::BaseStructure* inputs[] = { &viewport };
-    if (!CheckResult(g_sl.evaluateFeature(sl::kFeatureDLSS, *token, inputs, 1, context), "slEvaluateFeature"))
-        return false;
-    sssr::DrawPost(context, g_dlaaOutput.Get());
-    taa::NoteDlaaFrame();
-
-    g_resetDlaa = false;
-    ++g_evaluatedFrames;
-    if (g_evaluatedFrames <= 3 || g_evaluatedFrames % 300 == 0)
+    static uint64_t effectFrames = 0;
+    if (++effectFrames <= 3 || effectFrames % 600 == 0)
     {
         std::ostringstream text;
-        text << "DLAA evaluation succeeded; evaluated TAA frames: " << g_evaluatedFrames
-            << std::setprecision(4) << "; frame jitter: " << constants.jitterOffset.x << ", "
-            << constants.jitterOffset.y << " (applied " << jitter.applied << ", scene buffer patches "
-            << jitter.patches << ", rejected " << jitter.rejects << "); motion vectors: " << (fullMotion ? "full" : "raw");
+        text << "Effects ran before the game TAA; frames: " << effectFrames << std::setprecision(4) << "; jitter "
+             << jitter.x << ", " << jitter.y << " (applied " << jitter.applied << ", scene buffer patches "
+             << jitter.patches << ", rejected " << jitter.rejects << "); motion vectors: " << (fullMotion ? "full" : "raw");
         Log(text.str());
     }
     return true;
@@ -1225,12 +1015,10 @@ FrameJitter ResolveFrameJitter(const FrameJitter& recorded);
 
 void ApplyDeferredTaa(ID3D11DeviceContext* context, const TaaCapture& capture)
 {
-    const FrameJitter jitter = ResolveFrameJitter(capture.jitter);
-    // A native capture runs the effects only (its game TAA draw is in the rest of the list); a DLAA capture whose
-    // DLAA was switched off before it executed keeps the game TAA result as is.
-    const bool runDlaa = !capture.native;
-    if (runDlaa && !g_dlaaEnabled.load())
+    // Only split captures run here: the effects go before the game's TAA draw, which is in the rest of the list.
+    if (!capture.native)
         return;
+    const FrameJitter jitter = ResolveFrameJitter(capture.jitter);
     g_inTaaDraw = true;
     D3D11State state;
     state.Capture(context);
@@ -1244,17 +1032,10 @@ void ApplyDeferredTaa(ID3D11DeviceContext* context, const TaaCapture& capture)
     context->PSSetShaderResources(3, 1, &motion);
     context->PSSetConstantBuffers(0, 1, &constants);
     context->OMSetRenderTargets(1, &target, nullptr);
-    const bool evaluated = EvaluateDlaa(context, &capture.constantData, jitter, runDlaa, g_effectsWithoutDlaa.load());
+    EvaluateEffects(context, &capture.constantData, jitter, g_effects.load());
     // [TAA] the frame's real jitter is known only now: our resolve's constants, before the TAA draw executes.
-    if (capture.native && capture.preList) // not split: written at record time instead
+    if (capture.preList) // not split: written at record time instead
         taa::WriteConstants(context, capture.taaPlan, jitter.x, jitter.y, jitter.applied);
-    if (evaluated && runDlaa && target)
-    {
-        ComPtr<ID3D11Resource> targetResource;
-        target->GetResource(&targetResource);
-        if (targetResource)
-            context->CopyResource(targetResource.Get(), g_dlaaOutput.Get());
-    }
     state.Restore(context);
     g_inTaaDraw = false;
 }
@@ -1267,7 +1048,7 @@ bool IsTaaBound(ID3D11DeviceContext* context)
     return shader && shader.Get() == g_taaShader.Get();
 }
 
-// The jitter is computed for the TAA target size (DLAA or not).
+// The jitter is computed for the TAA target size.
 void NoteJitterSize(ID3D11RenderTargetView* target)
 {
     ComPtr<ID3D11Texture2D> texture;
@@ -1325,10 +1106,9 @@ EpochCounts g_frameEpochs; // immediate context only (guarded by g_epochMutex as
 
 std::array<float, 2> JitterForEpoch(uint32_t epoch)
 {
-    // DLAA: 8 phases, full amplitude (as before). New TAA: [TAA] JitterPhases / JitterScale.
-    const bool dlaa = g_dlaaEnabled.load();
-    const uint32_t phases = dlaa ? 8u : std::max(1u, taa::JitterPhases());
-    const float scale = dlaa ? 1.0f : taa::JitterScale();
+    // New TAA: [TAA] JitterPhases / JitterScale.
+    const uint32_t phases = std::max(1u, taa::JitterPhases());
+    const float scale = taa::JitterScale();
     const uint32_t phase = epoch % phases + 1;
     return { scale * (Halton(phase, 2) - 0.5f), scale * (Halton(phase, 3) - 0.5f) };
 }
@@ -1497,15 +1277,6 @@ void JitterSceneConstants(ID3D11DeviceContext* context, void* data, UINT size, c
     const UINT jitterWidth = g_jitterWidth.load();
     const UINT jitterHeight = g_jitterHeight.load();
     const auto* values = static_cast<const float*>(data);
-    static std::atomic_uint32_t diagnosticCount = 0;
-    if (g_evaluatedFrames > 120 && diagnosticCount.fetch_add(1) < 12)
-    {
-        std::ostringstream text;
-        text << "Constant buffer candidate (" << size << " bytes):" << std::setprecision(6);
-        for (size_t i = 0; i < 20; ++i)
-            text << ' ' << values[i];
-        Log(text.str());
-    }
     if (!std::all_of(values, values + 20, [](float value) { return std::isfinite(value); }) ||
         std::fabs(values[3]) > 0.0001f || std::fabs(values[7]) > 0.0001f ||
         values[11] >= -0.000001f || std::fabs(values[15]) > 0.0001f)
@@ -1690,10 +1461,10 @@ void DrawCommon(ID3D11DeviceContext* context, GameDraw gameDraw)
             text << "TAA draw recorded on deferred context " << context << "; main context " << g_context.Get();
             Log(text.str());
         }
-        // Native TAA mode: close the list BEFORE the game TAA draw (FinishCommandList TRUE keeps the bound
-        // state for the draw below), so at execute time the effects (fog draws into the TAA input) run first.
+        // Close the list BEFORE the game TAA draw (FinishCommandList TRUE keeps the bound state for the draw
+        // below), so at execute time the effects (fog draws into the TAA input) run first.
         // [TAA] the new resolve needs the split too (its constants are written between the two halves).
-        const bool native = !g_dlaaEnabled.load() && (g_effectsWithoutDlaa.load() || taa::WantsSplit());
+        const bool native = g_effects.load() || taa::WantsSplit();
         capture.native = native;
         bool split = false;
         if (native && g_splitCommandLists)
@@ -1711,37 +1482,14 @@ void DrawCommon(ID3D11DeviceContext* context, GameDraw gameDraw)
             {
                 capture.preList.Reset();
                 static bool logged = false;
-                if (!logged) { Log("Could not split before the TAA draw; native-mode effects run after the list (fog late)."); logged = true; }
+                if (!logged) { Log("Could not split before the TAA draw; effects run after the list (fog late)."); logged = true; }
             }
         }
-        if (!g_dlaaEnabled.load())
-        {
-            capture.taaPlan = taa::MakePlan(context, capture.seq);
-            if (!split) // no execute-time hook before this draw: the record-time jitter has to do
-                taa::WriteConstants(context, capture.taaPlan, capture.jitter.x, capture.jitter.y, capture.jitter.applied);
-        }
+        capture.taaPlan = taa::MakePlan(context, capture.seq);
+        if (!split) // no execute-time hook before this draw: the record-time jitter has to do
+            taa::WriteConstants(context, capture.taaPlan, capture.jitter.x, capture.jitter.y, capture.jitter.applied);
         DrawTaa(context, capture.taaPlan, originalDraw);
 
-        // Close the command list right after the TAA draw. At execute time the first half runs, DLAA
-        // overwrites the TAA target, and only then does the rest of the post chain read it.
-        if (!native && g_splitCommandLists && g_dlaaEnabled.load())
-        {
-            const auto finish = OriginalContextFunctions(context).finishCommandList;
-            suncache::OnFinish(context);
-            prof::OnFinish(context);
-            if (finish && SUCCEEDED(finish(context, TRUE, &capture.preList)) && capture.preList)
-            {
-                split = true;
-                MoveContextEpochsToList(context, capture.preList.Get());
-                rc::OnFinishCommandList(context, capture.preList.Get());
-            }
-            else
-            {
-                capture.preList.Reset();
-                static bool logged = false;
-                if (!logged) { Log("Could not split the TAA command list; DLAA result will be copied late."); logged = true; }
-            }
-        }
         {
             std::lock_guard lock(g_taaCaptureMutex);
             g_recordingTaa[context].push_back(std::move(capture));
@@ -1766,42 +1514,19 @@ void DrawCommon(ID3D11DeviceContext* context, GameDraw gameDraw)
         context->OMGetRenderTargets(1, &targetView, nullptr);
         NoteJitterSize(targetView.Get());
     }
-    if (!g_dlaaEnabled.load())
-    {
-        FrameJitter jitter{};
-        g_inTaaDraw = true;
-        if (g_effectsWithoutDlaa.load() || taa::WantsSplit())
-        {
-            jitter = ResolveFrameJitter(CloseRecordedFrame());
-            D3D11State state;
-            state.Capture(context);
-            EvaluateDlaa(context, nullptr, jitter, false, g_effectsWithoutDlaa.load());
-            state.Restore(context);
-        }
-        const taa::Plan plan = taa::MakePlan(context, ++g_taaSeq);
-        taa::WriteConstants(context, plan, jitter.x, jitter.y, jitter.applied);
-        DrawTaa(context, plan, originalDraw);
-        g_inTaaDraw = false;
-        return;
-    }
-
+    FrameJitter jitter{};
     g_inTaaDraw = true;
-    const FrameJitter jitter = ResolveFrameJitter(CloseRecordedFrame());
-    D3D11State state;
-    state.Capture(context);
-    const bool evaluated = EvaluateDlaa(context, nullptr, jitter);
-    state.Restore(context);
-    originalDraw();
-    if (evaluated)
+    if (g_effects.load() || taa::WantsSplit())
     {
-        ComPtr<ID3D11RenderTargetView> targetView;
-        context->OMGetRenderTargets(1, &targetView, nullptr);
-        ComPtr<ID3D11Resource> target;
-        if (targetView)
-            targetView->GetResource(&target);
-        if (target)
-            context->CopyResource(target.Get(), g_dlaaOutput.Get());
+        jitter = ResolveFrameJitter(CloseRecordedFrame());
+        D3D11State state;
+        state.Capture(context);
+        EvaluateEffects(context, nullptr, jitter, g_effects.load());
+        state.Restore(context);
     }
+    const taa::Plan plan = taa::MakePlan(context, ++g_taaSeq);
+    taa::WriteConstants(context, plan, jitter.x, jitter.y, jitter.applied);
+    DrawTaa(context, plan, originalDraw);
     g_inTaaDraw = false;
 }
 
@@ -1977,6 +1702,7 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
         prof::OnExecuted(c);
     };
     prof::OnExecute(context);
+    ft::OnExecute(context);
     aoprobe::OnExecuteCommandList(context, commandList);
     vol::OnExecuteCommandList(context, commandList);
     std::vector<TaaCapture> captures;
@@ -2022,9 +1748,9 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
     }
     static uint64_t executedTaaLists = 0;
     if (++executedTaaLists <= 5)
-        Log(captures.front().preList ? "Executing split TAA command list; DLAA inserted after the TAA draw."
-            : "Executing captured TAA command list; applying deferred DLAA after it.");
-    // Split captures: run the part up to the TAA draw, overwrite the TAA target with DLAA, continue.
+        Log(captures.front().preList ? "Executing split TAA command list; effects inserted before the TAA draw."
+            : "Executing captured TAA command list (not split; effects ran at record time or not at all).");
+    // Split captures: run the part up to the TAA draw, then the effects (into the TAA input), then the rest.
     for (const auto& capture : captures)
     {
         if (!capture.preList)
@@ -2181,9 +1907,7 @@ HRESULT STDMETHODCALLTYPE CreateDeferredContextHook(ID3D11Device* device, UINT f
 void LogToggleState(const char* what)
 {
     std::ostringstream text;
-    text << what << " -> DLAA " << g_dlaaEnabled.load()
-         << (g_dlaaEnabled.load() ? "" : g_effectsWithoutDlaa.load() ? " (game TAA, effects on)" : " (game TAA, effects off)")
-         << ", jitter " << g_jitterEnabled.load() << ", split "
+    text << what << " -> effects " << g_effects.load() << ", jitter " << g_jitterEnabled.load() << ", split "
          << g_splitCommandLists.load() << ", full motion vectors " << g_fullMotionVectors.load()
          << ", jitter boundary " << BoundaryName();
     Log(text.str());
@@ -2199,7 +1923,6 @@ DWORD WINAPI HotkeyThread(void*)
         bool down = false;
     };
     Key keys[] = {
-        { VK_F9, "F9 DLAA", &g_dlaaEnabled },
         { VK_F10, "F10 jitter", &g_jitterEnabled },
         { VK_F7, "F7 command list split", &g_splitCommandLists },
         { VK_F8, "F8 full motion vectors", &g_fullMotionVectors },
@@ -2215,7 +1938,7 @@ DWORD WINAPI HotkeyThread(void*)
         if (boundaryDown && !boundaryKeyDown)
         {
             g_jitterBoundary = (g_jitterBoundary.load() + 1) % 3;
-            g_resetDlaa = true;
+            g_resetCamera = true;
             LogToggleState("F6 jitter boundary");
         }
         boundaryKeyDown = boundaryDown;
@@ -2224,21 +1947,13 @@ DWORD WINAPI HotkeyThread(void*)
             const bool down = focused && (GetAsyncKeyState(key.vk) & 0x8000) != 0;
             if (down && !key.down)
             {
-                if (key.flag == &g_dlaaEnabled && !g_streamlineReady)
-                {
-                    key.down = down;
-                    Log(g_streamlineSkipped
-                        ? "F9: DLAA was off at launch, so Streamline is not loaded; set [DLAA] Enabled=1 and restart."
-                        : "F9: no Streamline/DLSS on this device; DLAA stays off.");
-                    continue;
-                }
                 key.flag->store(!key.flag->load());
                 if (!g_jitterEnabled.load())
                 {
                     g_jitterX = 0.0f;
                     g_jitterY = 0.0f;
                 }
-                g_resetDlaa = true;
+                g_resetCamera = true;
                 LogToggleState(key.name);
             }
             key.down = down;
@@ -2249,45 +1964,7 @@ DWORD WINAPI HotkeyThread(void*)
 bool ConstantSnapshot(ID3D11Buffer* buffer, void* out, size_t bytes); // defined below
 bool SceneCameraPosition(float out[3]); // defined below
 
-// Streamline / DLSS setup for this device. false = no DLAA this session (the D3D hooks are installed anyway).
-bool InitializeDlss(ID3D11Device* device)
-{
-    const sl::Result setDevice = g_sl.setD3DDevice(device);
-    if (!CheckResult(setDevice, "slSetD3DDevice"))
-        return false;
-
-    ComPtr<IDXGIDevice> dxgiDevice;
-    ComPtr<IDXGIAdapter> adapter;
-    DXGI_ADAPTER_DESC adapterDesc{};
-    if (FAILED(device->QueryInterface(IID_PPV_ARGS(&dxgiDevice))) ||
-        FAILED(dxgiDevice->GetAdapter(&adapter)) || FAILED(adapter->GetDesc(&adapterDesc)))
-    {
-        Log("Could not identify the D3D11 adapter; DLAA disabled.");
-        return false;
-    }
-    sl::AdapterInfo adapterInfo{};
-    adapterInfo.deviceLUID = reinterpret_cast<uint8_t*>(&adapterDesc.AdapterLuid);
-    adapterInfo.deviceLUIDSizeInBytes = sizeof(adapterDesc.AdapterLuid);
-    if (!CheckResult(g_sl.isFeatureSupported(sl::kFeatureDLSS, adapterInfo), "slIsFeatureSupported"))
-        return false;
-    sl::FeatureRequirements requirements{};
-    if (!CheckResult(g_sl.getFeatureRequirements(sl::kFeatureDLSS, requirements), "slGetFeatureRequirements") ||
-        !(requirements.flags & sl::FeatureRequirementFlags::eD3D11Supported))
-    {
-        Log("Streamline DLSS does not report D3D11 support; DLAA disabled.");
-        return false;
-    }
-
-    bool loaded = true;
-    loaded &= CheckResult(g_sl.getFeatureFunction(sl::kFeatureDLSS, "slDLSSSetOptions",
-        reinterpret_cast<void*&>(g_sl.dlssSetOptions)), "slGetFeatureFunction(slDLSSSetOptions)");
-    loaded &= CheckResult(g_sl.getFeatureFunction(sl::kFeatureDLSS, "slDLSSGetOptimalSettings",
-        reinterpret_cast<void*&>(g_sl.dlssGetOptimalSettings)), "slGetFeatureFunction(slDLSSGetOptimalSettings)");
-    return loaded && g_sl.dlssSetOptions && g_sl.dlssGetOptimalSettings;
-}
-
-// The D3D11 hooks (game TAA point, effects, new TAA) on every GPU; DLSS only where Streamline initialised.
-// [TAA] Before 2026-11-23 this returned false without Streamline, so nothing but the shadow hooks ran on AMD/Intel.
+// The D3D11 hooks (game TAA point, effects, new TAA). Vendor-neutral: plain D3D11, no NVIDIA runtime.
 bool InitializeDevice(ID3D11Device* device, ID3D11DeviceContext* context)
 {
     if (!device || !context)
@@ -2296,16 +1973,6 @@ bool InitializeDevice(ID3D11Device* device, ID3D11DeviceContext* context)
         return device == g_device.Get();
     if (g_root.empty())
         g_root = ModuleDirectory();
-    if (g_streamlineReady && !InitializeDlss(device))
-    {
-        g_streamlineReady = false;
-        Log("DLSS is not available on this device: DLAA off for this session (game TAA / new TAA only).");
-    }
-    if (!g_streamlineReady)
-    {
-        if (g_dlaaEnabled.exchange(false))
-            Log("No Streamline/DLSS: [DLAA] Enabled forced to 0; F9 does nothing.");
-    }
 
     const MH_STATUS initialized = MH_Initialize();
     if (initialized != MH_OK && initialized != MH_ERROR_ALREADY_INITIALIZED)
@@ -2315,7 +1982,8 @@ bool InitializeDevice(ID3D11Device* device, ID3D11DeviceContext* context)
     }
     void** deviceVtable = *reinterpret_cast<void***>(device);
     taa::HookDevice(device);
-    aoprobe::Configure(&Log, &ConstantSnapshot);
+    aoprobe::Configure(&Log, &ConstantSnapshot,
+        GetPrivateProfileIntW(L"AO", L"ProbeReports", 0, ((g_root.empty() ? ModuleDirectory() : g_root) / L"dsr_rc.ini").c_str()) != 0);
     reflect::Configure(g_root.empty() ? ModuleDirectory() : g_root, &Log, &ConstantSnapshot, &SceneCameraPosition);
     reflect::HookDevice(device);
     reflect::HookContext(context);
@@ -2333,7 +2001,7 @@ bool InitializeDevice(ID3D11Device* device, ID3D11DeviceContext* context)
     g_deviceReady = true;
     if (HANDLE thread = CreateThread(nullptr, 0, &HotkeyThread, nullptr, 0, nullptr))
         CloseHandle(thread);
-    LogToggleState("Hotkeys ready: F9 DLAA, F10 jitter, F7 split, F8 full motion vectors");
+    LogToggleState("Hotkeys ready: F10 jitter, F7 split, F8 full motion vectors, F6 jitter boundary");
     Log("D3D11 hooks installed; waiting for the TAA resolve pass.");
     return true;
 }
@@ -2342,6 +2010,16 @@ bool SceneCameraPosition(float out[3])
 {
     for (size_t i = 0; i < 3; ++i)
         out[i] = g_sceneCameraPosition[i].load();
+    return g_hasPreviousCamera;
+}
+
+bool SceneCamera(float position[3], float forward[3])
+{
+    for (size_t i = 0; i < 3; ++i)
+    {
+        position[i] = g_sceneCameraPosition[i].load();
+        forward[i] = g_sceneCameraForward[i].load();
+    }
     return g_hasPreviousCamera;
 }
 
@@ -2370,6 +2048,7 @@ void InstallShadowHooks(ID3D11Device* device, ID3D11DeviceContext* context)
     pcss::Configure(g_root, &Log);
     prof::Configure(g_root, &Log);
     prof::HookDevice(device, context);
+    ft::Configure(g_root, &Log, &SceneCamera, device); // [FrameTime] dsr_frametime.ini
     tonemap::Configure(g_root, &Log, &ConstantSnapshot);
     playerlit::Configure(g_root, &Log, &ConstantSnapshot, &SceneCameraPosition);
     dbgvars::Configure(g_root, &Log); // [DebugVars] dsr_lights.ini: QLOC m_dbg variables (GIEnvLightMode)
@@ -2393,13 +2072,13 @@ void InstallShadowHooks(ID3D11Device* device, ID3D11DeviceContext* context)
     {
         lights::HookDevice(device, context);
         if (!g_deviceReady)
-            Log("[lights] DLAA device path is not active: draw and buffer-write counts will stay at 0 "
+            Log("[lights] core device path is not active: draw and buffer-write counts will stay at 0 "
                 "(captures still work).");
     }
     foliage::HookDevice(device, lights::Enabled()); // lights' CreateBuffer hook forwards when it exists
     pshadow::HookDevice(device, context);
     if (pshadow::Enabled() && !g_deviceReady)
-        Log("[pshadow] DLAA device path is not active: the Map/Unmap/draw hooks point shadows need are missing.");
+        Log("[pshadow] core device path is not active: the Map/Unmap/draw hooks point shadows need are missing.");
     if (!shadow::HookDevice(device) || !shadow::HookContext(context))
         return;
     if (!g_originalCreateDeferredContext)
@@ -2408,26 +2087,6 @@ void InstallShadowHooks(ID3D11Device* device, ID3D11DeviceContext* context)
         HookFunction(deviceVtable[27], &CreateDeferredContextHook,
             reinterpret_cast<void**>(&g_originalCreateDeferredContext), "CreateDeferredContext (shadow)");
     }
-}
-
-bool UpgradeInterface(void** baseInterface)
-{
-    if (!baseInterface || !*baseInterface || !g_streamlineReady)
-        return false;
-    if (!g_upgradeSwapchain)
-    {
-        static bool logged = false;
-        if (!logged) { Log("UpgradeSwapchain=0: leaving the DXGI factory/swapchain unwrapped (no Streamline present proxy)."); logged = true; }
-        return false;
-    }
-    const sl::Result result = g_sl.upgradeInterface(baseInterface);
-    if (result != sl::Result::eOk)
-    {
-        Log("slUpgradeInterface failed with result " + std::to_string(static_cast<int>(result)) +
-            "; Streamline frame hooks may be incomplete.");
-        return false;
-    }
-    return true;
 }
 
 using CreateSwapChainFn = HRESULT(STDMETHODCALLTYPE*)(IDXGIFactory*, IUnknown*, DXGI_SWAP_CHAIN_DESC*,
@@ -2487,9 +2146,9 @@ void OnPresent(const char* which, UINT syncInterval, UINT flags)
         AdvanceJitterEpoch();
 }
 
-// The game presents with SyncInterval 0. Without DLAA its frame limiter happens to keep the flip out of
-// view; DLAA's extra frame time moves it into the visible scanout as a horizontal tear. ForceVsync waits
-// for vertical blank instead.
+// The game presents with SyncInterval 0. Its frame limiter alone happens to keep the flip out of view; the
+// effects' extra frame time moves it into the visible scanout as a horizontal tear. ForceVsync waits for
+// vertical blank instead.
 void ApplyForcedVsync(UINT& syncInterval, UINT& flags)
 {
     if (!g_forceVsync || (flags & DXGI_PRESENT_TEST) || syncInterval != 0)
@@ -2507,13 +2166,18 @@ HRESULT STDMETHODCALLTYPE PresentHook(IDXGISwapChain* swapChain, UINT syncInterv
     {
         sssr::OnPresent(swapChain);
         mapdetect::Tick(); // [maps] may queue a per-map profile for menu::OnPresent
+        const prof::Scope scope(g_context.Get(), "menu");
         menu::OnPresent(swapChain); // [menu] drawn last, into the back buffer about to be presented
+        ft::OnPresent(swapChain, g_context.Get()); // [FrameTime] row + frame-index strip
     }
     ApplyForcedVsync(syncInterval, flags);
     const menu::PresentNesting menuNesting; // [menu] a nested Present does not draw the menu again
     const HRESULT result = g_originalPresent(swapChain, syncInterval, flags);
     if ((flags & DXGI_PRESENT_TEST) == 0)
+    {
         prof::OnPresented();
+        ft::OnPresented(swapChain);
+    }
     return result;
 }
 
@@ -2525,13 +2189,18 @@ HRESULT STDMETHODCALLTYPE Present1Hook(IDXGISwapChain1* swapChain, UINT syncInte
     {
         sssr::OnPresent(swapChain);
         mapdetect::Tick(); // [maps] may queue a per-map profile for menu::OnPresent
+        const prof::Scope scope(g_context.Get(), "menu");
         menu::OnPresent(swapChain); // [menu] drawn last, into the back buffer about to be presented
+        ft::OnPresent(swapChain, g_context.Get()); // [FrameTime] row + frame-index strip
     }
     ApplyForcedVsync(syncInterval, flags);
     const menu::PresentNesting menuNesting; // [menu] a nested Present does not draw the menu again
     const HRESULT result = g_originalPresent1(swapChain, syncInterval, flags, parameters);
     if ((flags & DXGI_PRESENT_TEST) == 0)
+    {
         prof::OnPresented();
+        ft::OnPresented(swapChain);
+    }
     return result;
 }
 
@@ -2543,8 +2212,8 @@ void HookPresent(IDXGISwapChain* swapChain)
     void** vtable = *reinterpret_cast<void***>(swapChain);
     if (!g_hookedSwapchainVtables.insert(vtable).second)
         return;
-    // [TAA] Without Streamline nothing else has initialised MinHook yet at this point (the swapchain comes before
-    // InitializeDevice in D3D11CreateDeviceAndSwapChain).
+    // Nothing else has initialised MinHook yet at this point (the swapchain comes before InitializeDevice in
+    // D3D11CreateDeviceAndSwapChain).
     const MH_STATUS initialized = MH_Initialize();
     if (initialized != MH_OK && initialized != MH_ERROR_ALREADY_INITIALIZED)
         Log(std::string("MH_Initialize failed (Present hook): ") + MH_StatusToString(initialized));
@@ -2562,8 +2231,6 @@ HRESULT STDMETHODCALLTYPE CreateSwapChainHook(IDXGIFactory* factory, IUnknown* d
     DXGI_SWAP_CHAIN_DESC* desc, IDXGISwapChain** swapChain)
 {
     const HRESULT result = g_originalCreateSwapChain(factory, device, desc, swapChain);
-    if (SUCCEEDED(result) && swapChain && *swapChain && UpgradeInterface(reinterpret_cast<void**>(swapChain)))
-        Log("Streamline swapchain interface installed from factory CreateSwapChain.");
     if (SUCCEEDED(result) && swapChain && *swapChain)
         HookPresent(*swapChain);
     return result;
@@ -2575,8 +2242,6 @@ HRESULT STDMETHODCALLTYPE CreateSwapChainForHwndHook(IDXGIFactory2* factory, IUn
 {
     const HRESULT result = g_originalCreateSwapChainForHwnd(factory, device, window, desc, fullscreenDesc,
         restrictToOutput, swapChain);
-    if (SUCCEEDED(result) && swapChain && *swapChain && UpgradeInterface(reinterpret_cast<void**>(swapChain)))
-        Log("Streamline swapchain interface installed from factory CreateSwapChainForHwnd.");
     if (SUCCEEDED(result) && swapChain && *swapChain)
         HookPresent(*swapChain);
     return result;
@@ -2588,8 +2253,6 @@ HRESULT STDMETHODCALLTYPE CreateSwapChainForCoreWindowHook(IDXGIFactory2* factor
 {
     const HRESULT result = g_originalCreateSwapChainForCoreWindow(factory, device, window, desc, restrictToOutput,
         swapChain);
-    if (SUCCEEDED(result) && swapChain && *swapChain && UpgradeInterface(reinterpret_cast<void**>(swapChain)))
-        Log("Streamline swapchain interface installed from factory CreateSwapChainForCoreWindow.");
     if (SUCCEEDED(result) && swapChain && *swapChain)
         HookPresent(*swapChain);
     return result;
@@ -2678,7 +2341,7 @@ HRESULT CreateWithUpgradedFeatureLevel(const D3D_FEATURE_LEVEL* levels, UINT cou
 }
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_D3D11CreateDevice(
+extern "C" HRESULT WINAPI DSRFIX_D3D11CreateDevice(
     IDXGIAdapter* adapter, D3D_DRIVER_TYPE driverType, HMODULE software, UINT flags,
     const D3D_FEATURE_LEVEL* featureLevels, UINT featureLevelCount, UINT sdkVersion,
     ID3D11Device** device, D3D_FEATURE_LEVEL* featureLevel, ID3D11DeviceContext** immediateContext)
@@ -2687,20 +2350,20 @@ extern "C" HRESULT WINAPI DSRDLAA_D3D11CreateDevice(
         GetProcAddress(LoadSystemLibrary(L"d3d11.dll"), "D3D11CreateDevice"));
     if (!function)
         return E_FAIL;
-    EnsureStreamline(); // loads the config too; the device hooks install with or without Streamline
+    EnsureConfig();
     const HRESULT result = CreateWithUpgradedFeatureLevel(featureLevels, featureLevelCount, device,
         [&](const D3D_FEATURE_LEVEL* levels, UINT count) {
             return function(adapter, driverType, software, flags, levels, count, sdkVersion, device, featureLevel,
                 immediateContext);
         });
-    if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext) // [TAA] Streamline or not
+    if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext)
         InitializeDevice(*device, *immediateContext);
     if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext)
         InstallShadowHooks(*device, *immediateContext);
     return result;
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_D3D11CreateDeviceAndSwapChain(
+extern "C" HRESULT WINAPI DSRFIX_D3D11CreateDeviceAndSwapChain(
     IDXGIAdapter* adapter, D3D_DRIVER_TYPE driverType, HMODULE software, UINT flags,
     const D3D_FEATURE_LEVEL* featureLevels, UINT featureLevelCount, UINT sdkVersion,
     const DXGI_SWAP_CHAIN_DESC* swapChainDesc, IDXGISwapChain** swapChain,
@@ -2710,18 +2373,15 @@ extern "C" HRESULT WINAPI DSRDLAA_D3D11CreateDeviceAndSwapChain(
         GetProcAddress(LoadSystemLibrary(L"d3d11.dll"), "D3D11CreateDeviceAndSwapChain"));
     if (!function)
         return E_FAIL;
-    const bool useStreamline = EnsureStreamline();
+    EnsureConfig();
     const HRESULT result = CreateWithUpgradedFeatureLevel(featureLevels, featureLevelCount, device,
         [&](const D3D_FEATURE_LEVEL* levels, UINT count) {
             return function(adapter, driverType, software, flags, levels, count, sdkVersion, swapChainDesc,
                 swapChain, device, featureLevel, immediateContext);
         });
-    if (useStreamline && SUCCEEDED(result) && swapChain && *swapChain &&
-        UpgradeInterface(reinterpret_cast<void**>(swapChain)))
-        Log("Streamline swapchain interface installed.");
     if (SUCCEEDED(result) && swapChain && *swapChain)
         HookPresent(*swapChain);
-    if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext) // [TAA] Streamline or not
+    if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext)
         InitializeDevice(*device, *immediateContext);
     if (SUCCEEDED(result) && device && *device && immediateContext && *immediateContext)
         InstallShadowHooks(*device, *immediateContext);
@@ -2736,71 +2396,65 @@ HRESULT CreateFactory(const char* name, T&& invoke)
     static const auto function = reinterpret_cast<T>(GetProcAddress(LoadSystemLibrary(L"dxgi.dll"), name));
     if (!function)
         return E_FAIL;
-    EnsureStreamline();
+    EnsureConfig();
     return invoke(function);
 }
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_CreateDXGIFactory(REFIID riid, void** factory)
+extern "C" HRESULT WINAPI DSRFIX_CreateDXGIFactory(REFIID riid, void** factory)
 {
     using Fn = HRESULT(WINAPI*)(REFIID, void**);
     static const auto function = reinterpret_cast<Fn>(GetProcAddress(LoadSystemLibrary(L"dxgi.dll"), "CreateDXGIFactory"));
     if (!function)
         return E_FAIL;
-    const bool useStreamline = EnsureStreamline();
+    EnsureConfig();
     const HRESULT result = function(riid, factory);
     if (SUCCEEDED(result) && factory && *factory)
     {
-        // [TAA] the swapchain hooks (Present: ini reloads, jitter boundary, menu) are needed without Streamline too.
+        // The swapchain hooks: Present (ini reloads, jitter boundary, menu, vsync).
         HookFactory(static_cast<IDXGIFactory*>(*factory));
-        if (useStreamline)
-            UpgradeInterface(factory);
     }
     return result;
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_CreateDXGIFactory1(REFIID riid, void** factory)
+extern "C" HRESULT WINAPI DSRFIX_CreateDXGIFactory1(REFIID riid, void** factory)
 {
     using Fn = HRESULT(WINAPI*)(REFIID, void**);
     static const auto function = reinterpret_cast<Fn>(GetProcAddress(LoadSystemLibrary(L"dxgi.dll"), "CreateDXGIFactory1"));
     if (!function)
         return E_FAIL;
-    const bool useStreamline = EnsureStreamline();
+    EnsureConfig();
     const HRESULT result = function(riid, factory);
     if (SUCCEEDED(result) && factory && *factory)
     {
-        // [TAA] the swapchain hooks (Present: ini reloads, jitter boundary, menu) are needed without Streamline too.
+        // The swapchain hooks: Present (ini reloads, jitter boundary, menu, vsync).
         HookFactory(static_cast<IDXGIFactory*>(*factory));
-        if (useStreamline)
-            UpgradeInterface(factory);
     }
     return result;
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_CreateDXGIFactory2(UINT flags, REFIID riid, void** factory)
+extern "C" HRESULT WINAPI DSRFIX_CreateDXGIFactory2(UINT flags, REFIID riid, void** factory)
 {
     using Fn = HRESULT(WINAPI*)(UINT, REFIID, void**);
     static const auto function = reinterpret_cast<Fn>(GetProcAddress(LoadSystemLibrary(L"dxgi.dll"), "CreateDXGIFactory2"));
     if (!function)
         return E_FAIL;
-    const bool useStreamline = EnsureStreamline();
+    EnsureConfig();
     const HRESULT result = function(flags, riid, factory);
     if (SUCCEEDED(result) && factory && *factory)
     {
-        // [TAA] the swapchain hooks (Present: ini reloads, jitter boundary, menu) are needed without Streamline too.
+        // The swapchain hooks: Present (ini reloads, jitter boundary, menu, vsync).
         HookFactory(static_cast<IDXGIFactory*>(*factory));
-        if (useStreamline)
-            UpgradeInterface(factory);
     }
     return result;
 }
 
-extern "C" HRESULT WINAPI DSRDLAA_DXGIGetDebugInterface1(UINT flags, REFIID riid, void** debug)
+extern "C" HRESULT WINAPI DSRFIX_DXGIGetDebugInterface1(UINT flags, REFIID riid, void** debug)
 {
     using Fn = HRESULT(WINAPI*)(UINT, REFIID, void**);
     static const auto function = reinterpret_cast<Fn>(GetProcAddress(LoadSystemLibrary(L"dxgi.dll"), "DXGIGetDebugInterface1"));
     if (!function)
         return E_FAIL;
-    EnsureStreamline();
+    EnsureConfig();
     return function(flags, riid, debug);
 }

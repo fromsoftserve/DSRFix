@@ -554,7 +554,7 @@ bool Trace(ID3D11DeviceContext* ctx, const Inputs& in, const Settings& st, LogFn
 
     if (in.denoise)
     {
-        // Motion vectors: DLAA's full-motion texture is in UV units with prev = uv + mv, FFX's convention (scale 1).
+        // Motion vectors: the full-motion texture (core.cpp) is in UV units with prev = uv + mv, FFX's convention (scale 1).
         if (in.motion != g.motionTex)
         {
             g.motionSrv.Reset();
@@ -564,7 +564,7 @@ bool Trace(ID3D11DeviceContext* ctx, const Inputs& in, const Settings& st, LogFn
         }
         if (!g.motionSrv && !g.motionLogged && log)
         {
-            log("[sssr] no full motion vectors (DLAA FullMotionVectors=0?); the denoiser reprojects with zero motion");
+            log("[sssr] no full motion vectors (FullMotionVectors=0?); the denoiser reprojects with zero motion");
             g.motionLogged = true;
         }
 

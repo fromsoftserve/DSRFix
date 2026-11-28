@@ -1,0 +1,7 @@
+EXPORTS
+    DSRFIX_D3D11CreateDevice
+    DSRFIX_D3D11CreateDeviceAndSwapChain
+    DSRFIX_CreateDXGIFactory
+    DSRFIX_CreateDXGIFactory1
+    DSRFIX_CreateDXGIFactory2
+    DSRFIX_DXGIGetDebugInterface1

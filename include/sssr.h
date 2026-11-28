@@ -18,7 +18,7 @@
 //   LogLimit=48   ; max recon lines
 // The patched FRPG_FlverPBL shaders write SV_Target4 = (world normal xyz, perceptual roughness). RT1 is
 // R16G16B16A16_FLOAT at slot 4 (SV_Target4), bound by the DLL while a full-res R11G11B10 colour target and a matching depth buffer are
-// bound and RT0 blending is off. It is visualised (debug) and cleared at the DLAA evaluate point, so it needs F9 on.
+// bound and RT0 blending is off. It is visualised (debug) and cleared at the TAA point (core.cpp EvaluateEffects).
 namespace sssr
 {
 using LogFn = void (*)(const std::string&);
@@ -37,7 +37,7 @@ bool OnBlendState(ID3D11DeviceContext* context, ID3D11BlendState* state, UINT* c
 ID3D11BlendState* MapBlendState(ID3D11BlendState* state);
 void OnClearState(ID3D11DeviceContext* context);
 
-// At the DLAA evaluate point (state is saved/restored by the caller): debug view into the TAA input colour,
+// At the TAA point, before the TAA draw (state is saved/restored by the caller): debug view into the TAA input colour,
 // then RT1 is cleared for the next frame.
 void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_TEXTURE2D_DESC& colorDesc,
     ID3D11ShaderResourceView* colorSrv, ID3D11Texture2D* depth, ID3D11ShaderResourceView* depthSrv,
@@ -45,12 +45,9 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
 // The injected RT4 G-buffer (world normal xyz, perceptual roughness w; w > 1.5 = not written) when it matches
 // width x height, else null. Valid at the evaluate point until sssr::Evaluate clears it (Split RC reads it first).
 ID3D11ShaderResourceView* GBuffer(UINT width, UINT height);
-// True when this frame's trace will run the FFX denoiser, the only consumer of the full motion vectors besides
-// DLAA. With DLAA off, core.cpp skips the motion-vector pass when this is false.
+// True when this frame's trace will run the FFX denoiser, the only consumer of the full motion vectors.
+// core.cpp skips the motion-vector pass when this is false.
 bool WantsFullMotion();
-// After DLAA wrote its output (UAV texture): debug mode 4 overwrites it with the raw SSSR radiance, so the trace is
-// seen without DLAA's temporal accumulation.
-void DrawPost(ID3D11DeviceContext* context, ID3D11Texture2D* output);
 // Before each real Present: the top-right status overlay (debug mode, toggles), per the Overlay ini key.
 void OnPresent(IDXGISwapChain* swapChain);
 }

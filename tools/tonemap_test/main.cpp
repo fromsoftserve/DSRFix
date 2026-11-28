@@ -71,7 +71,7 @@ struct Cb0
     float r[72][4];
 };
 
-// Logged ColAdj sets (dsr_dlaa.log recon): key, clamp min, clamp max, bloomW, farBloomW, shaftW.
+// Logged ColAdj sets (dsrfix.log recon): key, clamp min, clamp max, bloomW, farBloomW, shaftW.
 const float kLogged[][6] = {
     { 0.15f, 0.15f, 0.21f, 0.08f, 0.08f, 0.0f },
     { 0.25f, 0.025f, 0.08f, 0.0f, 0.016f, 1.0f },

@@ -22,6 +22,7 @@
 #include <mutex>
 #include <sstream>
 #include <vector>
+#include "ini_stamp.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -39,7 +40,7 @@ enum Kind : int
     kNearMax,
     kWeightedDown,
     kDownSample,
-    // Never seen bound in DSR (788 logged programs, every session of dsr_dlaa.log): logged if they ever appear.
+    // Never seen bound in DSR (788 logged programs, every session of dsrfix.log): logged if they ever appear.
     kGauss,
     kGaussAdv,
     kStretch,
@@ -775,7 +776,8 @@ void OnPresent(ID3D11DeviceContext* immediate)
     g_dt = static_cast<float>(std::clamp(std::chrono::duration<double>(now - lastPresent).count(), 0.0, 0.1));
     lastPresent = now;
     std::lock_guard lock(g.mutex);
-    if (frame % 120 == 0)
+    static IniStamp stamp; // under g.mutex
+    if (frame % 120 == 0 && stamp.Changed(g.ini))
         ReadIni();
     if (immediate)
         ReadStaging(immediate);

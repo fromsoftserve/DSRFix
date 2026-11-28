@@ -1,5 +1,5 @@
 # Offline D3D11 test harness for the Split Radiance Cascades shaders (shaders/rc/).
-# Standalone project; it is NOT part of the top-level DSRDLAA build. Build:
+# Standalone project; it is NOT part of the top-level DSRFIX build. Build:
 #   cmake -S tools/rc_harness -B tools/rc_harness/build -G "Visual Studio 17 2022" -A x64
 #   cmake --build tools/rc_harness/build --config Release
 cmake_minimum_required(VERSION 3.24)

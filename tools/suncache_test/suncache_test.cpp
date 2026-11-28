@@ -1,7 +1,7 @@
 // Offline test of the far-cascade cache (include/sun_cache_math.h, src/sun_cache_passes.cpp).
 //   suncache_test [warp]      default: hardware adapter; "warp" = the software rasterizer
 // Part 1: the maths (matrix inverse, reprojection, coverage, origin vote).
-// Part 2: on a D24S8 atlas like the game's, with cascade matrices taken from dsr_dlaa.log ("[vol] last frame
+// Part 2: on a D24S8 atlas like the game's, with cascade matrices taken from dsrfix.log ("[vol] last frame
 //         capture" c3 rows, two frames with the same sun, plus a pair from another area):
 //   - identity: capture + restore with the same matrix gives the atlas back (to 2 depth steps);
 //   - reuse: cascade drawn with matrix A at origin O_A, captured, restored into a frame with matrix B at origin O_B,
@@ -61,7 +61,7 @@ void ReceiverToClip(const double rx[16], double out[16])
     }
 }
 
-// dsr_dlaa.log, 2026-11-22, "[vol] last frame capture": c3 mtx of two reports (same sun, camera turned between).
+// dsrfix.log, 2026-11-22, "[vol] last frame capture": c3 mtx of two reports (same sun, camera turned between).
 const double kRxA[16] = { 0.618679, -0.341203, 0.725276, 82.154, 0.0260592, 0.143791, -0.471226, 164.032,
     -0.0758877, -0.418196, 0.90224, 106.808, -0.0528193, -0.291451, 0.955127, 108.169 };
 const double kRxB[16] = { 0.695834, -0.336428, 0.665583, 83.4584, -0.0176159, 0.15329, -0.476143, 165.359,

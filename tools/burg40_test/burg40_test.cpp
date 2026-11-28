@@ -380,7 +380,7 @@ bool Init(Gpu& g, bool warp)
         FAILED(g.device->CreateGeometryShader(replay->GetBufferPointer(), replay->GetBufferSize(), nullptr, &g.replayGs)) ||
         FAILED(g.device->CreateGeometryShader(fused->GetBufferPointer(), fused->GetBufferSize(), nullptr, &g.fusedGs)))
         return false;
-    // The game's caster state (dsr_dlaa.log "[pshadow] game sun caster state"): CULL_BACK, FrontCCW 1, no bias,
+    // The game's caster state (dsrfix.log "[pshadow] game sun caster state"): CULL_BACK, FrontCCW 1, no bias,
     // depth clip on. The replay uses the same description with CULL_FRONT (point_shadow.cpp).
     D3D11_RASTERIZER_DESC rd{ D3D11_FILL_SOLID, D3D11_CULL_BACK, TRUE, 0, 0.0f, 0.0f, TRUE, FALSE, FALSE, FALSE };
     if (FAILED(g.device->CreateRasterizerState(&rd, &g.back)))

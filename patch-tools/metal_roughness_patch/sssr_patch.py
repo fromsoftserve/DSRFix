@@ -1,6 +1,6 @@
 # SSSR G-buffer: make the forward-lit FLVER shaders write SV_Target1 = (world normal xyz, perceptual roughness).
 #
-# The DLL (dsr_dlaa.dll, sssr.cpp) binds an R16G16B16A16_FLOAT target at RT1 while the main scene colour and depth
+# The DLL (dsrfix.dll, sssr.cpp) binds an R16G16B16A16_FLOAT target at RT1 while the main scene colour and depth
 # are bound with blending off, and AMD FidelityFX SSSR 1.5 (ported to DX11) reads it as both the normal input
 # (unpack mul 1, add 0) and the material input (roughness channel 3, perceptual).
 #

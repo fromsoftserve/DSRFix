@@ -7,7 +7,7 @@
 // Checks (exit code 0 = every check passed):
 //   1. vanilla port (tools/taa_harness/vanilla_port.hlsl) byte-exact against the shipped FRPG_Fil_ResolveTAA.fpo
 //      on o0 and o1; shaders/taa/taa_resolve.hlsl o1 byte-exact against the shipped o1 (R16G16F as the game and
-//      R32G32F), random t0/t2/t3/t4/history with the cb0 rows from dsr_dlaa.log
+//      R32G32F), random t0/t2/t3/t4/history with the cb0 rows from dsrfix.log
 //   2. NaN / inf / huge inputs: outputs finite and >= 0
 //   3. convergence: static jittered edge error falls
 //   4. ghosting: moving object trail no worse than vanilla
@@ -276,7 +276,7 @@ Camera CameraAt(V3 pos, double yawDeg, double pitchDeg)
     return c;
 }
 
-const double kNear = 0.0500670671, kFar = 3100.0; // the game's (dsr_dlaa.log cb0[8])
+const double kNear = 0.0500670671, kFar = 3100.0; // the game's (dsrfix.log cb0[8])
 const double kTanY = 0.5773502692;                 // 60 degree vertical fov
 
 // camera-relative world -> clip

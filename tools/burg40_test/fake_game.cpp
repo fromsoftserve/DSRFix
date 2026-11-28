@@ -1,7 +1,7 @@
 // Smoke test of the built DLL without the game (branch burg40, 2026-11-22).
 //
 // A stand-in "game": a window, a device and swap chain created through the proxy d3d11.dll in its own folder (so
-// dsr_dlaa.dll hooks it exactly as it hooks the game), a sun shadow atlas, and four worker threads that each record
+// dsrfix.dll hooks it exactly as it hooks the game), a sun shadow atlas, and four worker threads that each record
 // one cascade on a deferred context the way the game does: per draw one Map(WRITE_DISCARD) of the caster constants,
 // CULL_BACK, no pixel shader. The main thread executes the lists, draws a lit-looking pass and presents.
 //
@@ -15,8 +15,8 @@
 //   burg40_fakegame.exe bench <draws per cascade> [prof] [small] [serial]   timings only (see main)
 //
 // Setup (a scratch folder, never the game root):
-//   copy bin/Release/{dsr_dlaa.dll,d3d11.dll,dxgi.dll} and bin/{sl.*.dll,nvngx_dlss.dll} next to burg40_fakegame.exe
-//   burg40_fakegame.exe            (writes its own dsr_*.ini files there, reads dsr_dlaa.log afterwards)
+//   copy bin/Release/{dsrfix.dll,d3d11.dll,dxgi.dll} next to burg40_fakegame.exe
+//   burg40_fakegame.exe            (writes its own dsr_*.ini files there, reads dsrfix.log afterwards)
 // Exit code 0 = all checks passed. Without the DLL next to it the system d3d11.dll loads and the run only proves the
 // stand-in itself (reported as SKIP for the DLL checks).
 #include <windows.h>
@@ -511,7 +511,7 @@ int main(int argc, char** argv)
     wchar_t exePath[MAX_PATH]{};
     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
     const fs::path root = fs::path(exePath).parent_path();
-    const bool haveDll = fs::exists(root / "dsr_dlaa.dll") && fs::exists(root / "d3d11.dll");
+    const bool haveDll = fs::exists(root / "dsrfix.dll") && fs::exists(root / "d3d11.dll");
     if (fs::exists(root / "DarkSoulsRemastered.exe"))
     {
         std::printf("refusing to run in the game folder\n");
@@ -533,9 +533,9 @@ int main(int argc, char** argv)
                      : "[Prof]\r\nEnabled=0\r\n")
         : "[Prof]\r\nEnabled=1\r\nFrames=8\r\nEvery=40\r\nTop=30\r\nStats=1\r\nCpu=1\r\nReplayScopes=3\r\n";
     WriteIni(root / "dsr_prof.ini", "[Prof]\r\nEnabled=0\r\n");
-    WriteIni(root / "dsr_dlaa.ini", "[DLAA]\r\nEnabled=0\r\nEffectsWithoutDlaa=1\r\nForceVsync=0\r\n");
+    WriteIni(root / "dsrfix.ini", "[Core]\r\nEffects=1\r\nForceVsync=0\r\n");
     std::error_code ec;
-    fs::remove(root / "dsr_dlaa.log", ec);
+    fs::remove(root / "dsrfix.log", ec);
 
     WNDCLASSW wc{};
     wc.lpfnWndProc = WndProc;
@@ -627,15 +627,15 @@ int main(int argc, char** argv)
         std::printf("bench: %zu texels differ between the phases\n", differ);
         return 0;
     }
-    const std::string log = ReadLog(root / "dsr_dlaa.log");
+    const std::string log = ReadLog(root / "dsrfix.log");
     if (!haveDll || log.empty())
     {
-        std::printf("SKIP DLL checks: dsr_dlaa.dll / d3d11.dll proxy not next to the exe (or no log)\n");
+        std::printf("SKIP DLL checks: dsrfix.dll / d3d11.dll proxy not next to the exe (or no log)\n");
         std::printf("%d checks, %d failed\n", g_checks, g_failed);
         return g_failed ? 1 : 3;
     }
     const bool drawHooks = log.find("Draw hook is active") != std::string::npos;
-    Check(drawHooks, "DLL draw hooks active (DLAA device path initialised)");
+    Check(drawHooks, "DLL draw hooks active (core device path initialised)");
     Check(log.find("[pshadow]") != std::string::npos && log.find("geometry shader ready") != std::string::npos,
         "point-shadow resources ready (sun two-sided needs them)");
     Check(MaxAfter(log, "back-face replays ") > 1000.0, "phase 0: back-face replays ran");

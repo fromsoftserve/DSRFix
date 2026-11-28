@@ -1,5 +1,10 @@
 # TAA contract (branch `taa`, lead lane; v1 2026-11-23)
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
+
 Goal: replace the game's 2014-style TAA resolve with the best vendor-neutral TAA we can build (no DLSS / XeSS-XMX),
 plus AMD CAS sharpening (after the tonemap, section 5), live A/B against vanilla from the ini / in-game menu. The Streamline DLAA path
 (`[DLAA] Enabled=1`) stays as it is and wins over everything here when it is on.

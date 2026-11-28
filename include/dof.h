@@ -7,7 +7,7 @@
 #include <string>
 
 // Depth of field ("dsrr shader mod/dof-ptde-vs-dsr.md"). The game's DoF chain (FRPG_Fil_Dof_* programs, identified
-// by DXBC hash) runs after the TAA / DLAA resolve and before bloom / tonemap. This module
+// by DXBC hash) runs after the TAA resolve and before bloom / tonemap. This module
 //  - logs the chain (Recon=1): per DoF draw the program, render target, inputs, the CPU constants (c7..c17, c66/c67)
 //    and the VS gVC_ScreenSize, plus where TAA and ColAdj sit in the same frame;
 //  - Mode=1 / Radius: substitutes the blur passes (Unfocus3x3, BlurUpSample, UnfocusNearRate3x3) with

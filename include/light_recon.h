@@ -8,7 +8,7 @@
 //   [Lights]
 //   Recon=1          ; 0 = module fully off (default)
 //   BurstFrames=60   ; frames captured per F5 press
-//   SummaryEvery=600 ; frames between pass summaries in dsr_dlaa.log (0 = off)
+//   SummaryEvery=600 ; frames between pass summaries in dsrfix.log (0 = off)
 //   LogLimit=48      ; max buffer-creation log lines
 // F5 captures the clustered light buffers (PS t16 numLightsBuffer, t17 lightIDBuffer, t18 lightParamBuffer)
 // for BurstFrames frames into dsr_lights_dump.csv. Summaries count, per frame, the draws issued while the sun

@@ -7,3 +7,8 @@ reference/
 *.dll
 *.pdb
 *.log
+
+# extracted game assets (FromSoftware data)
+patch-tools/player_cloth/build_parts/*.dcx
+patch-tools/player_cloth/build_parts/*.hkx
+*.pyc

@@ -24,11 +24,12 @@ EXTRA_DIR = '_DSRR_README_and_Redist'
 SKIP_TOP = {'dlaa-native', 'dsrr shader mod', 'reremastered mod'}
 VAN_LO = datetime.datetime(2026, 11, 18, 2, 0).timestamp()
 VAN_HI = datetime.datetime(2026, 11, 18, 2, 30).timestamp()
-LOADER = {'d3d11.dll', 'dxgi.dll', 'sl.common.dll', 'sl.dlss.dll', 'sl.interposer.dll', 'nvngx_dlss.dll'}
-MOD_DLL = 'dsr_dlaa.dll'
+LOADER = {'d3d11.dll', 'dxgi.dll'}
+MOD_DLL = 'dsrfix.dll'
 VANILLA_BIN = {'darksoulsremastered.exe', 'steam_api64.dll', 'fmod_event64.dll', 'fmod_event_net64.dll',
                'fmodex64.dll', 'binkw64.dll', 'xinput1_3.dll'}
-INI_RE = re.compile(r'dsr_[a-z0-9_]+\.ini', re.I)
+# dsrfix.ini = core settings; dsr_dlaa.ini is the retired pre-rename file (only read once to migrate), never shipped.
+INI_RE = re.compile(r'dsrfix\.ini|dsr_(?!dlaa\.ini)[a-z0-9_]+\.ini', re.I)
 UNPACK = re.compile(r'-(tpfbhd|tpf|tpf-dcx|objbnd-dcx|partsbnd-dcx|chrbnd-dcx|bnd|dcx)$', re.I)
 GAME_EXT = re.compile(r'\.(dcx|chrtpfbdt|chrtpfbhd|tpfbdt|tpfbhd|hkxbdt|hkxbhd|msb|nvm|mcp|mcg|btab|btl|breakobj|'
                       r'luabnd|emevd|ffxbnd|fmg|tpf|flver)$', re.I)
@@ -38,7 +39,7 @@ STORE_EXT = re.compile(r'\.(dcx|bdt|bhd|tpfbdt|tpfbhd|chrtpfbdt|chrtpfbhd|hkxbdt
 # Release edits to the live inis: pure logging/debug state only. (file, key, live value, release value).
 INI_EDITS = {'dsr_pointshadow.ini': [('PointShadow', 'LogEvery', '600', '0')]}
 # Keys added: (file, section, comment, key, value). Section must not already contain the key.
-INI_ADDS = {'dsr_vol.ini': [('Vol', '; Release default: no periodic recon bursts in dsr_dlaa.log '
+INI_ADDS = {'dsr_vol.ini': [('Vol', '; Release default: no periodic recon bursts in dsrfix.log '
                              '(startup / scene-change bursts still run).', 'PeriodFrames', '0')]}
 
 cache = {}

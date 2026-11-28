@@ -1,5 +1,10 @@
 # Volumetrics: shared-file edits (for the lead's merge)
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
+
 Branch `volumetrics` (worktree `.wt_vol`), cut from master 7be4627. Everything else the branch adds is a new file
 owned by volumetrics:
 

@@ -73,10 +73,10 @@ constexpr const char* kModeLegend[kModes] = { "",
     "G-buffer world normal; magenta = not written",
     "perceptual roughness, white = rough; magenta = not written",
     "green = G-buffer written, red = not written",
-    "denoised SSSR radiance (after DLAA)",
+    "denoised SSSR radiance",
     "green = normal agrees with depth (world), red = flipped",
     "green = normal agrees with depth (view), red = flipped",
-    "raw trace, 1 ray per 2x2 quad (after DLAA)",
+    "raw trace, 1 ray per 2x2 quad",
     "hit distance: red < 0.25 m, yellow ~1 m, green > 3 m, black = miss",
     "denoiser history: black = new / rejected, white = 32 frames",
     "probe radiance used where rays miss",
@@ -87,8 +87,8 @@ constexpr const char* kModeLegend[kModes] = { "",
 // an SSSR hotkey, 2 always.
 int g_overlay = 1;
 std::atomic_uint64_t g_lastKeyTick = 0;
-// Modes drawn into the DLAA output (after its temporal accumulation) instead of its input.
-bool IsPostMode(int mode)
+// Modes that show a trace result (drawn into the TAA input like every debug view; nothing to show without a trace).
+bool IsTraceMode(int mode)
 {
     return mode == 4 || mode == 7 || mode == 8 || mode == 9;
 }
@@ -140,7 +140,7 @@ ComPtr<ID3D11Buffer> g_histCb;
 std::atomic_uint32_t g_histGen = 0;  // non-zero = valid history to bind; bumps when the resources change
 uint32_t g_histGenNext = 1;
 std::atomic_uint32_t g_histBinds = 0;
-// GetTickCount64 of the last PackHistory: a history older than kHistMaxAgeMs (DLAA off, TAA pass skipped, menus) is
+// GetTickCount64 of the last PackHistory: a history older than kHistMaxAgeMs (effects off, TAA pass skipped, menus) is
 // never bound, so the lit shaders cannot keep sampling a frozen reflection.
 std::atomic_uint64_t g_packTick = 0;
 constexpr uint64_t kHistMaxAgeMs = 250;
@@ -171,11 +171,7 @@ ComPtr<ID3D11Buffer> g_cb;
 ComPtr<ID3D11RasterizerState> g_rs;
 ID3D11Texture2D* g_colorTex = nullptr;
 ComPtr<ID3D11RenderTargetView> g_colorRtv;
-ComPtr<ID3D11ComputeShader> g_rawCs;
 ComPtr<ID3D11ComputeShader> g_packCs;
-ID3D11Texture2D* g_postTex = nullptr;
-ComPtr<ID3D11UnorderedAccessView> g_postUav;
-bool g_tracedThisFrame = false;
 uint64_t g_frames = 0;
 bool g_debugFailed = false;
 
@@ -216,8 +212,18 @@ float4 VS(uint id : SV_VertexID) : SV_Position
 }
 float4 PS(float4 p : SV_Position) : SV_Target
 {
-    if (Mode == 4)
+    if (Mode == 4 || Mode == 7)  // 4: denoised result, 7: raw trace (R is the matching texture)
         return float4(R.Load(int3(p.xy, 0)).rgb, 1);
+    if (Mode == 9)  // denoiser history length: black = no history (new / rejected), white = 32 accumulated samples
+        return float4(saturate(R.Load(int3(p.xy, 0)).xxx / 32.0), 1);
+    if (Mode == 8)  // hit distance of the raw trace: black = miss / not traced, red < 0.25 m (self-hit), yellow ~1 m, green > 3 m
+    {
+        float4 r = R.Load(int3(p.xy, 0));
+        if (dot(r.rgb, r.rgb) <= 0)
+            return float4(0, 0, 0, 1);
+        float t = saturate((log2(max(r.a, 1e-3)) + 2) / (log2(3.0) + 2));  // 0.25 m .. 3 m on a log scale
+        return float4(saturate(2 - 2 * t), saturate(2 * t), 0, 1);
+    }
     if (Mode == 13)  // game object-motion buffer: x < 1 = per-object vector, else "reproject from depth" (static)
     {
         float2 m = M.Load(int3(p.xy, 0));
@@ -264,39 +270,11 @@ float4 PS(float4 p : SV_Position) : SV_Target
         return float4(saturate(normalize(g.xyz) * 0.5 + 0.5), 1);
     return float4(saturate(g.www), 1);
 }
-RWTexture2D<float4> O : register(u0);
-[numthreads(8, 8, 1)]
-void CSRaw(uint2 id : SV_DispatchThreadID)
-{
-    uint w, h;
-    O.GetDimensions(w, h);
-    if (id.x >= w || id.y >= h)
-        return;
-    float4 r = R.Load(int3(id, 0));
-    if (Mode == 9)
-    {
-        // Denoiser history length: black = no history (new / rejected), white = 32 accumulated samples.
-        O[id] = float4(saturate(r.xxx / 32.0), 1);
-        return;
-    }
-    if (Mode == 8)
-    {
-        // Hit distance of the raw trace: black = miss / not traced, red < 0.25 m (self-hit), yellow ~1 m, green > 3 m.
-        if (dot(r.rgb, r.rgb) <= 0)
-        {
-            O[id] = float4(0, 0, 0, 1);
-            return;
-        }
-        float t = saturate((log2(max(r.a, 1e-3)) + 2) / (log2(3.0) + 2));  // 0.25 m .. 3 m on a log scale
-        O[id] = float4(saturate(2 - 2 * t), saturate(2 * t), 0, 1);
-        return;
-    }
-    O[id] = float4(r.rgb, 1);
-}
+RWTexture2D<float4> O : register(u0);  // output of the compute kernels below
 // ER-style reflection filter for the deterministic (mirror-ray) trace, replacing the FFX temporal denoiser:
 // a separable Gaussian whose sigma follows the reflection cone footprint (hit distance x roughness / view depth) plus a
 // roughness term, weighted by depth and normal so it never blurs across edges. No history, so no disocclusion trails;
-// DLAA smooths what is left over time. R = raw trace (rgb, a = world hit distance) for H, H's output (a = sigma) for V.
+// the TAA smooths what is left over time. R = raw trace (rgb, a = world hit distance) for H, H's output (a = sigma) for V.
 cbuffer B : register(b1) { float4 BP; };  // x softness, y max radius px, z roughness threshold (linear), w px per unit at z = 1
 float ViewZ(float d)
 {
@@ -627,11 +605,9 @@ bool EnsureDebug(ID3D11Device* device)
     if (g_debugFailed)
         return false;
     g_debugFailed = true;
-    ComPtr<ID3DBlob> vs, ps, cs, pack, env, blurH, blurV, err;
+    ComPtr<ID3DBlob> vs, ps, pack, env, blurH, blurV, err;
     if (FAILED(D3DCompile(kDebugShader, sizeof(kDebugShader) - 1, "dsr_sssr_debug", nullptr, nullptr, "VS", "vs_5_0",
             D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &vs, &err)) ||
-        FAILED(D3DCompile(kDebugShader, sizeof(kDebugShader) - 1, "dsr_sssr_debug", nullptr, nullptr, "CSRaw", "cs_5_0",
-            D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &cs, &err)) ||
         FAILED(D3DCompile(kDebugShader, sizeof(kDebugShader) - 1, "dsr_sssr_debug", nullptr, nullptr, "PS", "ps_5_0",
             D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &ps, &err)) ||
         FAILED(D3DCompile(kDebugShader, sizeof(kDebugShader) - 1, "dsr_sssr_debug", nullptr, nullptr, "CSPack", "cs_5_0",
@@ -658,7 +634,6 @@ bool EnsureDebug(ID3D11Device* device)
     rs.DepthClipEnable = TRUE;
     if (FAILED(device->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr, &g_vs)) ||
         FAILED(device->CreatePixelShader(ps->GetBufferPointer(), ps->GetBufferSize(), nullptr, &g_ps)) ||
-        FAILED(device->CreateComputeShader(cs->GetBufferPointer(), cs->GetBufferSize(), nullptr, &g_rawCs)) ||
         FAILED(device->CreateComputeShader(pack->GetBufferPointer(), pack->GetBufferSize(), nullptr, &g_packCs)) ||
         FAILED(device->CreateComputeShader(env->GetBufferPointer(), env->GetBufferSize(), nullptr, &g_envCs)) ||
         FAILED(device->CreateComputeShader(blurH->GetBufferPointer(), blurH->GetBufferSize(), nullptr, &g_blurHCs)) ||
@@ -913,7 +888,7 @@ std::wstring OverlayText()
     t << L"Gain " << g_compGain << L"  Glint " << g_compGlint << L"  Samples/quad " << g_settings.samplesPerQuad << L"  Rough < "
       << g_settings.roughnessThreshold << L"  Composite " << (g_composite ? L"on" : L"off");
     if (on && GetTickCount64() - g_lastTraceTick.load() > 250)
-        t << L"\nNot tracing (needs DLAA on)";
+        t << L"\nNot tracing (no TAA pass this frame, or effects off)";
     if (const std::wstring rcText = rc::OverlayText(); !rcText.empty())
         t << L"\n" << rcText;
     return t.str();
@@ -1189,7 +1164,7 @@ void Configure(const std::filesystem::path& root, LogFn log)
         std::to_string(g_compGain) + ", glint clamp " +
         std::to_string(g_compGlint) + ", TraceCharacters " +
         (g_traceCharacters ? "1" : "0") + ", Filter " + (g_filter ? "1" : "0") + " (softness " +
-        std::to_string(g_filterSoftness) + ", max radius " + std::to_string(g_filterMaxRadius) + "), CompositeCharacters " + (g_compositeCharacters ? "1" : "0") + ") (stage 4: G-buffer + FFX trace + denoiser + in-shader composite, needs DLAA on)");
+        std::to_string(g_filterSoftness) + ", max radius " + std::to_string(g_filterMaxRadius) + "), CompositeCharacters " + (g_compositeCharacters ? "1" : "0") + ") (stage 4: G-buffer + FFX trace + denoiser + in-shader composite)");
     if (g_enabled)
         if (HANDLE thread = CreateThread(nullptr, 0, &HotkeyThread, nullptr, 0, nullptr))
             CloseHandle(thread);
@@ -1451,7 +1426,6 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
         return;
     const int mode = g_debug.load();
     bool traced = false;
-    g_tracedThisFrame = false;
     if (g_active.load() && g_trace && w == colorDesc.Width && h == colorDesc.Height)
     {
         ffx::Inputs in;
@@ -1475,7 +1449,6 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
         if (blur)
             st.samplesPerQuad = 4;  // every glossy pixel gets its own ray: no quad copies to blur over
         traced = ffx::Trace(context, in, st, g_log);
-        g_tracedThisFrame = traced;
         g_result = traced ? ffx::Radiance() : nullptr;
         g_filteredThisFrame = false;
         if (traced && blur)
@@ -1492,9 +1465,12 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
         PackHistory(context, depthSrv, histUav.Get(), histCb.Get(), camera, w, h, objectMotion);
     else
         g_histGen = 0;
-    // Modes 4/7/8 are drawn after DLAA (DrawPost) so its temporal accumulation does not hide the SSSR result.
-    if (g_active.load() && mode && mode != kModeCompositeOff && !IsPostMode(mode) && w == colorDesc.Width && h == colorDesc.Height)
-        DrawDebug(context, color, colorDesc, srv.Get(), g_result, depthSrv,
+    // Trace modes (4/7/8/9) show the denoised result, the raw trace or the denoiser sample count. They go into the TAA
+    // input like the other views, so the TAA's accumulation shows in them (mode 7/8 are still the raw per-frame trace).
+    ID3D11ShaderResourceView* radiance = mode == 9 ? ffx::SampleCount() : (mode == 7 || mode == 8) ? ffx::RawRadiance() : g_result;
+    if (g_active.load() && mode && mode != kModeCompositeOff && (!IsTraceMode(mode) || (traced && radiance)) &&
+        w == colorDesc.Width && h == colorDesc.Height)
+        DrawDebug(context, color, colorDesc, srv.Get(), radiance, depthSrv,
             mode == 10 && envSrv && traced ? envSrv.Get() : probeSrv.Get(), objectMotion, camera, mode);
     context->ClearRenderTargetView(rtv.Get(), kClear);
     if (probeRtv)
@@ -1507,7 +1483,7 @@ ID3D11ShaderResourceView* GBuffer(UINT width, UINT height)
     return g_enabled && g_rt1Srv && g_width == width && g_height == height ? g_rt1Srv.Get() : nullptr;
 }
 
-// [dlaa-optional] Same condition as Evaluate's in.denoise (trace on, FFX denoiser, not the roughness blur).
+// Same condition as Evaluate's in.denoise (trace on, FFX denoiser, not the roughness blur).
 // Read every frame: F1, the variant key and live ini reloads change it.
 bool WantsFullMotion()
 {
@@ -1515,53 +1491,6 @@ bool WantsFullMotion()
         return false;
     const bool blur = g_filter && (kVariantFlags[g_variant.load()] & 4u) != 0;
     return !blur;
-}
-
-void DrawPost(ID3D11DeviceContext* context, ID3D11Texture2D* output)
-{
-    const int mode = g_debug.load();
-    ID3D11ShaderResourceView* source = mode == 4 ? g_result : mode == 9 ? ffx::SampleCount() : ffx::RawRadiance();
-    if (!IsPostMode(mode) || !g_tracedThisFrame || !output || !source)
-        return;
-    g_tracedThisFrame = false;
-    ComPtr<ID3D11Device> device;
-    context->GetDevice(&device);
-    if (!EnsureDebug(device.Get()))
-        return;
-    if (output != g_postTex)
-    {
-        g_postUav.Reset();
-        g_postTex = nullptr;
-        if (FAILED(device->CreateUnorderedAccessView(output, nullptr, &g_postUav)))
-        {
-            static bool logged = false;
-            if (!logged) { Log("DLAA output has no UAV; raw radiance view unavailable"); logged = true; }
-            return;
-        }
-        g_postTex = output;
-    }
-    D3D11_TEXTURE2D_DESC desc{};
-    output->GetDesc(&desc);
-    D3D11_MAPPED_SUBRESOURCE m{};
-    if (SUCCEEDED(context->Map(g_cb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &m)))
-    {
-        std::memset(m.pData, 0, 96);
-        *static_cast<uint32_t*>(m.pData) = static_cast<uint32_t>(mode);
-        context->Unmap(g_cb.Get(), 0);
-    }
-    ID3D11Buffer* cb = g_cb.Get();
-    context->CSSetConstantBuffers(0, 1, &cb);
-    ID3D11ShaderResourceView* srvs[2] = { nullptr, source };
-    ID3D11UnorderedAccessView* uav = g_postUav.Get();
-    context->CSSetShader(g_rawCs.Get(), nullptr, 0);
-    context->CSSetShaderResources(0, 2, srvs);
-    context->CSSetUnorderedAccessViews(0, 1, &uav, nullptr);
-    context->Dispatch((desc.Width + 7) / 8, (desc.Height + 7) / 8, 1);
-    ID3D11ShaderResourceView* noSrv[2] = {};
-    ID3D11UnorderedAccessView* noUav = nullptr;
-    context->CSSetShaderResources(0, 2, noSrv);
-    context->CSSetUnorderedAccessViews(0, 1, &noUav, nullptr);
-    context->CSSetShader(nullptr, nullptr, 0);
 }
 
 void OnPresent(IDXGISwapChain* swapChain)

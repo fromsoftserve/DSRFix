@@ -4,7 +4,7 @@
 #include <d3d11.h>
 #include <string>
 
-// AMD FidelityFX SSSR 1.5 (SDK v1.1.4, MIT) passes ported to D3D11 compute. Runs on the immediate context at the DLAA
+// AMD FidelityFX SSSR 1.5 (SDK v1.1.4, MIT) passes ported to D3D11 compute. Runs on the immediate context at the TAA
 // evaluate point; the caller saves and restores pipeline state.
 namespace sssr::ffx
 {
@@ -36,7 +36,7 @@ struct Inputs
     ID3D11ShaderResourceView* gbuffer = nullptr;  // RGBA16F: world normal xyz, perceptual roughness w
     ID3D11ShaderResourceView* environment = nullptr; // per-pixel fallback radiance (null = black)
     ID3D11ShaderResourceView* objectMotion = nullptr;  // game TAA motion buffer: dynamic objects pass rays through (null = off)
-    ID3D11Texture2D* motion = nullptr;  // DLAA full motion vectors, R16G16 UV units, prev_uv = uv + mv (null = none)
+    ID3D11Texture2D* motion = nullptr;  // full motion vectors (core.cpp), R16G16 UV units, prev_uv = uv + mv (null = none)
     bool denoise = true;                // run the FFX reflection denoiser (reproject, prefilter, resolve temporal)
     bool keepRaw = false;               // keep a copy of the raw intersection result for RawRadiance()
     UINT width = 0, height = 0;

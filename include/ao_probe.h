@@ -22,7 +22,7 @@ namespace aoprobe
 using LogFn = void (*)(const std::string&);
 using ConstantsFn = bool (*)(ID3D11Buffer* buffer, void* out, size_t bytes);
 
-void Configure(LogFn log, ConstantsFn constants);
+void Configure(LogFn log, ConstantsFn constants, bool reports); // reports: dsr_rc.ini [AO] ProbeReports (default 0)
 bool HookDevice(ID3D11Device* device, ID3D11DeviceContext* immediate); // CreateComputeShader
 bool HookContext(ID3D11DeviceContext* context);  // CSSetShader, Dispatch, DispatchIndirect
 

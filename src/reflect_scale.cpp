@@ -28,6 +28,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "ini_stamp.h"
 
 namespace reflect
 {
@@ -256,12 +257,16 @@ void ReloadScale()
 {
     if (s_ini.empty())
         return;
-    UINT scale = std::clamp<UINT>(GetPrivateProfileIntW(L"Reflect", L"Scale", 4, s_ini.c_str()), 1, 4);
-    if (scale == 3)
-        scale = 2;
-    if (scale != s_scale.exchange(scale))
-        Log("scale: Scale -> " + std::to_string(scale));
-    ReloadClip();
+    static IniStamp stamp; // dsr_reflect.ini also holds the clip keys ReloadClip reads
+    if (stamp.Changed(s_ini))
+    {
+        UINT scale = std::clamp<UINT>(GetPrivateProfileIntW(L"Reflect", L"Scale", 4, s_ini.c_str()), 1, 4);
+        if (scale == 3)
+            scale = 2;
+        if (scale != s_scale.exchange(scale))
+            Log("scale: Scale -> " + std::to_string(scale));
+        ReloadClip();
+    }
     static uint32_t ticks = 0;
     static uint32_t activeTicks = 0;
     if (s_active.load())

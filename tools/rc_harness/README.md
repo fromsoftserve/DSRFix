@@ -25,7 +25,7 @@ cmake -S tools/rc_harness -B tools/rc_harness/build -G "Visual Studio 17 2022" -
 cmake --build tools/rc_harness/build --config Release
 ```
 
-This is a standalone project. The top-level DSRDLAA build does not include it. The `build/` folder is git-ignored.
+This is a standalone project. The top-level DSRFIX build does not include it. The `build/` folder is git-ignored.
 
 ## Run
 

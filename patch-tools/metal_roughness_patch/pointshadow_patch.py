@@ -1,6 +1,6 @@
 # Point-light cube shadows in the clustered light loop (HemEnv list A / HemEnvPntS list B).
 #
-# The DLL (dsr_dlaa.dll: rc_voxel.cpp tags, point_shadow.cpp cubes) writes into each light of lightParamBuffer
+# The DLL (dsrfix.dll: rc_voxel.cpp tags, point_shadow.cpp cubes) writes into each light of lightParamBuffer
 # (t18, stride 48):
 #   byte 40: channel / cube index 0..3 (uint), byte 44: MAGIC 'RCLV'  -- bytes 40..47 are read by no vanilla shader.
 # and binds a depth TextureCubeArray (4 cubes) at t19. No sampler slot is free in every lit shader (s0-s15 are all used

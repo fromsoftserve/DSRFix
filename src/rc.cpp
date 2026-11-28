@@ -731,7 +731,7 @@ void Configure(const std::filesystem::path& root, LogFn log)
       << "), DebugView " << g_debugView.load() << " (DebugKey " << g_debugKey << "), C0CellPixels " << g_c0PixelsMin
       << ".." << g_c0PixelsMax << ", MaxDistance " << g_maxDistance << ", Lifetime " << g_lifetime
       << ", SeedCharacters " << g_seedCharacters << ", EarlyEvict " << g_earlyEvict << ", LogInterval " << g_logInterval
-      << " (probe core; needs DLAA on and the SSSR G-buffer for normals)";
+      << " (probe core; needs effects on and the SSSR G-buffer for normals)";
     Log(t.str());
     if (g_enabled)
         if (HANDLE thread = CreateThread(nullptr, 0, &HotkeyThread, nullptr, 0, nullptr))
@@ -915,7 +915,7 @@ std::wstring OverlayText()
     const int view = g_debugView.load();
     t << L"RC     [" << KeyName(g_activeKey) << L"]  " << (g_failed ? L"FAILED (see log)" : g_active.load() ? L"ON" : L"OFF");
     if (g_active.load() && GetTickCount64() - g_lastEvalTick.load() > 250)
-        t << L" (not running: needs DLAA on)";
+        t << L" (not running: needs effects on)";
     t << L"\nRC dbg [" << KeyName(g_debugKey) << L"]  " << view << L"/" << (kDebugViews - 1) << L"  " << kDebugNames[view];
     {
         std::lock_guard lock(g_statsMutex);

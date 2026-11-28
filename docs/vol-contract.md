@@ -1,5 +1,10 @@
 # Volumetrics contract (fog, sun shadows in the medium, light shafts)
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
+
 Owner: volumetrics recon. Status 2026-11-21: **stage 0**. The facts below come from static analysis of the
 game's shaders. A probe build is committed but has **not been run in game yet**. Every item is marked
 **[verified]** (seen in bytecode or in an existing game log), **[probe]** (the probe logs it, needs the run) or

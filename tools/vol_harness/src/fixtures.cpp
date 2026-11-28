@@ -1,4 +1,4 @@
-// Captured game data: `[vol]   last frame capture:` lines of dsr_dlaa.log (probe build 0aabceb, 2026-11-21 run),
+// Captured game data: `[vol]   last frame capture:` lines of dsrfix.log (probe build 0aabceb, 2026-11-21 run),
 // copied by hand-run script (not read at runtime). Space: the receivers' "camera-space world" (v1.xyz).
 // Map names are presumed from the run order (the log does not name maps):
 //   s1_*  scene #1  first scene after load (map not named; splits 10/25/50)

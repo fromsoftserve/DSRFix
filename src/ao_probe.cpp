@@ -68,6 +68,7 @@ struct ContextFns
 
 LogFn g_log = nullptr;
 ConstantsFn g_constants = nullptr;
+bool g_reports = false; // periodic pass/GPU-timing reports (diagnostic)
 CreateComputeShaderFn g_createCs = nullptr;
 ComPtr<ID3D11Device> g_device;
 ID3D11DeviceContext* g_immediate = nullptr;
@@ -648,9 +649,10 @@ void ResolveTimestamps(uint64_t frame)
 }
 } // namespace
 
-void Configure(LogFn log, ConstantsFn constants)
+void Configure(LogFn log, ConstantsFn constants, bool reports)
 {
     g_log = log;
+    g_reports = reports;
     g_constants = constants;
     static_assert(kKnownCount <= 64, "g_passOf size");
     for (int i = 0; i < kKnownCount; ++i)
@@ -676,7 +678,7 @@ bool HookDevice(ID3D11Device* device, ID3D11DeviceContext* immediate)
     void** vtable = *reinterpret_cast<void***>(device);
     const bool ok = Hook(vtable[18], &CreateComputeShaderHook, reinterpret_cast<void**>(&g_createCs),
         "CreateComputeShader");
-    Log(ok ? "probe armed: reports at frame 600, then every 1800 frames (20 reports)"
+    Log(ok ? (g_reports ? "probe armed: reports at frame 600, then every 1800 frames (20 reports)" : "probe armed (reports off: dsr_rc.ini [AO] ProbeReports=0)")
            : "probe off: CreateComputeShader hook failed");
     return ok;
 }
@@ -703,6 +705,10 @@ bool HookContext(ID3D11DeviceContext* context)
 
 void OnPSSetShader(ID3D11DeviceContext* context, const std::array<uint8_t, 16>* hash)
 {
+    // g_currentPs is read only by OnDraw while collecting; outside a window this skips g_mutex on every PS bind.
+    // (Cleared when a window opens, so a program bound before it reads as unknown until it is bound again.)
+    if (!g_collect.load(std::memory_order_relaxed))
+        return;
     const int known = hash ? Match(*hash) : -1;
     std::lock_guard lock(g_mutex);
     if (known >= 0 || g_currentPs.contains(context))
@@ -861,7 +867,7 @@ void OnPresent()
 {
     const uint64_t frame = ++g_frame;
     bool collect = false, report = false;
-    for (uint64_t k = 0; k < kReports; ++k)
+    for (uint64_t k = 0; g_reports && k < kReports; ++k)
     {
         const uint64_t f = kFirstReport + k * kReportEvery;
         report = report || frame == f;
@@ -899,6 +905,11 @@ void OnPresent()
     if (report)
         Report(frame);
     ResolveTimestamps(frame);
+    if (collect && !g_collect.load(std::memory_order_relaxed))
+    {
+        std::lock_guard lock(g_mutex);
+        g_currentPs.clear(); // filled only while collecting (OnPSSetShader)
+    }
     g_collect.store(collect, std::memory_order_relaxed);
 }
 void StampOwnPass(ID3D11DeviceContext* context, int pass)

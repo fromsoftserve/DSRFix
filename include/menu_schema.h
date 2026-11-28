@@ -18,7 +18,7 @@ enum class Type : uint8_t
     Int,    // slider, min..max, step
     Float,  // slider, min..max, step (format via fmt)
     Choice, // dropdown over ChoiceItem values written verbatim (e.g. "auto", "scatter", "0", "1")
-    Hotkey, // read-only display of a hotkey (e.g. "F9"); not edited in v1
+    Hotkey, // read-only display of a hotkey (e.g. "F1"); not edited in v1
 };
 
 enum class Apply : uint8_t

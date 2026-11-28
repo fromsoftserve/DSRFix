@@ -1,5 +1,10 @@
 # Split RC tracer for DSR: screen space + voxel clipmap + light visibility
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
+
 Status: **v1, 2026-11-19 (tracer).** This implements `rcTraceRay` and the trace + deposit pass of
 `docs/rc-contract.md` (v2, §9, §10). Shared definitions live in `include/rc_voxel.h` and
 `shaders/rc/rc_voxel_common.hlsl`. Nothing here has run in game yet. The last section lists what must be checked

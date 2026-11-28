@@ -55,7 +55,7 @@ SamplerComparisonState pcssCmp : register(s7);
 float PcssNoise(float2 pix, float3 pos)
 {
 #if PCSS_HAVE_POS
-    // interleaved gradient noise, animated per frame (DLAA accumulates it)
+    // interleaved gradient noise, animated per frame (the TAA accumulates it)
     const float2 p = pix + pcssC0.w * 5.588238;
     return frac(52.9829189 * frac(dot(p, float2(0.06711056, 0.00583715))));
 #else

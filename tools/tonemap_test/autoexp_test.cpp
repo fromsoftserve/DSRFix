@@ -157,7 +157,7 @@ std::string Fmt(const char* f, double a, double b = 0, double c = 0)
     return buf;
 }
 
-// The (min, max, key, speed) rows seen most in dsr_dlaa.log (adapt c54 = speed, min, max, key).
+// The (min, max, key, speed) rows seen most in dsrfix.log (adapt c54 = speed, min, max, key).
 struct Row
 {
     float speed, minLum, maxLum, key;

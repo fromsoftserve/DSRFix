@@ -17,6 +17,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <vector>
+#include "ini_stamp.h"
 
 namespace foliage
 {
@@ -31,7 +32,7 @@ LogFn g_log = nullptr;
 ConstantsFn g_constants = nullptr;
 std::wstring g_ini;
 std::atomic<bool> g_enabled{ true };
-std::atomic<bool> g_recon{ true };
+std::atomic<bool> g_recon{ false };
 int g_nextKey = 0xDD, g_prevKey = 0xDB; // ] and [
 
 // ---------------------------------------------------------------- what we know about shaders / buffers / layouts
@@ -306,7 +307,7 @@ void LoadSaved()
 void ReadSettings()
 {
     g_enabled = GetPrivateProfileIntW(L"Foliage", L"Enabled", 1, g_ini.c_str()) != 0;
-    g_recon = GetPrivateProfileIntW(L"Foliage", L"Recon", 1, g_ini.c_str()) != 0;
+    g_recon = GetPrivateProfileIntW(L"Foliage", L"Recon", 0, g_ini.c_str()) != 0;
     g_nextKey = static_cast<int>(GetPrivateProfileIntW(L"Foliage", L"NextKey", 0xDD, g_ini.c_str()));
     g_prevKey = static_cast<int>(GetPrivateProfileIntW(L"Foliage", L"PrevKey", 0xDB, g_ini.c_str()));
 }
@@ -316,7 +317,7 @@ void WriteDefaultIni()
     if (GetFileAttributesW(g_ini.c_str()) != INVALID_FILE_ATTRIBUTES)
         return;
     WritePrivateProfileStringW(L"Foliage", L"Enabled", L"1", g_ini.c_str());
-    WritePrivateProfileStringW(L"Foliage", L"Recon", L"1", g_ini.c_str());
+    WritePrivateProfileStringW(L"Foliage", L"Recon", L"0", g_ini.c_str());
     WritePrivateProfileStringW(L"Foliage", L"NextKey", L"221", g_ini.c_str()); // ]
     WritePrivateProfileStringW(L"Foliage", L"PrevKey", L"219", g_ini.c_str()); // [
 }
@@ -742,7 +743,8 @@ void OnPresent()
         std::sort(list.begin(), list.end(), [](const Seen& a, const Seen& b) { return a.dist < b.dist; });
         g_list = std::move(list);
     }
-    if (frame % 120 == 0)
+    static IniStamp stamp;
+    if (frame % 120 == 0 && stamp.Changed(g_ini))
         ReadSettings(); // menu edits of [Foliage] Enabled / Recon / keys apply live
     size_t known = 0;
     {

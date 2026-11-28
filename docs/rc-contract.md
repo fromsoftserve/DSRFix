@@ -1,5 +1,9 @@
 # Split Radiance Cascades in DSR: shared contract
 
+> **2026-11-28: DLAA and NVIDIA Streamline were removed** (see `docs/dlaa-removed.md`). Read the rest as a record:
+> `EvaluateDlaa` is now `EvaluateEffects` in core.cpp and runs whenever `dsrfix.ini [Core] Effects=1` (no F9);
+> `dsr_dlaa.dll` / `dsr_dlaa.log` / `[DLAA]` are now `dsrfix.dll` / `dsrfix.log` / `[Core]`; there is no post-TAA DLSS pass any more.
+
 Status: **v3, 2026-11-19 (probe core; v2 = voxel/light tracer tier; v3 = feature-level tiers §13, long-chain counters 48-49, split lifetime timers, AdaptC0 hold, hotkeys).** This is the interface that the probe core, the tracer, merge/gather
 and the test harness all code against. Change it only by agreement, and bump the version line when you do.
 The algorithm and its fixes come from the PTDE reference, branch `ptde-split-rc`: `docs/PTDE-Split-RC-Plan.md`

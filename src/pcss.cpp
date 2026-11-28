@@ -12,6 +12,7 @@
 #include <mutex>
 #include <sstream>
 #include <unordered_map>
+#include "ini_stamp.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -27,6 +28,7 @@ LogFn g_log = nullptr;
 std::filesystem::path g_ini;
 std::mutex g_mutex;
 Settings g_set;
+bool g_logBinds = false; // dsr_rc.ini [Shadows] LogBinds: periodic cb11 bind-count line (diagnostic)
 bool g_dirty = true; // buffers must be rebuilt for g_set
 bool g_failed = false;
 std::array<ComPtr<ID3D11Buffer>, kFrames> g_cbs;
@@ -140,6 +142,7 @@ void Configure(const std::filesystem::path& root, LogFn log)
     g_ini = root / "dsr_rc.ini";
     std::lock_guard lock(g_mutex);
     g_set = ReadSettings();
+    g_logBinds = ReadInt(L"LogBinds", 0) != 0;
     g_dirty = true;
     Log("settings: " + SettingsText(g_set) + " (needs a --pcss shader bundle)");
 }
@@ -147,7 +150,8 @@ void Configure(const std::filesystem::path& root, LogFn log)
 void OnPresent()
 {
     const uint32_t frame = g_frame.fetch_add(1) + 1;
-    if (frame % kReloadEvery == 0)
+    static IniStamp stamp; // present thread only
+    if (frame % kReloadEvery == 0 && stamp.Changed(g_ini))
     {
         const Settings fresh = ReadSettings();
         std::lock_guard lock(g_mutex);
@@ -159,7 +163,7 @@ void OnPresent()
             g_failed = false;
         }
     }
-    if (frame % kLogEvery == 0)
+    if (g_logBinds && frame % kLogEvery == 0)
     {
         bool enabled;
         {

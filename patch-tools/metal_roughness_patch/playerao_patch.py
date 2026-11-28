@@ -1,7 +1,7 @@
 # Player light AO (patch_shaders.py --player-ao, 2026-11-22): the player-attached point light (it follows the camera)
 # is darkened by the lit shader's own AO in corners and crevices, as the indirect light already is.
 #
-# The DLL (dsr_dlaa.dll rc_voxel.cpp TagPlayerLight, same IsPlayerLight rule as DisablePlayerLight: slot 0, p32 = 1,
+# The DLL (dsrfix.dll rc_voxel.cpp TagPlayerLight, same IsPlayerLight rule as DisablePlayerLight: slot 0, p32 = 1,
 # w != 0.2 (bonfire), < 10 m from the camera) writes into that light of lightParamBuffer (t18, stride 48):
 #   byte 44: MAGIC 'PLAO', byte 40: unorm16 diffuse strength sD | unorm16 specular strength sS << 16
 # from dsr_rc.ini [AO] PlayerLight / PlayerLightSpec (live). Bytes 40..47 are read by no vanilla shader; the RCLV

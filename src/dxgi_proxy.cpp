@@ -15,7 +15,7 @@ HMODULE Core()
             reinterpret_cast<LPCWSTR>(&Core), &self);
         GetModuleFileNameW(self, path, MAX_PATH);
         std::filesystem::path core(path);
-        core.replace_filename(L"dsr_dlaa.dll");
+        core.replace_filename(L"dsrfix.dll");
         return LoadLibraryW(core.c_str());
     }();
     return module;
@@ -30,24 +30,24 @@ T Function(const char* name)
 
 extern "C" HRESULT WINAPI CreateDXGIFactory(REFIID riid, void** factory)
 {
-    auto function = Function<decltype(&DSRDLAA_CreateDXGIFactory)>("DSRDLAA_CreateDXGIFactory");
+    auto function = Function<decltype(&DSRFIX_CreateDXGIFactory)>("DSRFIX_CreateDXGIFactory");
     return function ? function(riid, factory) : E_FAIL;
 }
 
 extern "C" HRESULT WINAPI CreateDXGIFactory1(REFIID riid, void** factory)
 {
-    auto function = Function<decltype(&DSRDLAA_CreateDXGIFactory1)>("DSRDLAA_CreateDXGIFactory1");
+    auto function = Function<decltype(&DSRFIX_CreateDXGIFactory1)>("DSRFIX_CreateDXGIFactory1");
     return function ? function(riid, factory) : E_FAIL;
 }
 
 extern "C" HRESULT WINAPI CreateDXGIFactory2(UINT flags, REFIID riid, void** factory)
 {
-    auto function = Function<decltype(&DSRDLAA_CreateDXGIFactory2)>("DSRDLAA_CreateDXGIFactory2");
+    auto function = Function<decltype(&DSRFIX_CreateDXGIFactory2)>("DSRFIX_CreateDXGIFactory2");
     return function ? function(flags, riid, factory) : E_FAIL;
 }
 
 extern "C" HRESULT WINAPI DXGIGetDebugInterface1(UINT flags, REFIID riid, void** debug)
 {
-    auto function = Function<decltype(&DSRDLAA_DXGIGetDebugInterface1)>("DSRDLAA_DXGIGetDebugInterface1");
+    auto function = Function<decltype(&DSRFIX_DXGIGetDebugInterface1)>("DSRFIX_DXGIGetDebugInterface1");
     return function ? function(flags, riid, debug) : E_FAIL;
 }

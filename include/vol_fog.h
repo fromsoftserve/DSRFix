@@ -60,6 +60,6 @@ void Evaluate(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_
 std::string DrawGate0(ID3D11DeviceContext* context, ID3D11Texture2D* color, const D3D11_TEXTURE2D_DESC& colorDesc,
     ID3D11ShaderResourceView* depth, const View& view, const Light& light, int mode);
 
-// Tells the fog its history is stale (the frame skipped the fog, e.g. a GATE-0 mode or DLAA off).
+// Tells the fog its history is stale (the frame skipped the fog, e.g. a GATE-0 mode or effects off).
 void Skipped();
 }

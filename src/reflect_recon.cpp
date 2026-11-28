@@ -1,3 +1,4 @@
+#include "frametime.h"
 #include "reflect.h"
 #include "menu.h" // [menu] hotkeys are ignored while the menu is open
 #include "reflect_internal.h"
@@ -580,6 +581,7 @@ HRESULT STDMETHODCALLTYPE CreateVertexShaderHook(ID3D11Device* device, const voi
     ID3D11ClassLinkage* linkage, ID3D11VertexShader** shader)
 {
     const HRESULT result = g_createVertexShader(device, bytecode, length, linkage, shader);
+    ft::Count(ft::Ev::VsCreate);
     if (SUCCEEDED(result) && shader && *shader && bytecode)
         foliage::OnCreateVertexShader(*shader, bytecode, length);
     if (SUCCEEDED(result) && shader && *shader && bytecode && length >= 20)
@@ -693,7 +695,7 @@ void Configure(const std::filesystem::path& root, LogFn log, ConstantsFn constan
     g_firstCapture = GetPrivateProfileIntW(L"Reflect", L"FirstCapture", 600, ini.c_str());
     g_every = GetPrivateProfileIntW(L"Reflect", L"Every", 3600, ini.c_str());
     g_captureKey = static_cast<int>(GetPrivateProfileIntW(L"Reflect", L"CaptureKey", VK_F12, ini.c_str()));
-    g_recon = GetPrivateProfileIntW(L"Reflect", L"Recon", 1, ini.c_str()) != 0;
+    g_recon = GetPrivateProfileIntW(L"Reflect", L"Recon", 0, ini.c_str()) != 0;
     g_configured = true;
     Log("[reflect] recon " + std::string(g_recon ? "on" : "off") + ": capture " + std::to_string(g_captureFrames) +
         " presents at frame " + std::to_string(g_firstCapture) + ", every " + std::to_string(g_every) +

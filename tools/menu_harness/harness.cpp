@@ -442,12 +442,15 @@ int wmain(int argc, wchar_t** argv)
     for (const auto& e : fs::directory_iterator(gameRoot))
     {
         const std::string name = e.path().filename().string();
-        if (e.path().extension() == ".ini" && name.rfind("dsr_", 0) == 0 && name != "dsr_menu.ini")
+        if (e.path().extension() == ".ini" && (name.rfind("dsr_", 0) == 0 || name == "dsrfix.ini") && name != "dsr_menu.ini")
         {
             gameFiles[name] = ReadBytes(e.path());
             fs::copy_file(e.path(), g_scratch / name, fs::copy_options::overwrite_existing);
         }
     }
+    // Before the first run of dsrfix.dll the game root has only the old dsr_dlaa.ini: stand in for the migrated file.
+    if (!fs::exists(g_scratch / "dsrfix.ini"))
+        std::ofstream(g_scratch / "dsrfix.ini", std::ios::binary) << "[Core]\r\nJitter=1\r\nForceVsync=1\r\nEffects=1\r\n";
     Log("copied " + std::to_string(gameFiles.size()) + " game-root inis to " + g_scratch.string());
     const auto original = Snapshot();
 
@@ -505,7 +508,7 @@ int wmain(int argc, wchar_t** argv)
         return g_fail == 0 ? 0 : 1;
     }
 #endif
-    const fs::path volIni = g_scratch / "dsr_vol.ini", dlaaIni = g_scratch / "dsr_dlaa.ini";
+    const fs::path volIni = g_scratch / "dsr_vol.ini", coreIni = g_scratch / "dsrfix.ini";
 
     // --- startup -----------------------------------------------------------------------------------------
     menu::Configure(g_scratch, &Log);
@@ -634,30 +637,30 @@ int wmain(int argc, wchar_t** argv)
     Click("cat.Anti-aliasing");
     Check(menu::test::RestartPendingCount() == 0, "no restart notice before a change");
     snap = Snapshot();
-    Click("set.dlaa.ForceVsync", 0.02f);
-    Check(menu::test::RestartPending("dlaa.ForceVsync") && menu::test::RestartPendingCount() == 1,
+    Click("set.core.ForceVsync", 0.02f);
+    Check(menu::test::RestartPending("core.ForceVsync") && menu::test::RestartPendingCount() == 1,
         "changing a Restart setting (ForceVsync) shows the restart notice + banner count 1");
-    OnlyChanged(snap, { { "dsr_dlaa.ini", { "ForceVsync=0" } } }, "restart setting write");
+    OnlyChanged(snap, { { "dsrfix.ini", { "ForceVsync=0" } } }, "restart setting write");
     Screenshot(g_scratch / "menu_restart_notice.png");
-    Click("set.dlaa.ForceVsync", 0.02f);
-    Check(!menu::test::RestartPending("dlaa.ForceVsync") && menu::test::RestartPendingCount() == 0,
+    Click("set.core.ForceVsync", 0.02f);
+    Check(!menu::test::RestartPending("core.ForceVsync") && menu::test::RestartPendingCount() == 0,
         "changing it back to the startup value clears the notice");
-    Check(ReadBytes(dlaaIni) == original.at("dsr_dlaa.ini"), "dsr_dlaa.ini byte-identical after the round trip");
+    Check(ReadBytes(coreIni) == original.at("dsrfix.ini"), "dsrfix.ini byte-identical after the round trip");
 
     // --- external edit picked up while open (1 s re-read) ---------------------------------------------------------
-    WritePrivateProfileStringW(L"DLAA", L"MaxFeatureLevel", L"1", dlaaIni.c_str()); // another tool edits the ini
+    WritePrivateProfileStringW(L"Core", L"MaxFeatureLevel", L"1", coreIni.c_str()); // another tool edits the ini
     for (int i = 0; i < 30; ++i)
     {
         Frame();
         Sleep(45);
     }
-    Check(V("dlaa.MaxFeatureLevel") == "1", "external edit (MaxFeatureLevel=1, key absent at start) picked up within ~1.3 s");
-    Check(menu::test::RestartPending("dlaa.MaxFeatureLevel"), "...and flagged 'Restart the game to apply' (startup = default 3)");
+    Check(V("core.MaxFeatureLevel") == "1", "external edit (MaxFeatureLevel=1, key absent at start) picked up within ~1.3 s");
+    Check(menu::test::RestartPending("core.MaxFeatureLevel"), "...and flagged 'Restart the game to apply' (startup = default 3)");
     snap = Snapshot();
-    Click("reset.dlaa.MaxFeatureLevel");
-    Check(V("dlaa.MaxFeatureLevel") == "3" && !menu::test::RestartPending("dlaa.MaxFeatureLevel"),
+    Click("reset.core.MaxFeatureLevel");
+    Check(V("core.MaxFeatureLevel") == "3" && !menu::test::RestartPending("core.MaxFeatureLevel"),
         "Reset -> 3 clears the notice");
-    OnlyChanged(snap, { { "dsr_dlaa.ini", { "MaxFeatureLevel=3" } } }, "reset of an appended key");
+    OnlyChanged(snap, { { "dsrfix.ini", { "MaxFeatureLevel=3" } } }, "reset of an appended key");
 
     // --- missing ini -----------------------------------------------------------------------------------------------
     Click("cat.Test");
@@ -844,7 +847,7 @@ int wmain(int argc, wchar_t** argv)
                 profileValue("m10_01", L"rcm.OcclusionStrength") == Ini(origRc, L"RCMerge", L"OcclusionStrength") &&
                 profileValue("m10_01", L"rcm.OcclusionStrength") != Ini(g_scratch / "dsr_rc.ini", L"RCMerge", L"OcclusionStrength"),
             "seeded m10_01: SunIntensity = the ini's; OcclusionStrength = the original (the category reset came later)");
-        Check(profileValue("m10_01", L"dlaa.ForceVsync") == "<absent>" && profileValue("m10_01", L"sssr.ActiveKey") == "<absent>" &&
+        Check(profileValue("m10_01", L"core.ForceVsync") == "<absent>" && profileValue("m10_01", L"sssr.ActiveKey") == "<absent>" &&
                 profileValue("m10_01", L"vol.GridZ") == "<absent>" && profileValue("m10_01", L"ao.Power") != "<absent>",
             "profiles hold live settings only (no startup-only keys, no hotkeys)");
 

@@ -34,7 +34,7 @@ dsrr shader mod/
       "name": "Full mod (all effects)",
       "description": "...",
       "files": [
-        { "path": "dsr_dlaa.dll", "size": 2550784, "sha256": "...", "kind": "dll|ini|shader|mtd|map|parts|obj|param|loader" }
+        { "path": "dsrfix.dll", "size": 2550784, "sha256": "...", "kind": "dll|ini|shader|mtd|map|parts|obj|param|loader" }
       ]
     }
   ],

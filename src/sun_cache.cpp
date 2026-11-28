@@ -2,6 +2,7 @@
 #include "sun_cache.h"
 #include "sun_cache_passes.h"
 #include "prof.h"
+#include "frametime.h"
 #include "shadow_scale.h"
 
 #include <wrl/client.h>
@@ -17,6 +18,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <vector>
+#include "ini_stamp.h"
 
 namespace suncache
 {
@@ -453,6 +455,7 @@ void Decide(ID3D11DeviceContext* context, PassState& ps)
         const float rect[4] = { run.vp.TopLeftX * s, run.vp.TopLeftY * s, run.vp.Width * s, run.vp.Height * s };
         Guard guard;
         prof::Scope scope(context, "suncache restore");
+        ft::Count(ft::Ev::SunCacheRestore);
         if (!g_passes.Restore(context, run.cascade, rp, rect, g_s.slack.load(std::memory_order_relaxed),
                 g_s.bias.load(std::memory_order_relaxed) * 1e-6f, kContinuity))
             why = kInternal;
@@ -537,6 +540,7 @@ void CloseRun(ID3D11DeviceContext* context, PassState& ps, bool canDraw)
                     {
                         Guard guard;
                         prof::Scope scope(context, "suncache capture");
+                        ft::Count(ft::Ev::SunCacheCapture);
                         ok = g_passes.Capture(context, atlasSrv, c, static_cast<UINT>(run.vp.TopLeftX) * run.scale,
                             static_cast<UINT>(run.vp.TopLeftY) * run.scale);
                     }
@@ -867,7 +871,8 @@ void OnPresent(ID3D11DeviceContext* immediate)
     if (immediate)
         OnFinish(immediate);
     const uint64_t frame = g_presents++;
-    if (frame % 120 == 0)
+    static IniStamp stamp; // present thread only
+    if (frame % 120 == 0 && stamp.Changed(g_root / "dsr_shadow.ini"))
         LoadSettings();
     const bool enabled = g_s.enabled.load();
     if (enabled && immediate)

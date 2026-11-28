@@ -739,7 +739,7 @@ constexpr Setting kSettings[] = {
         kPshadowIni, L"PointShadow", L"Enabled", R, L"0"),
     F("pshadow.MaxDistance", kLights, "Point-light shadows", "Shadowed light distance",
         "Lights farther than this many metres stay unshadowed. 0 = no point-light cube shadows.",
-        kPshadowIni, L"PointShadow", L"MaxDistance", R, 0.0f, 100.0f, 1.0f, "%.0f m", L"30"),
+        kPshadowIni, L"PointShadow", L"MaxDistance", R, 0.0f, 100.0f, 1.0f, "%.0f m", L"0"),
     C("pshadow.Size", kLights, "Point-light shadows", "Cube resolution",
         "Resolution of each cube face.",
         kPshadowIni, L"PointShadow", L"Size", R, kCubeSize, L"512"),

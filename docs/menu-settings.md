@@ -449,7 +449,7 @@ The five live keys (SunTwoSidedCascades, SunTwoSidedMaxDistance, SunTwoSidedFuse
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
 | Enabled | bool | | 0 | R | Lights | `pshadow.Enabled`, preset.pointShadows / twoSided |
-| MaxDistance | float m | * (menu 0..100) | 30 | R | Lights | `pshadow.MaxDistance` (0 = cubes off; user 0) |
+| MaxDistance | float m | * (menu 0..100) | 0 | R | Lights | `pshadow.MaxDistance` (0 = cubes off, the release default) |
 | Size | choice | 64..4096 | 512 | R | Lights | `pshadow.Size` (choice 256..2048) |
 | MinCasterDistance | float m | * (menu 0..2) | 0.5 | R | Lights | `pshadow.MinCasterDistance` adv |
 | FacingCull | choice | -1/0/1 (float) | 0 | R | Lights | `pshadow.FacingCull` adv |

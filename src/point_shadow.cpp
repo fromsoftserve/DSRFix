@@ -1014,7 +1014,7 @@ void Configure(const std::filesystem::path& root, LogFn log, CameraFn camera, Co
     g_minCaster = static_cast<float>(_wtof(text));
     GetPrivateProfileStringW(L"PointShadow", L"FacingCull", L"0", text, 64, ini.c_str());
     g_facing = static_cast<float>(_wtof(text));
-    GetPrivateProfileStringW(L"PointShadow", L"MaxDistance", L"30", text, 64, ini.c_str());
+    GetPrivateProfileStringW(L"PointShadow", L"MaxDistance", L"0", text, 64, ini.c_str()); // 0 = cube shadows off (release default)
     g_maxDistance = static_cast<float>(_wtof(text));
     std::ostringstream t;
     t << "configured: Enabled " << g_enabled << ", Size " << g_size << ", CascadeMask " << g_cascadeMask

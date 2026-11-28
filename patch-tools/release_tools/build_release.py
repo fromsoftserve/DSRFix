@@ -20,7 +20,7 @@ EXTRA = "_DSRFix_README"
 # file -> [(section, key, value)]  debug/log-only keys (checked in dlaa-native/.wt_ptdespec, live DLL e1b6bf3c)
 RELEASE_INI = {
     "dsr_tonemap.ini": [("Tonemap", "Recon", "0")],          # read-only "[tonemap]" log line every second
-    "dsr_pointshadow.ini": [("PointShadow", "LogEvery", "0")],  # stats block + cube readback stall every 600 frames
+    "dsr_pointshadow.ini": [("PointShadow", "LogEvery", "0"), ("PointShadow", "MaxDistance", "0")],  # LogEvery: stats + cube readback stall; MaxDistance 0: cube point-light shadows off (Enabled stays 1 for two-sided sun casters)
     "dsr_vol.ini": [("Vol", "PeriodFrames", "0")],            # periodic recon burst dump every 1800 frames
     # diagnostics/tracers forced off in every release, whatever the live dev config is
     "dsr_frametime.ini": [("FrameTime", "Enabled", "0"), ("FrameTime", "Overlay", "0"), ("FrameTime", "SummaryEvery", "0")],

@@ -1,5 +1,38 @@
 # Player Giant Armor cloth (engine-native test)
 
+## 2026-11-28: parts route (id 300) build — current test
+
+The static world-add trace ([c2870-cloth-player-transfer.md](c2870-cloth-player-transfer.md#world-add-trace-2026-11-28))
+found that a chrbnd id-700 rig is only simulated for `EnemyIns`, so the c0000 route below should
+load but **not** move. Partsbnd hkx **id 300** is reached by `PlayerIns` (0x206590 → 0x2092c0 →
+0x208e50 → world add). This build uses that route.
+
+- `build.py --parts` → `player_cloth/build_parts/`. The same 14-bone rig, FLVER bones and tabard
+  reskin as below, but the rig goes into each `BD_A_2870(_M).partsbnd` as id 300
+  (`…\parts\BD_A_2870\BD_A_2870(_M).hkx`). **c0000 anibnd and chrbnd are not written.** The
+  Steam install's c0000 files are vanilla again (sha1 4853ac22 / 6e0c9336).
+- Sources: the live Steam parts (sha1 d8686bcd / 0ffe5573; not vanilla, probably the
+  armor-spec texture install). Outputs: sha1 429940c2 / 39695939, 15.8 MB each.
+- `verify_parts.py`: ALL OK. Ids 100/200 → 100/200/300, the tpf is untouched, and the hkx reloads
+  with 15 bodies and 22 constraints. Only `Spine1` is keyframed. Every body names a bone in the
+  part FLVER and sits within 0.7 mm of it. The first 78 bones are unchanged (now 92), and the
+  palettes are 29 / 13.
+- **PAUSED 2026-11-28: restored** (live back to d8686bcd / 0ffe5573). Installed briefly, not tested in-game. Reinstall with `install_parts.py`.
+- Install: `py -3 player_cloth/install_parts.py` (backs up to `backup_parts/`). Undo:
+  `--restore`. If `armor_spec_audit` reinstalls these files, rerun the build and the install.
+
+**Test:** equip Giant Armor (531000), then turn in place, roll and bow.
+- **Swing or lag at the hem:** the parts route works. The rig is part of the armor and appears
+  only on Giant Armor; nothing else changes.
+- **Crash on load or equip:** restore. Then break on 0x2092c0 / 0x208e50, or retest with the
+  FLVER changes only (no id 300).
+- **No motion:** the likely suspects are, in order:
+  1. Part-only bones not receiving `PhysRigidToMdlMtx` writes: the bone-name match in 0x2c22a0 is unverified.
+  2. Slots 1–6 in 0x206590 not including the body part.
+  3. A writer artifact in the hkx. The control is the same file installed in c2870 as id 700.
+
+---
+
 2026-11-24. This puts the Anor Londo giant's cloth-rigid tabard rig (see
 [c2870-cloth-findings.md](c2870-cloth-findings.md)) on the player's Giant Armor (`BD_A_2870`). The
 route is engine-native: it adds bones plus an id-700 `_c.hkx` to the player chrbnd. Whether DSR

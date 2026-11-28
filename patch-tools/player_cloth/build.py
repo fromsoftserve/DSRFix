@@ -14,6 +14,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(HERE)
 GAME = os.path.dirname(MOD)
+if not os.path.exists(os.path.join(GAME, 'chr', 'c0000.chrbnd.dcx')):
+    GAME = os.environ.get('DSR_GAME', r'D:\SteamLibrary\steamapps\common\DARK SOULS REMASTERED')
+# --parts: dormant per-part route (2026-11-28 world-add trace). The rig goes into the partsbnd as
+# hkx id 300; c0000 anibnd/chrbnd are read only (for Spine1's bind pose) and are not written.
+PARTS_ROUTE = '--parts' in sys.argv
 sys.path.insert(0, os.path.join(MOD, 'metal_roughness_patch'))
 sys.path.insert(0, HERE)
 from souls_io import maybe_dcx, dcx_read, dcx_write, bnd3_read, bnd3_rebuild, SEP
@@ -24,7 +29,7 @@ from soulstruct.havok.core import HKX
 from soulstruct.utilities.maths import Vector4
 from soulstruct.havok.utilities.maths import Quaternion
 
-OUT = os.path.join(HERE, 'build')
+OUT = os.path.join(HERE, 'build_parts' if PARTS_ROUTE else 'build')
 SCALE_LOG = []
 os.makedirs(OUT, exist_ok=True)
 
@@ -421,11 +426,17 @@ def main():
         assert len([1 for _ in range(1)]) and f2.meshes[1]['bone_count'] == stats[1]['palette']
         pe = [dict(id=e['id'], name=e['name'], data=e['data']) for e in pents]
         pe[fi]['data'] = fl_new
+        if PARTS_ROUTE:
+            # parts dispatcher 0x559630: id 300 -> hkx slot 0, paired with model slot 0 (id 200)
+            assert not any(e['id'] // 100 == 3 for e in pe), 'partsbnd already has an id 3xx'
+            fname = pe[fi]['name']
+            pe.append(dict(id=300, name=fname[:fname.rindex('.')] + '.hkx', data=cloth_new))
+            pe.sort(key=lambda e: e['id'])
         parts_out[pname] = dcx_write(phdr, bnd3_write(pb, pe))
         log[pname] = stats
 
     # ---- write
-    outs = {'c0000.anibnd.dcx': ani_new, 'c0000.chrbnd.dcx': chr_new}
+    outs = {} if PARTS_ROUTE else {'c0000.anibnd.dcx': ani_new, 'c0000.chrbnd.dcx': chr_new}
     outs.update({k + '.partsbnd.dcx': v for k, v in parts_out.items()})
     for k, v in outs.items():
         open(os.path.join(OUT, k), 'wb').write(v)

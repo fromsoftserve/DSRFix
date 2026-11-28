@@ -1,0 +1,1759 @@
+files 740
+AM_A_1000.partsbnd.dcx 72 3 extra: ['AM_A_1000']
+AM_A_2560.partsbnd.dcx 78 1 extra: ['AM_A_2560', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_2570.partsbnd.dcx 83 1 extra: ['AM_A_2570', 'L_Pad', 'L_Weapon01', 'L_shield', 'R weapon', 'R_Pad', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R']
+AM_A_2870.partsbnd.dcx 78 1 extra: ['AM_A_2870', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_8200.partsbnd.dcx 93 3 extra: ['AM_A_8200', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9200.partsbnd.dcx 81 1 extra: ['AM_A_9200', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9210.partsbnd.dcx 80 3 extra: ['AM_A_9210', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9220.partsbnd.dcx 82 2 extra: ['AM_A_9220', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9240.partsbnd.dcx 80 2 extra: ['AM_A_9240', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9250.partsbnd.dcx 78 3 extra: ['AM_A_9250', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9290.partsbnd.dcx 80 1 extra: ['AM_A_9290', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9310.partsbnd.dcx 141 2 extra: ['AM_A_9310']
+AM_A_9390.partsbnd.dcx 72 4 extra: ['AM_A_9390', 'AM_A_9390_A', 'ertr']
+AM_A_9470.partsbnd.dcx 81 1 extra: ['AM_A_9470', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9490.partsbnd.dcx 81 2 extra: ['AM_A_9490', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9500.partsbnd.dcx 82 4 extra: ['AM_M_9500', 'Camera01', 'Camera01.Target', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9509.partsbnd.dcx 82 4 extra: ['AM_M_9500', 'Camera01', 'Camera01.Target', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9550.partsbnd.dcx 82 4 extra: ['AM_M_9550', 'Camera01', 'Camera01.Target', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9560.partsbnd.dcx 81 2 extra: ['AM_A_9560', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9570.partsbnd.dcx 80 4 extra: ['AM_A_9570', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9600.partsbnd.dcx 84 0 extra: ['HE_M_00_00', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+AM_A_9630.partsbnd.dcx 78 1 extra: ['AM_A_9630', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9700.partsbnd.dcx 81 2 extra: ['AM_A_9560', 'AM_A_9700', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_A_9730.partsbnd.dcx 102 1 extra: ['AM_A_9730', 'B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'L_Arm_Root', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Arm_Root']
+AM_F_0000.partsbnd.dcx 78 1 extra: ['AM_F_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_2520.partsbnd.dcx 79 2 extra: ['AM_F_2520', 'AM_F_2520_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_2540.partsbnd.dcx 79 2 extra: ['AM_F_2540', 'AM_F_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_2550.partsbnd.dcx 79 2 extra: ['AM_F_2550', 'AM_F_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_5320.partsbnd.dcx 78 1 extra: ['AM_F_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_5370.partsbnd.dcx 79 2 extra: ['AM_F_5370', 'AM_F_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_8990.partsbnd.dcx 78 1 extra: ['AM_F_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9230.partsbnd.dcx 72 2 extra: ['AM_F_9230_A', 'ertr']
+AM_F_9260.partsbnd.dcx 80 2 extra: ['AM_M_9260', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9270.partsbnd.dcx 81 4 extra: ['AM_F_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9280.partsbnd.dcx 81 2 extra: ['AM_F_9280', 'AM_F_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9300.partsbnd.dcx 80 1 extra: ['AM_F_9300', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9320.partsbnd.dcx 101 2 extra: ['AM_F_9320', 'AM_F_9320_A', 'B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Po01']
+AM_F_9340.partsbnd.dcx 79 3 extra: ['AM_F_9340', 'AM_F_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9341.partsbnd.dcx 80 4 extra: ['AM_F_9340_A', 'AM_F_9340_B', 'AM_F_9341', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9350.partsbnd.dcx 58 2 extra: ['AM_F_9350_A']
+AM_F_9360.partsbnd.dcx 72 3 extra: ['AM_F_9360', 'AM_F_9360_A']
+AM_F_9370.partsbnd.dcx 72 2 extra: ['AM_F_9370', 'AM_F_9370_A', 'ertr']
+AM_F_9371.partsbnd.dcx 72 2 extra: ['AM_F_9371', 'AM_F_9371_A', 'ertr']
+AM_F_9372.partsbnd.dcx 72 2 extra: ['AM_F_9372', 'AM_F_9372_A', 'ertr']
+AM_F_9380.partsbnd.dcx 72 5 extra: ['AM_F_9380', 'AM_F_9380_A']
+AM_F_9400.partsbnd.dcx 72 5 extra: ['AM_F_9400', 'AM_F_9400_A']
+AM_F_9420.partsbnd.dcx 73 2 extra: ['AM_F_9420_A', 'AM_M_9420_A', 'オブジェクト05']
+AM_F_9430.partsbnd.dcx 159 1 extra: ['AM_F_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9440.partsbnd.dcx 72 3 extra: ['AM_F_9440', 'AM_F_9440_A']
+AM_F_9450.partsbnd.dcx 72 3 extra: ['AM_F_01', 'AM_F_9450']
+AM_F_9450_L_S.partsbnd.dcx 72 3 extra: ['AM_F_01', 'AM_F_9450']
+AM_F_9450_M_S.partsbnd.dcx 72 3 extra: ['AM_F_01', 'AM_F_9450']
+AM_F_9460.partsbnd.dcx 72 3 extra: ['AM_F_9460', 'AM_F_9460_A']
+AM_F_9480.partsbnd.dcx 81 3 extra: ['AM_F_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9510.partsbnd.dcx 81 4 extra: ['AM_F_9510', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9520.partsbnd.dcx 81 3 extra: ['AM_F_9520', 'AM_F_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9521.partsbnd.dcx 79 3 extra: ['AM_F_9521', 'AM_F_9521_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9529.partsbnd.dcx 79 3 extra: ['AM_F_9529', 'AM_F_9529_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9530.partsbnd.dcx 80 3 extra: ['AM_F_9530', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9540.partsbnd.dcx 81 2 extra: ['AM_F_9540', 'AM_F_9540_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9610.partsbnd.dcx 80 1 extra: ['AM_F_9610', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9620.partsbnd.dcx 80 5 extra: ['AM_F_9620', 'AM_F_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9710.partsbnd.dcx 81 2 extra: ['AM_F_9710', 'AM_F_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_F_9720.partsbnd.dcx 84 2 extra: ['AM_F_9720', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'R_Arm_Root', 'R_Arm_Root01', 'R_Arm_Root02', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L']
+AM_F_9740.partsbnd.dcx 78 1 extra: ['AM_F_9740', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_0000.partsbnd.dcx 78 1 extra: ['AM_M_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_2520.partsbnd.dcx 79 2 extra: ['AM_M_2520', 'AM_M_2520_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_2540.partsbnd.dcx 79 2 extra: ['AM_M_2540', 'AM_M_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_2550.partsbnd.dcx 79 2 extra: ['AM_M_2550', 'AM_M_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_5320.partsbnd.dcx 78 2 extra: ['AM_M_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_5370.partsbnd.dcx 79 2 extra: ['AM_M_5370', 'AM_M_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_6200.partsbnd.dcx 71 5 extra: ['AM_M_6200']
+AM_M_8990.partsbnd.dcx 78 1 extra: ['AM_M_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9230.partsbnd.dcx 72 2 extra: ['AM_M_9230_A', 'ertr']
+AM_M_9260.partsbnd.dcx 81 3 extra: ['AM_M_9260', 'AM_M_9260_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9270.partsbnd.dcx 82 5 extra: ['AM_M_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9280.partsbnd.dcx 81 2 extra: ['AM_M_9280', 'AM_M_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9289.partsbnd.dcx 81 2 extra: ['AM_M_9289', 'AM_M_9289_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9300.partsbnd.dcx 81 2 extra: ['AM_M_9300', 'AM_M_9300_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9309.partsbnd.dcx 81 2 extra: ['AM_M_9309', 'AM_M_9309_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9320.partsbnd.dcx 79 2 extra: ['AM_M_9320', 'AM_M_9320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9340.partsbnd.dcx 79 3 extra: ['AM_M_9340', 'AM_M_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9341.partsbnd.dcx 80 4 extra: ['AM_M_9340_A', 'AM_M_9340_B', 'AM_M_9341', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9349.partsbnd.dcx 79 3 extra: ['AM_M_9349', 'AM_M_9349_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9350.partsbnd.dcx 60 5 extra: ['AM_M_01', 'AM_M_9350', 'AM_M_9350_A']
+AM_M_9360.partsbnd.dcx 72 3 extra: ['AM_M_9360', 'AM_M_9360_A']
+AM_M_9370.partsbnd.dcx 74 4 extra: ['AM_M_9360_A', 'AM_M_9360_B', 'AM_M_9370', 'ertr']
+AM_M_9371.partsbnd.dcx 74 4 extra: ['AM_M_9361_A', 'AM_M_9361_B', 'AM_M_9371', 'ertr']
+AM_M_9372.partsbnd.dcx 74 4 extra: ['AM_M_9362_A', 'AM_M_9362_B', 'AM_M_9372', 'ertr']
+AM_M_9372_L_S.partsbnd.dcx 74 4 extra: ['AM_M_9362_A', 'AM_M_9362_B', 'AM_M_9372', 'ertr']
+AM_M_9372_M_S.partsbnd.dcx 74 4 extra: ['AM_M_9362_A', 'AM_M_9362_B', 'AM_M_9372', 'ertr']
+AM_M_9379.partsbnd.dcx 73 3 extra: ['AM_M_9379', 'AM_M_9379_A', 'ertr']
+AM_M_9380.partsbnd.dcx 72 2 extra: ['AM_M_9380', 'AM_M_9380_A']
+AM_M_9389.partsbnd.dcx 72 2 extra: ['AM_M_9389', 'AM_M_9389_A']
+AM_M_9400.partsbnd.dcx 72 6 extra: ['AM_M_9400_A']
+AM_M_9410.partsbnd.dcx 80 2 extra: ['AM_M_9410', 'AM_M_9410_A', '固定ダミー']
+AM_M_9420.partsbnd.dcx 71 1 extra: ['AM_M_9420_A']
+AM_M_9430.partsbnd.dcx 159 1 extra: ['AM_M_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9440.partsbnd.dcx 72 3 extra: ['AM_M_9440', 'AM_M_9440_A']
+AM_M_9450.partsbnd.dcx 71 2 extra: ['AM_M_9450']
+AM_M_9460.partsbnd.dcx 72 3 extra: ['AM_M_9460', 'AM_M_9460_A']
+AM_M_9480.partsbnd.dcx 81 3 extra: ['AM_M_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9510.partsbnd.dcx 81 4 extra: ['AM_M_9510', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9520.partsbnd.dcx 81 3 extra: ['AM_M_9520', 'AM_M_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9521.partsbnd.dcx 79 3 extra: ['AM_M_9521', 'AM_M_9521_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9530.partsbnd.dcx 80 3 extra: ['AM_M_9530', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9540.partsbnd.dcx 81 2 extra: ['AM_M_9540', 'AM_M_9540_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9590.partsbnd.dcx 78 1 extra: ['AM_M_9590_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9610.partsbnd.dcx 81 2 extra: ['AM_M_9610', 'AM_M_9610_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9620.partsbnd.dcx 80 5 extra: ['AM_M_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9710.partsbnd.dcx 81 2 extra: ['AM_M_9710', 'AM_M_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+AM_M_9720.partsbnd.dcx 84 2 extra: ['AM_M_9720', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'R_Arm_Root', 'R_Arm_Root01', 'R_Arm_Root02', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L']
+AM_M_9740.partsbnd.dcx 78 1 extra: ['AM_M_9740', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_1000.partsbnd.dcx 93 4 extra: ['BD_A_1000', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+BD_A_2570.partsbnd.dcx 80 5 extra: ['BD_A_2570', 'L_Weapon01', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_2870.partsbnd.dcx 80 5 extra: ['BD_A_2870', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_8200.partsbnd.dcx 95 9 extra: ['BD_A_8200', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+BD_A_9200.partsbnd.dcx 80 3 extra: ['BD_A_9200', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9210.partsbnd.dcx 86 4 extra: ['BD_A_01', 'BD_A_02', 'BD_A_03', 'BD_A_04', 'BD_A_9210', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L']
+BD_A_9240.partsbnd.dcx 81 4 extra: ['BD_A_9240', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9250.partsbnd.dcx 80 9 extra: ['BD_A_9250', 'BD_A_9250_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9290.partsbnd.dcx 82 4 extra: ['BD_A_9290', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9310.partsbnd.dcx 171 9 extra: ['BD_A_01', 'BD_A_9310', 'BD_A_9310_A', 'B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'L_Arm_Root', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01']
+BD_A_9390.partsbnd.dcx 74 6 extra: ['BD_A_01', 'BD_A_02', 'BD_A_9390', 'Cylinder01', 'ertr']
+BD_A_9470.partsbnd.dcx 83 7 extra: ['BD_A_9470', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9490.partsbnd.dcx 82 8 extra: ['BD_A_9490', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9500.partsbnd.dcx 80 9 extra: ['BD_A_9500', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9509.partsbnd.dcx 80 9 extra: ['BD_A_9500', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9550.partsbnd.dcx 81 10 extra: ['BD_A_9550', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9560.partsbnd.dcx 83 7 extra: ['BD_A_9560', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9570.partsbnd.dcx 80 9 extra: ['BD_A_9570_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9600.partsbnd.dcx 78 3 extra: ['A_9600', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9630.partsbnd.dcx 82 2 extra: ['BD_A_01', 'BD_A_9630', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9700.partsbnd.dcx 88 5 extra: ['BD_A_9700', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_A_9730.partsbnd.dcx 108 4 extra: ['BD_A_9730', 'B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'L_Arm_Root', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Arm_Root']
+BD_F_0000.partsbnd.dcx 79 3 extra: ['BD_F_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_2520.partsbnd.dcx 86 13 extra: ['BD_F_2520', 'BD_F_2520_A', 'Cloth_L', 'Cloth_R', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_2540.partsbnd.dcx 79 5 extra: ['BD_F_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_2550.partsbnd.dcx 80 5 extra: ['BD_F_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_2560.partsbnd.dcx 80 5 extra: ['BD_F_2560', 'BD_F_2560_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_5320.partsbnd.dcx 81 7 extra: ['BD_F_5320', 'BD_F_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_5370.partsbnd.dcx 84 9 extra: ['BD_F_5370', 'BD_F_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_8990.partsbnd.dcx 79 2 extra: ['BD_F_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9220.partsbnd.dcx 83 5 extra: ['BD_F_9220', 'BD_F_9220_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9230.partsbnd.dcx 75 17 extra: ['BD_F_9230', 'BD_F_9230_A', 'ertr']
+BD_F_9260.partsbnd.dcx 81 9 extra: ['BD_F_9260', 'BD_F_9260_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9270.partsbnd.dcx 82 8 extra: ['BD_F_9270', 'BD_F_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9280.partsbnd.dcx 83 10 extra: ['BD_F_9280', 'BD_F_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9300.partsbnd.dcx 81 8 extra: ['BD_F_9300', 'BD_F_9300_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9320.partsbnd.dcx 85 14 extra: ['BD_F_9320', 'BD_F_9320_A', 'B_Wepon_Case0_L01', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9340.partsbnd.dcx 81 11 extra: ['BD_F_9340', 'BD_F_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9341.partsbnd.dcx 81 11 extra: ['BD_F_9341', 'BD_F_9341_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9350.partsbnd.dcx 60 9 extra: ['BD_F_9350_A']
+BD_F_9360.partsbnd.dcx 77 7 extra: ['BD_F_9360', 'BD_F_9360_A']
+BD_F_9370.partsbnd.dcx 74 8 extra: ['BD_F_9370', 'BD_F_9370_A', 'ertr']
+BD_F_9371.partsbnd.dcx 74 8 extra: ['BD_F_9371', 'BD_F_9371_A', 'ertr']
+BD_F_9372.partsbnd.dcx 74 8 extra: ['BD_F_9372', 'BD_F_9372_A', 'ertr']
+BD_F_9380.partsbnd.dcx 74 6 extra: ['BD_F_9380', 'BD_F_9380_A']
+BD_F_9400.partsbnd.dcx 72 7 extra: ['BD_F_9400_A']
+BD_F_9420.partsbnd.dcx 75 10 extra: ['BD_F_9420', 'BD_F_9420_A', 'オブジェクト05']
+BD_F_9430.partsbnd.dcx 107 9 extra: ['BD_F_9430', 'BD_F_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9440.partsbnd.dcx 76 16 extra: ['BD_F_9440', 'BD_F_9440_A']
+BD_F_9450.partsbnd.dcx 73 9 extra: ['BD_F_9450', 'BD_F_9450_A']
+BD_F_9460.partsbnd.dcx 80 13 extra: ['BD_F_01', 'BD_F_9460', 'BD_F_9460_A']
+BD_F_9480.partsbnd.dcx 82 4 extra: ['BD_F_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9510.partsbnd.dcx 83 12 extra: ['BD_F_9510', 'BD_F_9510_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9520.partsbnd.dcx 86 13 extra: ['BD_F_9520', 'BD_F_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9521.partsbnd.dcx 87 16 extra: ['BD_F_9521', 'BD_F_9521_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9529.partsbnd.dcx 87 16 extra: ['BD_F_9529', 'BD_F_9529_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9530.partsbnd.dcx 84 11 extra: ['BD_F_9530', 'BD_F_9530_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9540.partsbnd.dcx 83 12 extra: ['BD_F_9540', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9610.partsbnd.dcx 80 6 extra: ['BD_F_9610', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9620.partsbnd.dcx 79 8 extra: ['BD_F_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9710.partsbnd.dcx 84 7 extra: ['BD_F_9710', 'BD_F_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_F_9720.partsbnd.dcx 95 8 extra: ['BD_F_9720', 'BD_F_9720_A', 'BD_M_9720', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_pad', 'R_Arm_Root', 'R_Arm_Root01', 'R_Arm_Root02', 'R_Weapon_to_left', 'R_pad']
+BD_F_9740.partsbnd.dcx 83 11 extra: ['BD_F_9740', 'BD_F_9740_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_0000.partsbnd.dcx 78 1 extra: ['BD_M_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_2520.partsbnd.dcx 86 14 extra: ['BD_M_2520', 'BD_M_2520_A', 'Cloth_L', 'Cloth_R', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_2540.partsbnd.dcx 79 5 extra: ['BD_M_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_2550.partsbnd.dcx 81 5 extra: ['BD_M_2520_B', 'BD_M_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_2560.partsbnd.dcx 81 5 extra: ['BD_M_2560', 'BD_M_2560_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_5320.partsbnd.dcx 81 7 extra: ['BD_M_5320', 'BD_M_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_5370.partsbnd.dcx 84 9 extra: ['BD_M_5370', 'BD_M_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_6200.partsbnd.dcx 94 5 extra: ['BD_M_6200', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+BD_M_8990.partsbnd.dcx 78 1 extra: ['BD_M_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9220.partsbnd.dcx 83 5 extra: ['BD_F_9220', 'BD_M_9220', 'BD_M_9220_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9230.partsbnd.dcx 76 18 extra: ['BD_M_9230', 'BD_M_9230_A', 'ertr']
+BD_M_9260.partsbnd.dcx 81 6 extra: ['BD_M_9260', 'BD_M_9260_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9270.partsbnd.dcx 82 7 extra: ['BD_M_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9280.partsbnd.dcx 83 9 extra: ['BD_M_9280', 'BD_M_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9289.partsbnd.dcx 83 9 extra: ['BD_M_9289', 'BD_M_9289_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9300.partsbnd.dcx 82 9 extra: ['BD_M_9300', 'BD_M_9300_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9309.partsbnd.dcx 82 9 extra: ['BD_M_9309', 'BD_M_9309_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9320.partsbnd.dcx 79 11 extra: ['BD_M_9320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9340.partsbnd.dcx 80 12 extra: ['BD_M_9340', 'BD_M_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9341.partsbnd.dcx 80 12 extra: ['BD_M_9340', 'BD_M_9341', 'BD_M_9341_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9349.partsbnd.dcx 80 12 extra: ['BD_M_9349', 'BD_M_9349_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9350.partsbnd.dcx 60 10 extra: ['BD_M_9350_A']
+BD_M_9360.partsbnd.dcx 72 5 extra: ['BD_M_9360', 'BD_M_9360_A']
+BD_M_9370.partsbnd.dcx 73 7 extra: ['BD_M_9370', 'BD_M_9370_A', 'ertr']
+BD_M_9371.partsbnd.dcx 73 7 extra: ['BD_M_9371', 'BD_M_9371_A', 'ertr']
+BD_M_9372.partsbnd.dcx 73 7 extra: ['BD_M_9372', 'BD_M_9372_A', 'ertr']
+BD_M_9379.partsbnd.dcx 74 8 extra: ['BD_M_9372', 'BD_M_9372_A', 'BD_M_9372_B', 'ertr']
+BD_M_9380.partsbnd.dcx 73 10 extra: ['BD_M_9380', 'BD_M_9380_A']
+BD_M_9389.partsbnd.dcx 73 10 extra: ['BD_M_9389', 'BD_M_9389_A']
+BD_M_9400.partsbnd.dcx 72 7 extra: ['BD_M_9400_A']
+BD_M_9410.partsbnd.dcx 82 6 extra: ['BD_M_0000_B', 'BD_M_9410', 'BD_M_9410_A', '固定ダミー']
+BD_M_9420.partsbnd.dcx 74 9 extra: ['BD_A_9420', 'BD_M_9420_A']
+BD_M_9430.partsbnd.dcx 83 7 extra: ['BD_M_9430', 'BD_M_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9440.partsbnd.dcx 77 15 extra: ['BD_M_9440', 'BD_M_9440_A']
+BD_M_9440_L_S.partsbnd.dcx 77 15 extra: ['BD_M_9440', 'BD_M_9440_A']
+BD_M_9440_M_S.partsbnd.dcx 77 16 extra: ['BD_M_9440', 'BD_M_9440_B']
+BD_M_9450.partsbnd.dcx 72 8 extra: ['BD_M_9450', 'BD_M_9450_A']
+BD_M_9460.partsbnd.dcx 73 13 extra: ['BD_M_9460', 'BD_M_9460_A']
+BD_M_9480.partsbnd.dcx 82 5 extra: ['BD_M_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9510.partsbnd.dcx 83 12 extra: ['BD_M_9510', 'BD_M_9510_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9520.partsbnd.dcx 85 13 extra: ['BD_M_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9521.partsbnd.dcx 85 14 extra: ['BD_F_9521', 'BD_M_9521', 'BD_M_9521_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9530.partsbnd.dcx 83 14 extra: ['BD_M_9530_A', 'LG_M_9530_A', 'LG_M_9530_B', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9540.partsbnd.dcx 83 12 extra: ['BD_M_9540', 'BD_M_9540_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9590.partsbnd.dcx 78 1 extra: ['BD_M_9590_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9610.partsbnd.dcx 81 7 extra: ['BD_M_9610', 'BD_M_9610_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9620.partsbnd.dcx 80 8 extra: ['BD_M_9620', 'BD_M_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9710.partsbnd.dcx 85 7 extra: ['BD_M_9710', 'BD_M_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+BD_M_9720.partsbnd.dcx 95 8 extra: ['BD_M_9720', 'BD_M_9720_A', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_pad', 'R_Arm_Root', 'R_Arm_Root01', 'R_Arm_Root02', 'R_Weapon_to_left', 'R_pad', 'R_weapon']
+BD_M_9740.partsbnd.dcx 83 11 extra: ['BD_M_9740', 'BD_M_9740_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_A_9000.partsbnd.dcx 78 2 extra: ['FC_A_9000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_F_0000.partsbnd.dcx 78 1 extra: ['FC_F_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_F_9000.partsbnd.dcx 79 1 extra: ['FC_F_9000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_F_9900.partsbnd.dcx 84 1 extra: ['FC_F_9900', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+FC_M_0000.partsbnd.dcx 78 1 extra: ['FC_M_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_M_9000.partsbnd.dcx 79 1 extra: ['FC_M_9000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+FC_M_9900.partsbnd.dcx 84 1 extra: ['FC_M_9900', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+FG_A_0000.partsbnd.dcx 7 4 extra: ['FG_A_0000', 'L_eyeA', 'L_eyeB', 'R_eyeA', 'R_eyeB', 'head_const']
+HD_A_1000.partsbnd.dcx 92 1 extra: ['HD_A_1000', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_2560.partsbnd.dcx 78 1 extra: ['HD_A_2560', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_2570.partsbnd.dcx 83 1 extra: ['HD_A_2570', 'L_Pad', 'L_Weapon01', 'L_shield', 'R weapon', 'R_Pad', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R']
+HD_A_2660.partsbnd.dcx 79 2 extra: ['HD_A_2660', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_2780.partsbnd.dcx 79 4 extra: ['HD_A_2780', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_2870.partsbnd.dcx 78 2 extra: ['HD_A_2870', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_2920.partsbnd.dcx 78 3 extra: ['HD_A_2920', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_3320.partsbnd.dcx 81 1 extra: ['HD_A_3220', 'HD_A_3320', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_3321.partsbnd.dcx 81 1 extra: ['HD_A_3221', 'HD_A_3321', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_3322.partsbnd.dcx 82 2 extra: ['HD_A_3222', 'HD_A_3322', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_3460.partsbnd.dcx 80 5 extra: ['HD_A_3460', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_4150.partsbnd.dcx 94 2 extra: ['HD_A_4150', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_4160.partsbnd.dcx 93 4 extra: ['HD_A_4160', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_5320.partsbnd.dcx 78 2 extra: ['HD_A_5320', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_5350.partsbnd.dcx 94 2 extra: ['L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Shield01', 'R_Arm_Root', 'R_Finger3']
+HD_A_5370.partsbnd.dcx 79 2 extra: ['HD_A_01', 'HD_A_5370', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_8200.partsbnd.dcx 94 1 extra: ['HD_A_8200', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_9101.partsbnd.dcx 259 1 extra: ['HD_A_9101', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_9120.partsbnd.dcx 259 1 extra: ['HD_A_9120', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_A_9121.partsbnd.dcx 93 1 extra: ['Egg_01', 'Egg_02', 'Egg_03', 'Egg_04', 'HD_A_9121', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41']
+HD_A_9130.partsbnd.dcx 80 2 extra: ['HD_A_9130', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9200.partsbnd.dcx 81 1 extra: ['HD_A_9200', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9210.partsbnd.dcx 80 3 extra: ['HD_A_9210', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9220.partsbnd.dcx 80 1 extra: ['HD_A_9220', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9240.partsbnd.dcx 81 2 extra: ['HD_A_01', 'HD_A_9240', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9250.partsbnd.dcx 78 4 extra: ['HD_Ｍ_9250', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9290.partsbnd.dcx 80 1 extra: ['HD_A_9290', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9310.partsbnd.dcx 72 5 extra: ['HD_A_9310']
+HD_A_9390.partsbnd.dcx 71 2 extra: ['HD_A_9390', 'ertr']
+HD_A_9470.partsbnd.dcx 80 1 extra: ['HD_A_9470', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9490.partsbnd.dcx 81 2 extra: ['HD_A_9490', 'HD_A_9560', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9500.partsbnd.dcx 82 1 extra: ['Camera01', 'Camera01.Target', 'HD_A_9500', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9509.partsbnd.dcx 82 1 extra: ['Camera01', 'Camera01.Target', 'HD_A_9509', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9550.partsbnd.dcx 80 1 extra: ['HD_F_9550', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9560.partsbnd.dcx 81 2 extra: ['HD_A_9560', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9570.partsbnd.dcx 80 2 extra: ['HD_A_9570', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9630.partsbnd.dcx 78 1 extra: ['HD_A_9630', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9700.partsbnd.dcx 83 5 extra: ['HD_A_01', 'HD_A_9700', 'HD_A_9700_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_A_9730.partsbnd.dcx 80 1 extra: ['HD_A_9730', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_0000.partsbnd.dcx 88 1 extra: ['HD_F_0000', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_F_2520.partsbnd.dcx 82 3 extra: ['Cloth_L', 'Cloth_R', 'HD_F_2520', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_2540.partsbnd.dcx 78 2 extra: ['HD_F_2540', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_2550.partsbnd.dcx 78 1 extra: ['HD_F_2550', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_8990.partsbnd.dcx 79 1 extra: ['FC_F_0000', 'Face', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9230.partsbnd.dcx 71 3 extra: ['HD_F_9230', 'ertr']
+HD_F_9260.partsbnd.dcx 81 4 extra: ['HD_F_9260', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9270.partsbnd.dcx 80 1 extra: ['HD_F_9270', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9280.partsbnd.dcx 81 3 extra: ['HD_F_9280', 'HD_M_9280', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9300.partsbnd.dcx 82 6 extra: ['HD_F_9300', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9320.partsbnd.dcx 100 3 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'HD_F_9320', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Po01', 'R_Shield01']
+HD_F_9340.partsbnd.dcx 82 11 extra: ['HD_F_9340', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9341.partsbnd.dcx 85 7 extra: ['HD_F_9341', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9350.partsbnd.dcx 61 5 extra: ['HD_F_9350']
+HD_F_9360.partsbnd.dcx 71 1 extra: ['HD_F_9360']
+HD_F_9370.partsbnd.dcx 72 4 extra: ['HD_F_9370', 'ertr']
+HD_F_9371.partsbnd.dcx 72 4 extra: ['HD_F_9371', 'ertr']
+HD_F_9372.partsbnd.dcx 72 4 extra: ['HD_F_9372', 'ertr']
+HD_F_9380.partsbnd.dcx 72 2 extra: ['HD_F_01', 'HD_F_9380']
+HD_F_9400.partsbnd.dcx 71 1 extra: ['HD_F_9400']
+HD_F_9420.partsbnd.dcx 73 4 extra: ['HD_F_9420', 'オブジェクト05']
+HD_F_9430.partsbnd.dcx 160 4 extra: ['HD_F_9430', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9440.partsbnd.dcx 71 4 extra: ['HD_F_9440']
+HD_F_9450.partsbnd.dcx 72 1 extra: ['HD_F_9450']
+HD_F_9460.partsbnd.dcx 75 6 extra: ['HD_F_9460']
+HD_F_9480.partsbnd.dcx 80 2 extra: ['HD_F_9480', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9510.partsbnd.dcx 80 1 extra: ['HD_F_9510', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9520.partsbnd.dcx 80 1 extra: ['HD_F_9520', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9521.partsbnd.dcx 80 1 extra: ['HD_F_9521', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9529.partsbnd.dcx 80 1 extra: ['HD_F_9521', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9530.partsbnd.dcx 80 1 extra: ['HD_F_9530', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9540.partsbnd.dcx 80 2 extra: ['HD_F_9540', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9600.partsbnd.dcx 78 3 extra: ['HD_F_9600_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9610.partsbnd.dcx 80 2 extra: ['HD_F_9610', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9620.partsbnd.dcx 81 10 extra: ['HD_F_2520', 'HD_F_9620', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9710.partsbnd.dcx 81 5 extra: ['HD_F_9710', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_F_9720.partsbnd.dcx 110 1 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'HD_F_9720', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01']
+HD_F_9740.partsbnd.dcx 78 1 extra: ['HD_F_9740', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_0000.partsbnd.dcx 89 1 extra: ['HD_M_0000', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_M_0001.partsbnd.dcx 82 2 extra: ['HD_M_0001', 'HD_M_9360', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_2520.partsbnd.dcx 82 3 extra: ['Cloth_L', 'Cloth_R', 'HD_M_2520', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_2540.partsbnd.dcx 78 2 extra: ['HD_M_2540', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_2550.partsbnd.dcx 78 1 extra: ['HD_M_2550', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_6200.partsbnd.dcx 94 2 extra: ['HD_M_6200', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+HD_M_8990.partsbnd.dcx 79 1 extra: ['HD_M_8990', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9230.partsbnd.dcx 71 3 extra: ['HD_M_9230', 'ertr']
+HD_M_9260.partsbnd.dcx 81 4 extra: ['HD_M_9260', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9270.partsbnd.dcx 80 1 extra: ['HD_M_9270', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9280.partsbnd.dcx 81 3 extra: ['HD_F_9280', 'HD_M_9280', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9289.partsbnd.dcx 81 3 extra: ['HD_F_9289', 'HD_M_9289', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9300.partsbnd.dcx 82 6 extra: ['BD_M_9300_A', 'HD_M_9300', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9320.partsbnd.dcx 79 3 extra: ['HD_M_9320', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9340.partsbnd.dcx 81 7 extra: ['HD_M_9340', 'HD_M_9341', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9341.partsbnd.dcx 84 7 extra: ['HD_M_9341', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9349.partsbnd.dcx 81 7 extra: ['HD_M_9349', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9350.partsbnd.dcx 61 6 extra: ['HD_M_9350']
+HD_M_9360.partsbnd.dcx 71 1 extra: ['HD_M_9360']
+HD_M_9370.partsbnd.dcx 72 2 extra: ['HD_M_9370', 'ertr']
+HD_M_9371.partsbnd.dcx 72 2 extra: ['HD_M_9371', 'ertr']
+HD_M_9372.partsbnd.dcx 72 2 extra: ['HD_M_9372', 'ertr']
+HD_M_9379.partsbnd.dcx 72 2 extra: ['HD_M_9372', 'ertr']
+HD_M_9380.partsbnd.dcx 72 2 extra: ['HD_M_9380']
+HD_M_9389.partsbnd.dcx 72 2 extra: ['HD_M_9389']
+HD_M_9400.partsbnd.dcx 71 1 extra: ['HD_M_9400']
+HD_M_9410.partsbnd.dcx 79 2 extra: ['HD_M_9410', '固定ダミー']
+HD_M_9420.partsbnd.dcx 72 2 extra: ['HD_M_9420']
+HD_M_9430.partsbnd.dcx 160 4 extra: ['HD_M_9430', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9440.partsbnd.dcx 71 4 extra: ['HD_M_9440']
+HD_M_9450.partsbnd.dcx 72 2 extra: ['HD_M_9450']
+HD_M_9460.partsbnd.dcx 72 2 extra: ['HD_M_9460']
+HD_M_9480.partsbnd.dcx 80 2 extra: ['HD_M_9480', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9510.partsbnd.dcx 80 1 extra: ['HR_M_9510', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9520.partsbnd.dcx 80 1 extra: ['HD_M_9520', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9521.partsbnd.dcx 80 1 extra: ['HD_M_9521', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9530.partsbnd.dcx 80 1 extra: ['HD_M_9530', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9540.partsbnd.dcx 80 2 extra: ['HD_M_9540', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9590.partsbnd.dcx 71 1 extra: ['HD_M_9590']
+HD_M_9600.partsbnd.dcx 78 3 extra: ['HD_M_9600', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9610.partsbnd.dcx 80 2 extra: ['HD_M_9610', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9620.partsbnd.dcx 81 10 extra: ['HD_M_9620', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9710.partsbnd.dcx 81 5 extra: ['HD_M_9710', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HD_M_9720.partsbnd.dcx 112 2 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'HD_M_9720', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01']
+HD_M_9740.partsbnd.dcx 78 1 extra: ['HD_M_9740', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0000.partsbnd.dcx 84 0 extra: ['HR_F_0000', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+HR_F_0002.partsbnd.dcx 79 10 extra: ['HR_F_0002', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0003.partsbnd.dcx 78 8 extra: ['HR_F_0003', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0004.partsbnd.dcx 79 10 extra: ['HR_F_0004', 'HR_F_9300', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0005.partsbnd.dcx 79 10 extra: ['HR_F_0005', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0006.partsbnd.dcx 80 14 extra: ['HR_F_0006', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0007.partsbnd.dcx 78 14 extra: ['HR_F_0007', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0008.partsbnd.dcx 78 14 extra: ['HR_F_0008', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_0009.partsbnd.dcx 81 14 extra: ['HR_F_0009', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'うら', '前髪', '前髪01']
+HR_F_0009_L_S.partsbnd.dcx 81 14 extra: ['HR_F_0009', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'うら', '前髪', '前髪01']
+HR_F_0009_M_S.partsbnd.dcx 81 14 extra: ['HR_F_0009', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'うら', '前髪', '前髪01']
+HR_F_0010.partsbnd.dcx 79 8 extra: ['HR_F_0008', 'HR_F_0009', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_F_9000.partsbnd.dcx 84 1 extra: ['HR_F_00', 'HR_F_9000', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub']
+HR_M_0000.partsbnd.dcx 84 0 extra: ['HE_M_00_00', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+HR_M_0001.partsbnd.dcx 84 11 extra: ['HR_M_0001', 'HR_M_0007', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub']
+HR_M_0002.partsbnd.dcx 80 12 extra: ['HR_M_0002', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'ＨＲ_M_01']
+HR_M_0003.partsbnd.dcx 85 13 extra: ['HR_M_0003', 'HR_M_01', 'L_eyeA', 'L_eyeB', 'R_Weapon_to_left', 'R_eyeA', 'R_eyeB', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R']
+HR_M_0004.partsbnd.dcx 80 14 extra: ['HR_M_0004', 'HR_M_0004 1', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_0005.partsbnd.dcx 79 14 extra: ['HR_M_0005', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_0006.partsbnd.dcx 79 9 extra: ['HR_M_0006', 'HR_M_01', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_0007.partsbnd.dcx 79 8 extra: ['HR_M_0007', 'HR_M_01', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_0008.partsbnd.dcx 84 11 extra: ['HR_M_0005', 'HR_M_0007', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub']
+HR_M_0010.partsbnd.dcx 79 14 extra: ['HR_M_0010', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_0011.partsbnd.dcx 79 10 extra: ['HR_M_0011', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'オブジェクト03']
+HR_M_0012.partsbnd.dcx 80 14 extra: ['HR_M_0012', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+HR_M_9000.partsbnd.dcx 84 1 extra: ['HR_M_9000', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+LG_A_9600.partsbnd.dcx 84 0 extra: ['HE_M_00_00', 'L_Arm_Root', 'L_Back_AS', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'L_Waist_AS']
+LG_F_0000.partsbnd.dcx 79 5 extra: ['LG_F_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_1000.partsbnd.dcx 92 3 extra: ['LG_F_1000_A', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+LG_F_2520.partsbnd.dcx 81 6 extra: ['Cloth_L', 'Cloth_R', 'LG_F_2520_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_2540.partsbnd.dcx 81 5 extra: ['LG_F_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_2550.partsbnd.dcx 81 6 extra: ['LG_F_2550', 'LG_F_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_2560.partsbnd.dcx 79 5 extra: ['LG_F_2560_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_2570.partsbnd.dcx 83 4 extra: ['LG_F_2570_A', 'L_Pad', 'L_Weapon01', 'L_shield', 'R weapon', 'R_Pad', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R']
+LG_F_2870.partsbnd.dcx 80 3 extra: ['LG_F_2870_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_5320.partsbnd.dcx 79 3 extra: ['LG_F_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_5370.partsbnd.dcx 79 6 extra: ['LG_F_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_8200.partsbnd.dcx 94 7 extra: ['LG_F_8200_A', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+LG_F_8990.partsbnd.dcx 79 2 extra: ['LG_F_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9200.partsbnd.dcx 80 3 extra: ['LG_F_9200_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9210.partsbnd.dcx 81 4 extra: ['LG_F_9210_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9220.partsbnd.dcx 81 5 extra: ['LG_F_9220_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9230.partsbnd.dcx 72 7 extra: ['LG_F_9230_A', 'ertr']
+LG_F_9240.partsbnd.dcx 80 4 extra: ['LG_F_9240_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9250.partsbnd.dcx 78 6 extra: ['LG_F_9250_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9260.partsbnd.dcx 81 5 extra: ['LG_F_9260_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9270.partsbnd.dcx 80 3 extra: ['LG_F_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9280.partsbnd.dcx 80 3 extra: ['LG_F_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9290.partsbnd.dcx 80 3 extra: ['LG_F_9290_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9300.partsbnd.dcx 80 3 extra: ['LG_F_9300_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9310.partsbnd.dcx 108 2 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'LG_F_9310_A', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Po01', 'R_Shield01']
+LG_F_9320.partsbnd.dcx 100 4 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'LG_F_9320_A', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01', 'L_Wepon_Case01', 'Lower_Root01', 'R_Po01', 'R_Shield01']
+LG_F_9340.partsbnd.dcx 78 5 extra: ['LG_F_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9341.partsbnd.dcx 78 5 extra: ['LG_F_9341_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9350.partsbnd.dcx 59 3 extra: ['LG_F_9350_A']
+LG_F_9360.partsbnd.dcx 71 4 extra: ['LG_F_9360_A']
+LG_F_9370.partsbnd.dcx 71 1 extra: ['LG_F_9370_A', 'ertr']
+LG_F_9371.partsbnd.dcx 71 1 extra: ['LG_F_9371_A', 'ertr']
+LG_F_9372.partsbnd.dcx 71 1 extra: ['LG_F_9372_A', 'ertr']
+LG_F_9380.partsbnd.dcx 71 3 extra: ['LG_F_9380_A']
+LG_F_9390.partsbnd.dcx 72 5 extra: ['LG_F_9390_A', 'ertr']
+LG_F_9400.partsbnd.dcx 74 12 extra: ['LG_F_9400', 'LG_F_9400_A']
+LG_F_9420.partsbnd.dcx 72 2 extra: ['LG_F_9420_A', 'オブジェクト05']
+LG_F_9430.partsbnd.dcx 105 3 extra: ['LG_F_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9440.partsbnd.dcx 73 4 extra: ['LG_F_9440_A']
+LG_F_9450.partsbnd.dcx 72 5 extra: ['LG_F_9450_A']
+LG_F_9460.partsbnd.dcx 71 3 extra: ['LG_F_9460_A']
+LG_F_9470.partsbnd.dcx 80 3 extra: ['LG_F_9470_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9480.partsbnd.dcx 81 10 extra: ['LG_F_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9490.partsbnd.dcx 81 5 extra: ['LG_F_9490_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9500.partsbnd.dcx 83 7 extra: ['Camera01', 'Camera01.Target', 'LG_F_9500_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9510.partsbnd.dcx 81 6 extra: ['LG_F_9510_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9520.partsbnd.dcx 81 5 extra: ['LG_F_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9521.partsbnd.dcx 80 5 extra: ['LG_F_9521_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9529.partsbnd.dcx 80 5 extra: ['LG_F_9529_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9530.partsbnd.dcx 81 5 extra: ['LG_F_9530_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9540.partsbnd.dcx 81 3 extra: ['LG_F_9540_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9550.partsbnd.dcx 81 6 extra: ['LG_F_9550_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9560.partsbnd.dcx 81 6 extra: ['LG_F_9560_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9570.partsbnd.dcx 82 9 extra: ['LG_F_9570_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9610.partsbnd.dcx 80 5 extra: ['LG_F_9610_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9620.partsbnd.dcx 80 5 extra: ['LG_F_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9630.partsbnd.dcx 81 4 extra: ['LG_F_9630', 'LG_F_9630_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9700.partsbnd.dcx 80 3 extra: ['LG_F_9700_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9710.partsbnd.dcx 86 10 extra: ['LG_F_9710', 'LG_F_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9720.partsbnd.dcx 112 5 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'LG_F_9720', 'LG_F_9720_A', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01', 'L_Weapon01']
+LG_F_9730.partsbnd.dcx 82 6 extra: ['LG_F_9730', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_F_9740.partsbnd.dcx 78 4 extra: ['LG_F_9740_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_0000.partsbnd.dcx 79 4 extra: ['LG_M_0000_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_1000.partsbnd.dcx 92 3 extra: ['LG_M_1000_A', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+LG_M_2520.partsbnd.dcx 82 6 extra: ['Cloth_L', 'Cloth_R', 'LG_M_2520_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_2540.partsbnd.dcx 81 6 extra: ['LG_M_2540_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_2550.partsbnd.dcx 82 6 extra: ['LG_M_2520_A', 'LG_M_2520_B', 'LG_M_2550', 'LG_M_2550_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_2560.partsbnd.dcx 79 5 extra: ['LG_M_2560_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_2570.partsbnd.dcx 84 5 extra: ['LG_M_2570', 'LG_M_2570_A', 'L_Pad', 'L_Weapon01', 'L_shield', 'R weapon', 'R_Pad', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L']
+LG_M_2870.partsbnd.dcx 81 3 extra: ['LG_M_2870_A', 'LG_M_2870_A02', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_5320.partsbnd.dcx 79 3 extra: ['LG_M_5320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_5370.partsbnd.dcx 80 7 extra: ['LG_M_5370_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_6200.partsbnd.dcx 92 5 extra: ['LG_M_6200', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+LG_M_8200.partsbnd.dcx 94 7 extra: ['LG_M_8200_A', 'L_Arm_Root', 'L_Finger3', 'L_Finger31', 'L_Finger32', 'L_Finger3Nub', 'L_Finger4', 'L_Finger41', 'L_Finger42', 'L_Finger4Nub', 'R_Arm_Root', 'R_Finger3']
+LG_M_8990.partsbnd.dcx 79 2 extra: ['LG_M_0000', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9200.partsbnd.dcx 80 3 extra: ['LG_M_9200_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9210.partsbnd.dcx 81 4 extra: ['LG_M_9210_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9220.partsbnd.dcx 81 5 extra: ['LG_M_9220_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9230.partsbnd.dcx 72 7 extra: ['LG_M_9230_A', 'ertr']
+LG_M_9240.partsbnd.dcx 80 4 extra: ['LG_M_9240_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9250.partsbnd.dcx 78 6 extra: ['LG_M_9250_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9260.partsbnd.dcx 81 5 extra: ['LG_M_9260_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9270.partsbnd.dcx 80 2 extra: ['LG_M_9270_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9280.partsbnd.dcx 80 3 extra: ['LG_M_9280_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9289.partsbnd.dcx 80 3 extra: ['LG_M_9289_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9290.partsbnd.dcx 80 3 extra: ['LG_M_9290_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9300.partsbnd.dcx 80 3 extra: ['LG_M_9300_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9309.partsbnd.dcx 80 3 extra: ['LG_M_9309_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9310.partsbnd.dcx 141 2 extra: ['LG_M_9310_A']
+LG_M_9320.partsbnd.dcx 78 2 extra: ['LG_M_9320_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9340.partsbnd.dcx 78 5 extra: ['LG_M_9340_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9341.partsbnd.dcx 78 5 extra: ['LG_M_9341_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9349.partsbnd.dcx 78 5 extra: ['LG_M_9349_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9350.partsbnd.dcx 59 3 extra: ['LG_M_9350_A']
+LG_M_9360.partsbnd.dcx 71 5 extra: ['LG_M_9360_A']
+LG_M_9370.partsbnd.dcx 72 1 extra: ['LG_M_9370_A', 'ertr']
+LG_M_9371.partsbnd.dcx 72 1 extra: ['LG_M_9371_A', 'ertr']
+LG_M_9372.partsbnd.dcx 72 1 extra: ['LG_M_9372_A', 'ertr']
+LG_M_9379.partsbnd.dcx 72 1 extra: ['LG_M_9379_A', 'ertr']
+LG_M_9380.partsbnd.dcx 71 3 extra: ['LG_M_9380_A']
+LG_M_9389.partsbnd.dcx 71 3 extra: ['LG_M_9389_A']
+LG_M_9390.partsbnd.dcx 71 4 extra: ['LG_M_9390_A', 'ertr']
+LG_M_9400.partsbnd.dcx 74 11 extra: ['LG_M_9400_A']
+LG_M_9410.partsbnd.dcx 80 2 extra: ['LG_M_9410_A', '固定ダミー']
+LG_M_9420.partsbnd.dcx 72 3 extra: ['LG_M_9420_A']
+LG_M_9430.partsbnd.dcx 105 3 extra: ['LG_M_9430_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9440.partsbnd.dcx 73 4 extra: ['LG_M_9440_A']
+LG_M_9450.partsbnd.dcx 71 4 extra: ['LG_M_9450_A']
+LG_M_9460.partsbnd.dcx 71 4 extra: ['LG_M_9460_A']
+LG_M_9470.partsbnd.dcx 80 3 extra: ['LG_M_9470_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9480.partsbnd.dcx 81 10 extra: ['LG_M_9480_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9490.partsbnd.dcx 80 4 extra: ['LG_M_9490_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9500.partsbnd.dcx 80 7 extra: ['LG_M_9500_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9509.partsbnd.dcx 80 7 extra: ['LG_M_9509_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9510.partsbnd.dcx 81 6 extra: ['LG_M_9510_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9520.partsbnd.dcx 81 5 extra: ['LG_M_9520_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9521.partsbnd.dcx 80 5 extra: ['LG_M_9521_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9530.partsbnd.dcx 81 5 extra: ['LG_M_9530_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9540.partsbnd.dcx 81 4 extra: ['LG_M_9540_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9550.partsbnd.dcx 81 6 extra: ['LG_M_9550_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9560.partsbnd.dcx 80 5 extra: ['LG_M_9560_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9570.partsbnd.dcx 82 9 extra: ['LG_M_9570_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9590.partsbnd.dcx 72 3 extra: ['LG_M_9590_A']
+LG_M_9610.partsbnd.dcx 80 5 extra: ['LG_M_9610_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9620.partsbnd.dcx 79 3 extra: ['LG_M_9620_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9630.partsbnd.dcx 81 4 extra: ['LG_M_9630', 'LG_M_9630_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9700.partsbnd.dcx 80 3 extra: ['LG_M_9700_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9710.partsbnd.dcx 86 10 extra: ['LG_M_9710', 'LG_M_9710_A', 'L_Arm_Root', 'R_Arm_Root', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9720.partsbnd.dcx 113 5 extra: ['B_Wepon_Case01', 'B_Wepon_Case0_L01', 'B_Wepon_Case0_R01', 'LG_M_02', 'LG_M_9720', 'LG_M_9720_A', 'L_Arm_Root', 'L_Arm_Root01', 'L_Arm_Root02', 'L_Po01', 'L_Shield01', 'L_Shoulderpad01']
+LG_M_9730.partsbnd.dcx 82 6 extra: ['LG_M_9730', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+LG_M_9740.partsbnd.dcx 79 5 extra: ['LG_M_9740_A', 'R_Weapon_to_left', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R']
+WP_A_0100.partsbnd.dcx 3 2 extra: [' d', 'Box01', 'SFX用']
+WP_A_0101.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0101', 'dymmy']
+WP_A_0102.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0102', 'dymmy']
+WP_A_0103.partsbnd.dcx 3 1 extra: [' d', 'SFX用', 'WP_A_0103']
+WP_A_0104.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0104', 'dymmy']
+WP_A_0105.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_M_9450', 'dymmy']
+WP_A_0106.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0106', 'dymmy']
+WP_A_0107.partsbnd.dcx 3 1 extra: [' d', 'SFX用', 'WP_A_0103']
+WP_A_0110.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0110', 'dymmy']
+WP_A_0111.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0111', 'dymmy']
+WP_A_0200.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0200', 'dymmy']
+WP_A_0201.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0201', 'dymmy']
+WP_A_0202.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0202', 'dymmy']
+WP_A_0203.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0203', 'dymmy']
+WP_A_0204.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0204', 'オブジェクト']
+WP_A_0206.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0206', 'dymmy']
+WP_A_0207.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0204', 'オブジェクト']
+WP_A_0208.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0208', 'dymmy']
+WP_A_0210.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0210', 'dymmy']
+WP_A_0211.partsbnd.dcx 3 1 extra: ['SFX用', 'c2700_weapon', 'dymmy']
+WP_A_0212.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0212', 'dymmy']
+WP_A_0213.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0213', 'dymmy']
+WP_A_0220.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0220', 'dymmy']
+WP_A_0221.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0221', 'dymmy']
+WP_A_0230.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0230', 'dymmy']
+WP_A_0231.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_M_0231', 'dymmy']
+WP_A_0240.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0240', 'dymmy']
+WP_A_0251.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0251', 'dymmy']
+WP_A_0252.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0252', 'dymmy']
+WP_A_0258.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_0258', 'dymmy']
+WP_A_0259.partsbnd.dcx 3 1 extra: ['M_9490_sword', 'SFX用', 'dymmy']
+WP_A_0260.partsbnd.dcx 3 1 extra: ['SFX用', 'dymmy', '\x7fWP_A_0260']
+WP_A_0263.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0263', 'dymmy']
+WP_A_0264.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0264', 'dymmy']
+WP_A_0265.partsbnd.dcx 3 1 extra: ['SFX用', 'dymmy', 'katana']
+WP_A_0266.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0208', 'dymmy']
+WP_A_0267.partsbnd.dcx 4 1 extra: ['SFX用', 'SFX用01', 'WP_A_0267', 'dymmy']
+WP_A_0268.partsbnd.dcx 3 2 extra: ['SFX用', 'dymmy', '\x7fWP_A_0268']
+WP_A_0269.partsbnd.dcx 4 1 extra: ['SFX用', 'SFX用01', 'WP_A_2769', 'dymmy']
+WP_A_0270.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0270', 'dymmy']
+WP_A_0271.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0271', 'オブジェクト']
+WP_A_0272.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_272', 'dymmy']
+WP_A_0273.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0273', 'dymmy']
+WP_A_0274.partsbnd.dcx 4 1 extra: ['SFX用', 'SFX用01', 'WP_A_0274', 'dymmy']
+WP_A_0280.partsbnd.dcx 3 1 extra: ['Cylinder01', 'SFX用', 'dymmy']
+WP_A_0281.partsbnd.dcx 73 1 extra: [' d', 'SFX用', 'WP_A_0281']
+WP_A_0282.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0282', 'dymmy']
+WP_A_0284.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_0284', 'dymmy']
+WP_A_0290.partsbnd.dcx 2 0 extra: ['SFX用', 'WP_A_1005']
+WP_A_0291.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0291', 'dymmy']
+WP_A_0300.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0300', 'dymmy']
+WP_A_0301.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0301', 'dymmy']
+WP_A_0302.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0302', 'dymmy']
+WP_A_0400.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0400', 'dymmy']
+WP_A_0401.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0401', 'dymmy']
+WP_A_0402.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0402', 'dymmy']
+WP_A_0403.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0403', 'オブジェクト']
+WP_A_0406.partsbnd.dcx 7 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0406', 'dymmy']
+WP_A_0450.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0450', 'dymmy']
+WP_A_0451.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0451', 'dymmy']
+WP_A_0452.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0452', 'dymmy']
+WP_A_0502.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0502', 'オブジェクト']
+WP_A_0503.partsbnd.dcx 5 1 extra: ['Box01', 'L_Arm_Root', 'R_Arm_Root', 'SFX用', 'dymmy']
+WP_A_0504.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0504', 'dymmy']
+WP_A_0505.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_M_0505', 'dymmy']
+WP_A_0506.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0506', 'dymmy']
+WP_A_0507.partsbnd.dcx 3 2 extra: ['SFX用', 'blackknight_axe', 'dymmy']
+WP_A_0508.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0508', 'dymmy']
+WP_A_0509.partsbnd.dcx 10 1 extra: ['SFX用', 'WP_A_0509', 'ctrl_01', 'ctrl_02', 'ctrl_03', 'ctrl_04', 'ctrl_05', 'ctrl_06', 'dymmy', 'master']
+WP_A_0510.partsbnd.dcx 5 2 extra: ['R_weapon', 'SFX用', 'WP_A_0510_L', 'dymmy']
+WP_A_0600.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0600', 'dymmy']
+WP_A_0601.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0601', 'dymmy']
+WP_A_0602.partsbnd.dcx 3 1 extra: ['SFX用', 'WA_A_0602', 'dymmy']
+WP_A_0603.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0603', 'dymmy']
+WP_A_0604.partsbnd.dcx 3 2 extra: ['Cylinder01', 'SFX用', 'dymmy']
+WP_A_0605.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0605', 'dymmy']
+WP_A_0606.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0606', 'dymmy']
+WP_A_0607.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0607', 'dymmy']
+WP_A_0608.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0608', 'dymmy']
+WP_A_0651.partsbnd.dcx 5 2 extra: ['FDirect02', 'SFX用', 'WP_A_0651', 'dymmy', 'model_weapon2']
+WP_A_0652.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0652', 'dymmy']
+WP_A_0652_L.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0652_L', 'dymmy']
+WP_A_0652_L_S.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0652_L', 'dymmy']
+WP_A_0653.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0653', 'dymmy']
+WP_A_0654.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0654', 'dymmy']
+WP_A_0655.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0655', 'dymmy']
+WP_A_0656.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0656', 'dymmy']
+WP_A_0657.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_657', 'dymmy']
+WP_A_0658.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0658', 'dymmy']
+WP_A_0659.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0659', 'dymmy']
+WP_A_0700.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0700', 'dymmy']
+WP_A_0702.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0702 ', 'dymmy']
+WP_A_0703.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0703', 'dymmy']
+WP_A_0710.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0710', 'dymmy']
+WP_A_0720.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0720', 'dymmy']
+WP_A_0721.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0721', 'dymmy']
+WP_A_0722.partsbnd.dcx 5 2 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_M_0722', 'dymmy']
+WP_A_0730.partsbnd.dcx 4 1 extra: ['SFX用', 'WP_A_0730', 'dymmy']
+WP_A_0731.partsbnd.dcx 3 1 extra: ['SFX用', 'blackknight_pole', 'dymmy']
+WP_A_0740.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_0740', 'dymmy']
+WP_A_0801.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0801', 'dymmy']
+WP_A_0802.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0802', 'dymmy']
+WP_A_0803.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0803', 'dymmy']
+WP_A_0804.partsbnd.dcx 3 1 extra: ['Cylinder01', 'SFX用', 'dymmy']
+WP_A_0805.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0805', 'dymmy']
+WP_A_0810.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0810', 'dymmy']
+WP_A_0811.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0811', 'dymmy']
+WP_A_0901.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0910', 'dymmy']
+WP_A_0902.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_0902', 'dymmy']
+WP_A_0903.partsbnd.dcx 5 2 extra: ['SFX用', 'WP_A_01', 'WP_A_0903', 'dymmy']
+WP_A_0904.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0901', 'dymmy']
+WP_A_0905.partsbnd.dcx 4 3 extra: ['SFX用', 'WP_A_01', 'WP_A_0905', 'dymmy']
+WP_A_0906.partsbnd.dcx 4 2 extra: ['Box01', 'Box02', 'SFX用', 'dymmy']
+WP_A_0907.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0907', 'dymmy']
+WP_A_0908.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0908', 'dymmy']
+WP_A_0909.partsbnd.dcx 4 1 extra: ['SFX用', 'WP_A_0909', 'dymmy']
+WP_A_0910.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0910', 'dymmy']
+WP_A_0911.partsbnd.dcx 2 0 extra: ['SFX用', 'dymmy']
+WP_A_0912.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_0912', 'dymmy']
+WP_A_0913.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0913', 'dymmy']
+WP_A_0914.partsbnd.dcx 4 2 extra: ['SFX用', 'WP_A_0914', 'dymmy', 'オブジェクト02']
+WP_A_0915.partsbnd.dcx 5 3 extra: ['Cylinder01', 'SFX用', 'dymmy', 'オブジェクト02']
+WP_A_0916.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_0916', 'dymmy']
+WP_A_0920.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0920', 'dymmy']
+WP_A_0921.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_0921', 'dymmy']
+WP_A_1000.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1000', 'dmy']
+WP_A_1002.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1002', 'dmy']
+WP_A_1003.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1003', 'dmy']
+WP_A_1004.partsbnd.dcx 2 0 extra: ['SFX用', 'dmy']
+WP_A_1005.partsbnd.dcx 2 0 extra: ['SFX用', 'dmy']
+WP_A_1100.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1100', 'dymmy']
+WP_A_1101.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1101', 'dymmy']
+WP_A_1102.partsbnd.dcx 4 2 extra: ['SFX用', 'WP_A_01102', 'dymmy']
+WP_A_1103.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1103', 'dymmy']
+WP_A_1200.partsbnd.dcx 21 2 extra: ['Point01', 'Point02', 'Point03', 'Point04', 'SFX用', 'WP_A_0202', 'WP_A_1200_skin', 'WP_A_1200_ude_skin', 'bone01', 'bone02', 'bone03', 'bone04']
+WP_A_1201.partsbnd.dcx 23 2 extra: ['Point01', 'Point02', 'Point03', 'Point04', 'SFX用', 'WP_A_0202', 'WP_A_1200_skin', 'WP_A_1200_ude_skin', 'bone01', 'bone02', 'bone03', 'bone04']
+WP_A_1210.partsbnd.dcx 21 2 extra: ['Point01', 'Point02', 'Point03', 'Point04', 'SFX用', 'WP_A_0202', 'WP_A_1210_skin', 'WP_A_1210_skin01', 'bone01', 'bone02', 'bone03', 'bone04']
+WP_A_1300.partsbnd.dcx 6 1 extra: ['WP_A_1300', 'dymmy', 'move_poit1', 'move_poit2', 'move_poit3', 'move_poit4']
+WP_A_1301.partsbnd.dcx 6 2 extra: ['WP_A_1301', 'dymmy', 'move_poit1', 'move_poit2', 'move_poit3', 'move_poit4']
+WP_A_1302.partsbnd.dcx 6 1 extra: ['WP_A_1302', 'dymmy', 'move_poit1', 'move_poit2', 'move_poit3', 'move_poit4']
+WP_A_1304.partsbnd.dcx 6 2 extra: ['WP_A_1301', 'dymmy', 'move_poit1', 'move_poit2', 'move_poit3', 'move_poit4']
+WP_A_1305.partsbnd.dcx 6 3 extra: ['WP_A_1305', 'dymmy', 'move_poit1', 'move_poit2', 'move_poit3', 'move_poit4']
+WP_A_1360.partsbnd.dcx 6 2 extra: ['WP_A_1360', 'dymmy', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit4']
+WP_A_1361.partsbnd.dcx 7 1 extra: ['WP_A_1361', 'dymmy', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit4']
+WP_A_1399.partsbnd.dcx 1 2 extra: ['WP_A_1399']
+WP_A_1401.partsbnd.dcx 7 2 extra: ['WP_A_1401', 'move_poit', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit04']
+WP_A_1402.partsbnd.dcx 7 3 extra: ['WP_A_1402', 'move_poit', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit04']
+WP_A_1404.partsbnd.dcx 8 2 extra: ['c2590_bow', 'move_poit', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit04', 'trigger']
+WP_A_1405.partsbnd.dcx 13 1 extra: ['Dmy', 'WP_A_1405', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit04', 'move_poit05', 'move_poit06', 'move_poit07', 'move_poit08', 'move_poit09', 'move_poit10']
+WP_A_1500.partsbnd.dcx 2 0 extra: ['SFX用', 'WP_A_1005']
+WP_A_1501.partsbnd.dcx 4 2 extra: ['Cylinder01', 'SFX用', 'WP_A_1501', 'dymmy']
+WP_A_1502.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1502', 'dymmy']
+WP_A_1503.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1503', 'dymmy']
+WP_A_1504.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1504', 'dymmy']
+WP_A_1505.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1505', 'dymmy']
+WP_A_1507.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1507', 'dymmy']
+WP_A_1509.partsbnd.dcx 25 1 extra: ['R_Weapon_to_left', 'SFX用', 'WP_A_1509', 'bag_00', 'bag_01', 'bag_B_L', 'bag_L', 'bag_R', 'bag_b_R', 'dymmy']
+WP_A_1510.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1510', 'dymmy']
+WP_A_1511.partsbnd.dcx 5 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_A_1511', 'dymmy']
+WP_A_1513.partsbnd.dcx 6 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_F_1513', 'WP_M_1512', 'dymmy']
+WP_A_1514.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1514', 'dymmy']
+WP_A_1515.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1515', 'dymmy']
+WP_A_1516.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1516', 'dymmy']
+WP_A_1517.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1517', 'dymmy']
+WP_A_1518.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_1518', 'dymmy']
+WP_A_1519.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1519', 'dymmy']
+WP_A_1520.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1520', 'dymmy']
+WP_A_1521.partsbnd.dcx 3 1 extra: ['Plane01', 'SFX用', 'dymmy']
+WP_A_1522.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1522', 'dymmy']
+WP_A_1523.partsbnd.dcx 3 1 extra: ['Box01', 'SFX用', 'dymmy']
+WP_A_1524.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_1524', 'dymmy']
+WP_A_1525.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1525', 'dymmy']
+WP_A_1526.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1526', 'dymmy']
+WP_A_1527.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1527', 'dymmy']
+WP_A_1528.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1528', 'dymmy']
+WP_A_1529.partsbnd.dcx 3 2 extra: ['Box01', 'SFX用01', 'dymmy01']
+WP_A_1530.partsbnd.dcx 3 1 extra: ['SFX用', 'Sphere01', 'dymmy']
+WP_A_1531.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1531', 'dymmy']
+WP_A_1532.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1532', 'dymmy']
+WP_A_1533.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1533', 'dymmy']
+WP_A_1534.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1534', 'dymmy']
+WP_A_1535.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1535', 'dymmy']
+WP_A_1536.partsbnd.dcx 4 3 extra: ['Omni01', 'SFX用', 'WP_A_1536', 'dymmy']
+WP_A_1537.partsbnd.dcx 6 1 extra: ['L_Arm_Root', 'R_Arm_Root', 'SFX用', 'WP_F_1513', 'WP_M_1512', 'dymmy']
+WP_A_1538.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_1538', 'dymmy']
+WP_A_1539.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1539', 'dymmy']
+WP_A_1540.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1540', 'dymmy']
+WP_A_1541.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1541', 'dymmy']
+WP_A_1542.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1542', 'dymmy']
+WP_A_1543.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1543', 'dymmy']
+WP_A_1544.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1544', 'dymmy']
+WP_A_1545.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1545', 'dymmy']
+WP_A_1546.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1546', 'dymmy']
+WP_A_1547.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1547', 'dymmy']
+WP_A_1548.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1548', 'dymmy']
+WP_A_1549.partsbnd.dcx 3 2 extra: ['SFX用01', 'WP_A_1549', 'dymmy01']
+WP_A_1550.partsbnd.dcx 3 2 extra: ['SFX用', 'WP_A_1550', 'dymmy']
+WP_A_1700.partsbnd.dcx 1 2 extra: ['WP_A_1700']
+WP_A_1800.partsbnd.dcx 4 1 extra: ['SFX用', 'WP_A_1800', 'dymmy', 'seeld']
+WP_A_1800_L_S.partsbnd.dcx 4 1 extra: ['SFX用', 'WP_A_1800', 'dymmy', 'seeld']
+WP_A_1801.partsbnd.dcx 3 3 extra: ['SFX用', 'WP_A_1801', 'dymmy']
+WP_A_2001.partsbnd.dcx 3 1 extra: [' d', 'Box01', 'SFX用']
+WP_A_2002.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0201_L', 'dymmy']
+WP_A_2003.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0206_L', 'dymmy']
+WP_A_2004.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0251_L', 'dymmy']
+WP_A_2005.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0300_L', 'dymmy']
+WP_A_2006.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0400_L', 'dymmy']
+WP_A_2007.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0284', 'dymmy']
+WP_A_2008.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0402_L', 'dymmy']
+WP_A_2009.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_M_0505', 'dymmy']
+WP_A_2010.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0504_L', 'dymmy']
+WP_A_2011.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_607_L', 'dymmy']
+WP_A_2012.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0607', 'dymmy']
+WP_A_2013.partsbnd.dcx 2 0 extra: ['SFX用', 'dmy']
+WP_A_2014.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0700_L', 'dymmy']
+WP_A_2015.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0804_L', 'dymmy']
+WP_A_2016.partsbnd.dcx 3 1 extra: ['WP_A_1300', 'dymmy', 'move_poit']
+WP_A_2017.partsbnd.dcx 7 1 extra: ['WP_A_1401_L', 'move_poit', 'move_poit01', 'move_poit02', 'move_poit03', 'move_poit04']
+WP_A_2018.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_0910', 'dymmy']
+WP_A_2019.partsbnd.dcx 2 0 extra: ['SFX用', 'WP_A_1005']
+WP_A_2020.partsbnd.dcx 2 0 extra: ['SFX用', 'WP_A_1005']
+WP_A_2021.partsbnd.dcx 21 1 extra: ['Point01', 'Point02', 'Point03', 'Point04', 'SFX用', 'WP_A_0202', 'WP_A_1200_skin_L', 'WP_A_1200_ude_skin_L', 'bone01', 'bone02', 'bone03', 'bone04']
+WP_A_2022.partsbnd.dcx 3 1 extra: ['SFX用', 'WP_A_1526_L', 'dymmy']
+WP_A_2023.partsbnd.dcx 4 1 extra: ['SFX用', 'WP_A_1513', 'WP_M_1512', 'dymmy']
+WP_A_2024.partsbnd.dcx 3 1 extra: ['SFX用01', 'WP_A_1529_L', 'dymmy01']
+WP_A_2025.partsbnd.dcx 2 1 extra: ['WP_A_1399', 'WP_A_1399_G']
+WP_A_2026.partsbnd.dcx 1 1 extra: ['WP_A_1700_G']
+== EXTRA bone names (count of files)
+R_Weapon_to_left 374
+bag_B_L 372
+bag_L 372
+bag_R 372
+bag_b_R 372
+bag_00 365
+bag_01 365
+L_Arm_Root 235
+R_Arm_Root 235
+SFX用 207
+dymmy 191
+ertr 43
+L_Finger3 29
+L_Finger31 29
+L_Finger32 29
+L_Finger3Nub 29
+L_Finger4 29
+L_Finger41 29
+L_Finger42 29
+L_Finger4Nub 29
+R_Finger3 29
+R_Finger31 29
+R_Finger32 29
+R_Finger3Nub 29
+R_Finger4 29
+R_Finger41 29
+R_Finger42 29
+R_Finger4Nub 29
+L_Weapon01 16
+B_Wepon_Case0_L01 12
+L_Shield01 12
+B_Wepon_Case01 11
+B_Wepon_Case0_R01 11
+L_Po01 11
+L_Shoulderpad01 11
+L_Wepon_Case01 11
+Lower_Root01 11
+R_Po01 11
+R_Shield01 11
+R_Shoulderpad01 11
+R_Weapon01 11
+R_Wepon_Case01 11
+Upper_Root01 11
+L_Back_AS 10
+L_Waist_AS 10
+R_Back_AS 10
+R_Waist_AS 10
+R_Weapon_to_left01 9
+bag_02 9
+bag_03 9
+bag_B_L01 9
+bag_L01 9
+bag_R01 9
+bag_b_R01 9
+L_Arm_Root01 8
+L_Arm_Root02 8
+R_Arm_Root01 8
+R_Arm_Root02 8
+R_weapon 8
+move_poit4 7
+move_poit01 7
+move_poit02 7
+move_poit03 7
+Camera01 6
+Camera01.Target 6
+Cylinder01 6
+Cloth_L 6
+Cloth_R 6
+L_pad 6
+R_pad 6
+Box01 6
+SFX用01 6
+dmy 6
+ d 5
+WP_A_0202 5
+オブジェクト 5
+master 5
+move_poit1 5
+move_poit2 5
+move_poit3 5
+move_poit 5
+move_poit04 5
+L_Pad 4
+L_shield 4
+R weapon 4
+R_Pad 4
+オブジェクト05 4
+固定ダミー 4
+BD_A_01 4
+HR_F_0009 4
+WP_A_1005 4
+Point01 4
+Point02 4
+Point03 4
+Point04 4
+bone01 4
+bone02 4
+bone03 4
+bone04 4
+bone05 4
+bone06 4
+bone07 4
+bone08 4
+bone09 4
+bone10 4
+bone_makituki 4
+ctrl_master 4
+HE_M_00_00 3
+AM_F_01 3
+AM_F_9450 3
+AM_M_9362_A 3
+AM_M_9362_B 3
+AM_M_9372 3
+BD_M_9440 3
+HD_A_01 3
+うら 3
+前髪 3
+前髪01 3
+HR_M_0007 3
+HR_M_01 3
+WP_A_0910 3
+WP_M_1512 3
+dymmy01 3
+AM_M_9500 2
+AM_A_9560 2
+AM_M_9260 2
+AM_F_9340_A 2
+AM_M_9420_A 2
+AM_M_9340_A 2
+AM_M_9360_A 2
+BD_A_02 2
+BD_A_9500 2
+BD_F_9220 2
+BD_F_9521 2
+BD_M_9720 2
+BD_M_9300_A 2
+BD_M_9340 2
+BD_M_9372 2
+BD_M_9372_A 2
+BD_M_9440_A 2
+LG_M_9530_A 2
+L_eyeA 2
+L_eyeB 2
+R_eyeA 2
+R_eyeB 2
+head_const 2
+HD_A_9560 2
+HD_F_2520 2
+HD_F_9280 2
+HD_M_9280 2
+HD_F_9521 2
+HD_M_9360 2
+HD_M_9341 2
+HD_M_9372 2
+HR_F_0008 2
+HR_M_0005 2
+LG_M_2520_A 2
+WP_A_0103 2
+WP_A_0204 2
+WP_A_0208 2
+WP_A_0284 2
+WP_M_0505 2
+WP_A_0607 2
+WP_A_0652_L 2
+WP_A_01 2
+オブジェクト02 2
+WP_A_1200_skin 2
+WP_A_1200_ude_skin 2
+WP_A_1300 2
+WP_A_1301 2
+WP_A_1399 2
+WP_F_1513 2
+WP_A_1800 2
+seeld 2
+AM_A_1000 1
+AM_A_2560 1
+AM_A_2570 1
+AM_A_2870 1
+AM_A_8200 1
+AM_A_9200 1
+AM_A_9210 1
+AM_A_9220 1
+AM_A_9240 1
+AM_A_9250 1
+AM_A_9290 1
+AM_A_9310 1
+AM_A_9390 1
+AM_A_9390_A 1
+AM_A_9470 1
+AM_A_9490 1
+AM_M_9550 1
+AM_A_9570 1
+AM_A_9630 1
+AM_A_9700 1
+AM_A_9730 1
+AM_F_0000_A 1
+AM_F_2520 1
+AM_F_2520_A 1
+AM_F_2540 1
+AM_F_2540_A 1
+AM_F_2550 1
+AM_F_2550_A 1
+AM_F_5320_A 1
+AM_F_5370 1
+AM_F_5370_A 1
+AM_F_0000 1
+AM_F_9230_A 1
+AM_F_9270_A 1
+AM_F_9280 1
+AM_F_9280_A 1
+AM_F_9300 1
+AM_F_9320 1
+AM_F_9320_A 1
+AM_F_9340 1
+AM_F_9340_B 1
+AM_F_9341 1
+AM_F_9350_A 1
+AM_F_9360 1
+AM_F_9360_A 1
+AM_F_9370 1
+AM_F_9370_A 1
+AM_F_9371 1
+AM_F_9371_A 1
+AM_F_9372 1
+AM_F_9372_A 1
+AM_F_9380 1
+AM_F_9380_A 1
+AM_F_9400 1
+AM_F_9400_A 1
+AM_F_9420_A 1
+AM_F_9430_A 1
+AM_F_9440 1
+AM_F_9440_A 1
+AM_F_9460 1
+AM_F_9460_A 1
+AM_F_9480_A 1
+AM_F_9510 1
+AM_F_9520 1
+AM_F_9520_A 1
+AM_F_9521 1
+AM_F_9521_A 1
+AM_F_9529 1
+AM_F_9529_A 1
+AM_F_9530 1
+AM_F_9540 1
+AM_F_9540_A 1
+AM_F_9610 1
+AM_F_9620 1
+AM_F_9620_A 1
+AM_F_9710 1
+AM_F_9710_A 1
+AM_F_9720 1
+AM_F_9740 1
+AM_M_0000_A 1
+AM_M_2520 1
+AM_M_2520_A 1
+AM_M_2540 1
+AM_M_2540_A 1
+AM_M_2550 1
+AM_M_2550_A 1
+AM_M_5320_A 1
+AM_M_5370 1
+AM_M_5370_A 1
+AM_M_6200 1
+AM_M_0000 1
+AM_M_9230_A 1
+AM_M_9260_A 1
+AM_M_9270_A 1
+AM_M_9280 1
+AM_M_9280_A 1
+AM_M_9289 1
+AM_M_9289_A 1
+AM_M_9300 1
+AM_M_9300_A 1
+AM_M_9309 1
+AM_M_9309_A 1
+AM_M_9320 1
+AM_M_9320_A 1
+AM_M_9340 1
+AM_M_9340_B 1
+AM_M_9341 1
+AM_M_9349 1
+AM_M_9349_A 1
+AM_M_01 1
+AM_M_9350 1
+AM_M_9350_A 1
+AM_M_9360 1
+AM_M_9360_B 1
+AM_M_9370 1
+AM_M_9361_A 1
+AM_M_9361_B 1
+AM_M_9371 1
+AM_M_9379 1
+AM_M_9379_A 1
+AM_M_9380 1
+AM_M_9380_A 1
+AM_M_9389 1
+AM_M_9389_A 1
+AM_M_9400_A 1
+AM_M_9410 1
+AM_M_9410_A 1
+AM_M_9430_A 1
+AM_M_9440 1
+AM_M_9440_A 1
+AM_M_9450 1
+AM_M_9460 1
+AM_M_9460_A 1
+AM_M_9480_A 1
+AM_M_9510 1
+AM_M_9520 1
+AM_M_9520_A 1
+AM_M_9521 1
+AM_M_9521_A 1
+AM_M_9530 1
+AM_M_9540 1
+AM_M_9540_A 1
+AM_M_9590_A 1
+AM_M_9610 1
+AM_M_9610_A 1
+AM_M_9620_A 1
+AM_M_9710 1
+AM_M_9710_A 1
+AM_M_9720 1
+AM_M_9740 1
+BD_A_1000 1
+BD_A_2570 1
+BD_A_2870 1
+BD_A_8200 1
+BD_A_9200 1
+BD_A_03 1
+BD_A_04 1
+BD_A_9210 1
+BD_A_9240 1
+BD_A_9250 1
+BD_A_9250_A 1
+BD_A_9290 1
+BD_A_9310 1
+BD_A_9310_A 1
+BD_A_9390 1
+BD_A_9470 1
+BD_A_9490 1
+BD_A_9550 1
+BD_A_9560 1
+BD_A_9570_A 1
+A_9600 1
+BD_A_9630 1
+BD_A_9700 1
+BD_A_9730 1
+BD_F_0000_A 1
+BD_F_2520 1
+BD_F_2520_A 1
+BD_F_2540_A 1
+BD_F_2550_A 1
+BD_F_2560 1
+BD_F_2560_A 1
+BD_F_5320 1
+BD_F_5320_A 1
+BD_F_5370 1
+BD_F_5370_A 1
+BD_F_0000 1
+BD_F_9220_A 1
+BD_F_9230 1
+BD_F_9230_A 1
+BD_F_9260 1
+BD_F_9260_A 1
+BD_F_9270 1
+BD_F_9270_A 1
+BD_F_9280 1
+BD_F_9280_A 1
+BD_F_9300 1
+BD_F_9300_A 1
+BD_F_9320 1
+BD_F_9320_A 1
+BD_F_9340 1
+BD_F_9340_A 1
+BD_F_9341 1
+BD_F_9341_A 1
+BD_F_9350_A 1
+BD_F_9360 1
+BD_F_9360_A 1
+BD_F_9370 1
+BD_F_9370_A 1
+BD_F_9371 1
+BD_F_9371_A 1
+BD_F_9372 1
+BD_F_9372_A 1
+BD_F_9380 1
+BD_F_9380_A 1
+BD_F_9400_A 1
+BD_F_9420 1
+BD_F_9420_A 1
+BD_F_9430 1
+BD_F_9430_A 1
+BD_F_9440 1
+BD_F_9440_A 1
+BD_F_9450 1
+BD_F_9450_A 1
+BD_F_01 1
+BD_F_9460 1
+BD_F_9460_A 1
+BD_F_9480_A 1
+BD_F_9510 1
+BD_F_9510_A 1
+BD_F_9520 1
+BD_F_9520_A 1
+BD_F_9521_A 1
+BD_F_9529 1
+BD_F_9529_A 1
+BD_F_9530 1
+BD_F_9530_A 1
+BD_F_9540 1
+BD_F_9610 1
+BD_F_9620_A 1
+BD_F_9710 1
+BD_F_9710_A 1
+BD_F_9720 1
+BD_F_9720_A 1
+BD_F_9740 1
+BD_F_9740_A 1
+BD_M_0000_A 1
+BD_M_2520 1
+BD_M_2520_A 1
+BD_M_2540_A 1
+BD_M_2520_B 1
+BD_M_2550_A 1
+BD_M_2560 1
+BD_M_2560_A 1
+BD_M_5320 1
+BD_M_5320_A 1
+BD_M_5370 1
+BD_M_5370_A 1
+BD_M_6200 1
+BD_M_0000 1
+BD_M_9220 1
+BD_M_9220_A 1
+BD_M_9230 1
+BD_M_9230_A 1
+BD_M_9260 1
+BD_M_9260_A 1
+BD_M_9270_A 1
+BD_M_9280 1
+BD_M_9280_A 1
+BD_M_9289 1
+BD_M_9289_A 1
+BD_M_9300 1
+BD_M_9309 1
+BD_M_9309_A 1
+BD_M_9320_A 1
+BD_M_9340_A 1
+BD_M_9341 1
+BD_M_9341_A 1
+BD_M_9349 1
+BD_M_9349_A 1
+BD_M_9350_A 1
+BD_M_9360 1
+BD_M_9360_A 1
+BD_M_9370 1
+BD_M_9370_A 1
+BD_M_9371 1
+BD_M_9371_A 1
+BD_M_9372_B 1
+BD_M_9380 1
+BD_M_9380_A 1
+BD_M_9389 1
+BD_M_9389_A 1
+BD_M_9400_A 1
+BD_M_0000_B 1
+BD_M_9410 1
+BD_M_9410_A 1
+BD_A_9420 1
+BD_M_9420_A 1
+BD_M_9430 1
+BD_M_9430_A 1
+BD_M_9440_B 1
+BD_M_9450 1
+BD_M_9450_A 1
+BD_M_9460 1
+BD_M_9460_A 1
+BD_M_9480_A 1
+BD_M_9510 1
+BD_M_9510_A 1
+BD_M_9520_A 1
+BD_M_9521 1
+BD_M_9521_A 1
+BD_M_9530_A 1
+LG_M_9530_B 1
+BD_M_9540 1
+BD_M_9540_A 1
+BD_M_9590_A 1
+BD_M_9610 1
+BD_M_9610_A 1
+BD_M_9620 1
+BD_M_9620_A 1
+BD_M_9710 1
+BD_M_9710_A 1
+BD_M_9720_A 1
+BD_M_9740 1
+BD_M_9740_A 1
+FC_A_9000 1
+FC_F_0000_A 1
+FC_F_9000 1
+FC_F_9900 1
+FC_M_0000_A 1
+FC_M_9000 1
+FC_M_9900 1
+FG_A_0000 1
+HD_A_1000 1
+HD_A_2560 1
+HD_A_2570 1
+HD_A_2660 1
+HD_A_2780 1
+HD_A_2870 1
+HD_A_2920 1
+HD_A_3220 1
+HD_A_3320 1
+HD_A_3221 1
+HD_A_3321 1
+HD_A_3222 1
+HD_A_3322 1
+HD_A_3460 1
+HD_A_4150 1
+c01 1
+c4150_2 1
+HD_A_4160 1
+HD_A_5320 1
+HD_A_5370 1
+HD_A_8200 1
+HD_A_9101 1
+HD_A_9120 1
+Egg_01 1
+Egg_02 1
+Egg_03 1
+Egg_04 1
+HD_A_9121 1
+headmaster 1
+HD_A_9130 1
+HD_A_9200 1
+HD_A_9210 1
+HD_A_9220 1
+HD_A_9240 1
+HD_Ｍ_9250 1
+HD_A_9290 1
+HD_A_9310 1
+HD_A_9390 1
+HD_A_9470 1
+HD_A_9490 1
+HD_A_9500 1
+HD_A_9509 1
+HD_F_9550 1
+HD_A_9570 1
+HD_A_9630 1
+HD_A_9700 1
+HD_A_9700_A 1
+HD_A_9730 1
+HD_F_0000 1
+HD_F_2540 1
+HD_F_2550 1
+FC_F_0000 1
+Face 1
+HD_F_9230 1
+HD_F_9260 1
+HD_F_9270 1
+HD_F_9300 1
+HD_F_9320 1
+HD_F_9340 1
+HD_F_9341 1
+HD_F_9350 1
+HD_F_9360 1
+HD_F_9370 1
+HD_F_9371 1
+HD_F_9372 1
+HD_F_01 1
+HD_F_9380 1
+HD_F_9400 1
+HD_F_9420 1
+HD_F_9430 1
+HD_F_9440 1
+HD_F_9450 1
+HD_F_9460 1
+HD_F_9480 1
+HD_F_9510 1
+HD_F_9520 1
+HD_F_9530 1
+HD_F_9540 1
+HD_F_9600_A 1
+HD_F_9610 1
+HD_F_9620 1
+HD_F_9710 1
+HD_F_9720 1
+HD_F_9740 1
+HD_M_0000 1
+HD_M_0001 1
+HD_M_2520 1
+HD_M_2540 1
+HD_M_2550 1
+HD_M_6200 1
+HD_M_8990 1
+HD_M_9230 1
+HD_M_9260 1
+HD_M_9270 1
+HD_F_9289 1
+HD_M_9289 1
+HD_M_9300 1
+HD_M_9320 1
+HD_M_9340 1
+HD_M_9349 1
+HD_M_9350 1
+HD_M_9370 1
+HD_M_9371 1
+HD_M_9380 1
+HD_M_9389 1
+HD_M_9400 1
+HD_M_9410 1
+HD_M_9420 1
+HD_M_9430 1
+HD_M_9440 1
+HD_M_9450 1
+HD_M_9460 1
+HD_M_9480 1
+HR_M_9510 1
+HD_M_9520 1
+HD_M_9521 1
+HD_M_9530 1
+HD_M_9540 1
+HD_M_9590 1
+HD_M_9600 1
+HD_M_9610 1
+HD_M_9620 1
+HD_M_9710 1
+HD_M_9720 1
+HD_M_9740 1
+HR_F_0000 1
+HR_F_0002 1
+HR_F_0003 1
+HR_F_0004 1
+HR_F_9300 1
+HR_F_0005 1
+HR_F_0006 1
+HR_F_0007 1
+HR_F_00 1
+HR_F_9000 1
+HR_M_0001 1
+HR_M_0002 1
+ＨＲ_M_01 1
+HR_M_0003 1
+HR_M_0004 1
+HR_M_0004 1 1
+HR_M_0006 1
+HR_M_0010 1
+HR_M_0011 1
+オブジェクト03 1
+HR_M_0012 1
+HR_M_9000 1
+ＨＲ_M_0002 1
+LG_F_0000_A 1
+LG_F_1000_A 1
+LG_F_2520_A 1
+LG_F_2540_A 1
+LG_F_2550 1
+LG_F_2550_A 1
+LG_F_2560_A 1
+LG_F_2570_A 1
+LG_F_2870_A 1
+LG_F_5320_A 1
+LG_F_5370_A 1
+LG_F_8200_A 1
+LG_F_0000 1
+LG_F_9200_A 1
+LG_F_9210_A 1
+LG_F_9220_A 1
+LG_F_9230_A 1
+LG_F_9240_A 1
+LG_F_9250_A 1
+LG_F_9260_A 1
+LG_F_9270_A 1
+LG_F_9280_A 1
+LG_F_9290_A 1
+LG_F_9300_A 1
+LG_F_9310_A 1
+LG_F_9320_A 1
+LG_F_9340_A 1
+LG_F_9341_A 1
+LG_F_9350_A 1
+LG_F_9360_A 1
+LG_F_9370_A 1
+LG_F_9371_A 1
+LG_F_9372_A 1
+LG_F_9380_A 1
+LG_F_9390_A 1
+LG_F_9400 1
+LG_F_9400_A 1
+LG_F_9420_A 1
+LG_F_9430_A 1
+LG_F_9440_A 1
+LG_F_9450_A 1
+LG_F_9460_A 1
+LG_F_9470_A 1
+LG_F_9480_A 1
+LG_F_9490_A 1
+LG_F_9500_A 1
+LG_F_9510_A 1
+LG_F_9520_A 1
+LG_F_9521_A 1
+LG_F_9529_A 1
+LG_F_9530_A 1
+LG_F_9540_A 1
+LG_F_9550_A 1
+LG_F_9560_A 1
+LG_F_9570_A 1
+LG_F_9610_A 1
+LG_F_9620_A 1
+LG_F_9630 1
+LG_F_9630_A 1
+LG_F_9700_A 1
+LG_F_9710 1
+LG_F_9710_A 1
+LG_F_9720 1
+LG_F_9720_A 1
+LG_F_9730 1
+LG_F_9740_A 1
+LG_M_0000_A 1
+LG_M_1000_A 1
+LG_M_2540_A 1
+LG_M_2520_B 1
+LG_M_2550 1
+LG_M_2550_A 1
+LG_M_2560_A 1
+LG_M_2570 1
+LG_M_2570_A 1
+LG_M_2870_A 1
+LG_M_2870_A02 1
+LG_M_5320_A 1
+LG_M_5370_A 1
+LG_M_6200 1
+LG_M_8200_A 1
+LG_M_0000 1
+LG_M_9200_A 1
+LG_M_9210_A 1
+LG_M_9220_A 1
+LG_M_9230_A 1
+LG_M_9240_A 1
+LG_M_9250_A 1
+LG_M_9260_A 1
+LG_M_9270_A 1
+LG_M_9280_A 1
+LG_M_9289_A 1
+LG_M_9290_A 1
+LG_M_9300_A 1
+LG_M_9309_A 1
+LG_M_9310_A 1
+LG_M_9320_A 1
+LG_M_9340_A 1
+LG_M_9341_A 1
+LG_M_9349_A 1
+LG_M_9350_A 1
+LG_M_9360_A 1
+LG_M_9370_A 1
+LG_M_9371_A 1
+LG_M_9372_A 1
+LG_M_9379_A 1
+LG_M_9380_A 1
+LG_M_9389_A 1
+LG_M_9390_A 1
+LG_M_9400_A 1
+LG_M_9410_A 1
+LG_M_9420_A 1
+LG_M_9430_A 1
+LG_M_9440_A 1
+LG_M_9450_A 1
+LG_M_9460_A 1
+LG_M_9470_A 1
+LG_M_9480_A 1
+LG_M_9490_A 1
+LG_M_9500_A 1
+LG_M_9509_A 1
+LG_M_9510_A 1
+LG_M_9520_A 1
+LG_M_9521_A 1
+LG_M_9540_A 1
+LG_M_9550_A 1
+LG_M_9560_A 1
+LG_M_9570_A 1
+LG_M_9590_A 1
+LG_M_9610_A 1
+LG_M_9620_A 1
+LG_M_9630 1
+LG_M_9630_A 1
+LG_M_9700_A 1
+LG_M_9710 1
+LG_M_9710_A 1
+LG_M_02 1
+LG_M_9720 1
+LG_M_9720_A 1
+LG_M_9730 1
+LG_M_9740_A 1
+WP_A_0101 1
+WP_A_0102 1
+WP_A_0104 1
+WP_M_9450 1
+WP_A_0106 1
+WP_A_0110 1
+WP_A_0111 1
+WP_A_0200 1
+WP_A_0201 1
+WP_A_0203 1
+WP_A_0206 1
+WP_A_0210 1
+c2700_weapon 1
+WP_A_0212 1
+WP_A_0213 1
+WP_A_0220 1
+WP_A_0221 1
+WP_A_0230 1
+WP_M_0231 1
+WP_A_0240 1
+WP_A_0251 1
+WP_A_0252 1
+WP_A_0258 1
+M_9490_sword 1
+WP_A_0260 1
+WP_A_0263 1
+WP_A_0264 1
+katana 1
+WP_A_0267 1
+WP_A_0268 1
+WP_A_2769 1
+WP_A_0270 1
+WP_A_0271 1
+WP_A_272 1
+WP_A_0273 1
+WP_A_0274 1
+WP_A_0281 1
+WP_A_0282 1
+WP_A_0291 1
+WP_A_0300 1
+WP_A_0301 1
+WP_A_0302 1
+WP_A_0400 1
+WP_A_0401 1
+WP_A_0402 1
+WP_A_0403 1
+WP_A_0406 1
+WP_A_0450 1
+WP_A_0451 1
+WP_A_0452 1
+WP_A_0502 1
+WP_A_0504 1
+WP_A_0506 1
+blackknight_axe 1
+WP_A_0508 1
+WP_A_0509 1
+ctrl_01 1
+ctrl_02 1
+ctrl_03 1
+ctrl_04 1
+ctrl_05 1
+ctrl_06 1
+WP_A_0510_L 1
+WP_A_0600 1
+WP_A_0601 1
+WA_A_0602 1
+WP_A_0603 1
+WP_A_0605 1
+WP_A_0606 1
+WP_A_0608 1
+FDirect02 1
+WP_A_0651 1
+model_weapon2 1
+WP_A_0652 1
+WP_A_0653 1
+WP_A_0654 1
+WP_A_0655 1
+WP_A_0656 1
+WP_A_657 1
+WP_A_0658 1
+WP_A_0659 1
+WP_A_0700 1
+WP_A_0702  1
+WP_A_0703 1
+WP_A_0710 1
+WP_A_0720 1
+WP_A_0721 1
+WP_M_0722 1
+WP_A_0730 1
+blackknight_pole 1
+WP_A_0740 1
+WP_A_0801 1
+WP_A_0802 1
+WP_A_0803 1
+WP_A_0805 1
+WP_A_0810 1
+WP_A_0811 1
+WP_A_0902 1
+WP_A_0903 1
+WP_A_0901 1
+WP_A_0905 1
+Box02 1
+WP_A_0907 1
+WP_A_0908 1
+WP_A_0909 1
+WP_A_0912 1
+WP_A_0913 1
+WP_A_0914 1
+WP_A_0916 1
+WP_A_0920 1
+WP_A_0921 1
+WP_A_1000 1
+WP_A_1002 1
+WP_A_1003 1
+WP_A_1100 1
+WP_A_1101 1
+WP_A_01102 1
+WP_A_1103 1
+WP_A_1210_skin 1
+WP_A_1210_skin01 1
+WP_A_1302 1
+WP_A_1305 1
+WP_A_1360 1
+WP_A_1361 1
+WP_A_1401 1
+WP_A_1402 1
+c2590_bow 1
+trigger 1
+Dmy 1
+WP_A_1405 1
+move_poit05 1
+move_poit06 1
+move_poit07 1
+move_poit08 1
+move_poit09 1
+move_poit10 1
+move_poit11 1
+WP_A_1501 1
+WP_A_1502 1
+WP_A_1503 1
+WP_A_1504 1
+WP_A_1505 1
+WP_A_1507 1
+WP_A_1509 1
+WP_A_1510 1
+WP_A_1511 1
+WP_A_1514 1
+WP_A_1515 1
+WP_A_1516 1
+WP_A_1517 1
+WP_A_1518 1
+WP_A_1519 1
+WP_A_1520 1
+Plane01 1
+WP_A_1522 1
+WP_A_1524 1
+WP_A_1525 1
+WP_A_1526 1
+WP_A_1527 1
+WP_A_1528 1
+Sphere01 1
+WP_A_1531 1
+WP_A_1532 1
+WP_A_1533 1
+WP_A_1534 1
+WP_A_1535 1
+Omni01 1
+WP_A_1536 1
+WP_A_1538 1
+WP_A_1539 1
+WP_A_1540 1
+WP_A_1541 1
+WP_A_1542 1
+WP_A_1543 1
+WP_A_1544 1
+WP_A_1545 1
+WP_A_1546 1
+WP_A_1547 1
+WP_A_1548 1
+WP_A_1549 1
+WP_A_1550 1
+WP_A_1700 1
+WP_A_1801 1
+WP_A_0201_L 1
+WP_A_0206_L 1
+WP_A_0251_L 1
+WP_A_0300_L 1
+WP_A_0400_L 1
+WP_A_0402_L 1
+WP_A_0504_L 1
+WP_A_607_L 1
+WP_A_0700_L 1
+WP_A_0804_L 1
+WP_A_1401_L 1
+WP_A_1200_skin_L 1
+WP_A_1200_ude_skin_L 1
+WP_A_1526_L 1
+WP_A_1513 1
+WP_A_1529_L 1
+WP_A_1399_G 1
+WP_A_1700_G 1
+== c0000 bones absent in parts (count)
+パリィ用 740
+ライト魔法 740
+c2030_sfx_dummy 736
+宝死体SFX 736
+破損用sfxダミー 736
+間接ジオメトリ用ダミー 736
+体力ゲージ 735
+オブジェクト01 734
+投げ＆新ファントムテスト 732
+Model_Dmy 730
+L_Shield 287
+L_Po 263
+R_Po 263
+B_Wepon_Case0_L 247
+B_Wepon_Case0_R 247
+B_Wepon_Case 244
+L_Wepon_Case 244
+R_Shield 244
+R_Wepon_Case 244
+L_Shoulderpad 234

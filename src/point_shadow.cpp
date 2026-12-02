@@ -311,6 +311,10 @@ std::mutex g_rsMutex;
 std::unordered_map<ID3D11RasterizerState*, FrontState> g_frontStates; // nullptr key = the default state
 std::array<std::atomic_uint64_t, 4> g_sunCull{}; // sun shadow draws by the game's cull mode (index = D3D11_CULL_MODE)
 std::atomic_uint64_t g_sunReplays = 0, g_sunSkippedPs = 0;
+// Alpha-tested casters (game PS bound): replay once with the CULL_FRONT clone and the game's own PS (no GS, so no
+// distance cut), so foliage cards and thin alpha geometry also cast from their back faces. [PointShadow] SunTwoSidedAlpha.
+std::atomic_bool g_sunTwoSidedAlpha = true;
+std::atomic_uint64_t g_sunAlphaReplays = 0;
 std::atomic_bool g_sunDescLogged = false;
 std::mutex g_sunDescMutex;
 std::string g_sunDesc;
@@ -844,8 +848,7 @@ bool SunBackFaces(ID3D11DeviceContext* context, DrawThunk draw, void* user, UINT
     context->VSGetConstantBuffers(0, 1, &vsCb);
     ID3D11GeometryShader* gs = nullptr;
     UINT gsInstances = 0;
-    if (!ps && vsCb)
-        context->GSGetShader(&gs, nullptr, &gsInstances);
+    context->GSGetShader(&gs, nullptr, &gsInstances); // also for alpha casters: a fused GS kept bound must come off
     // Fused: only when the game has no GS of its own on this draw (it has none on its casters; the replay below keeps
     // a game GS on the game's draw, the fused draw could not). `kept`: the fused GS is still bound from the previous
     // caster (mode 2).
@@ -897,7 +900,8 @@ bool SunBackFaces(ID3D11DeviceContext* context, DrawThunk draw, void* user, UINT
         gs = nullptr;
     }
     ID3D11RasterizerState* front = nullptr;
-    if (!fused && !ps && vsCb)
+    const bool alpha = ps && !gs && g_sunTwoSidedAlpha.load(std::memory_order_relaxed);
+    if (!fused && ((!ps && vsCb) || alpha))
     {
         std::lock_guard lock(g_rsMutex);
         auto it = g_frontStates.find(rs);
@@ -915,9 +919,22 @@ bool SunBackFaces(ID3D11DeviceContext* context, DrawThunk draw, void* user, UINT
         if (it != g_frontStates.end())
             front = it->second.front.Get();
     }
-    if (ps)
+    if (ps && !(alpha && front))
         g_sunSkippedPs.fetch_add(1, std::memory_order_relaxed);
-    if (front)
+    if (front && ps)
+    {
+        // Alpha-tested: the game's VS/PS/GS(none) as bound, front faces culled instead of back faces.
+        prof::CpuTimer cpu(prof::Cpu::BackFace);
+        context->RSSetState(front);
+        {
+            prof::ReplayScope scope(context, "sun alpha back-face replay", 1);
+            draw(user);
+        }
+        context->RSSetState(rs);
+        g_sunAlphaReplays.fetch_add(1, std::memory_order_relaxed);
+        g_sunReplaysByCascade[cascade & 3].fetch_add(1, std::memory_order_relaxed);
+    }
+    else if (front)
     {
         prof::CpuTimer cpu(prof::Cpu::BackFace);
         ID3D11Buffer* gsCb[2]{};
@@ -1008,6 +1025,7 @@ void Configure(const std::filesystem::path& root, LogFn log, CameraFn camera, Co
     g_sunCut = static_cast<float>(_wtof(cutText));
     g_sunCascades = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedCascades", 15, ini.c_str()) & 15u;
     g_sunFused = std::min<UINT>(GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedFused", 0, ini.c_str()), 2u);
+    g_sunTwoSidedAlpha = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 1, ini.c_str()) != 0;
     g_staticRefresh = GetPrivateProfileIntW(L"PointShadow", L"StaticRefresh", 1800, ini.c_str());
     wchar_t text[64]{};
     GetPrivateProfileStringW(L"PointShadow", L"MinCasterDistance", L"0.5", text, 64, ini.c_str());
@@ -1023,7 +1041,7 @@ void Configure(const std::filesystem::path& root, LogFn log, CameraFn camera, Co
       << ", FacingCull " << g_facing << ", MaxDistance " << g_maxDistance << ", StaticRefresh " << g_staticRefresh
       << " frames (Spread " << g_spread << " ignored: static cache), SunTwoSided " << g_sunTwoSided.load()
       << " (back-face replay, cut " << g_sunCut.load() << " m, cascades " << g_sunCascades.load() << ", fused "
-      << g_sunFused.load() << ", live)";
+      << g_sunFused.load() << ", alpha casters " << g_sunTwoSidedAlpha.load() << ", live)";
     Log(t.str());
 }
 
@@ -1341,6 +1359,9 @@ void OnPresent()
                                                                  : " (one draw per two-sided caster, GS kept bound)") +
                 (fused && !g_sunFusedGs ? " [fused GS missing: replay stays]" : ""));
         const std::wstring ini = (g_root / "dsr_pointshadow.ini").wstring();
+        const bool alphaCasters = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 1, ini.c_str()) != 0;
+        if (alphaCasters != g_sunTwoSidedAlpha.exchange(alphaCasters))
+            Log(std::string("SunTwoSidedAlpha ") + (alphaCasters ? "1 (alpha-tested casters two-sided)" : "0"));
         const bool compact = GetPrivateProfileIntW(L"PointShadow", L"CompactGs", 1, ini.c_str()) != 0;
         const bool copyActive = GetPrivateProfileIntW(L"PointShadow", L"CopyActiveOnly", 1, ini.c_str()) != 0;
         if (compact != g_compactGs.exchange(compact))
@@ -1428,6 +1449,7 @@ void OnPresent()
       << " GS binds (both by cascade " << g_sunReplaysByCascade[0].exchange(0) << "/"
       << g_sunReplaysByCascade[1].exchange(0) << "/" << g_sunReplaysByCascade[2].exchange(0) << "/"
       << g_sunReplaysByCascade[3].exchange(0) << ", mask " << g_sunCascades.load() << ")"
+      << " + alpha-tested replays " << g_sunAlphaReplays.exchange(0)
       << " (skipped, game PS bound: " << g_sunSkippedPs.exchange(0) << "), cut " << g_sunCut.load() << " m"
       << (g_sunTwoSided.load() ? "" : " [OFF, Shift+F4]");
     t << "; replayed caster draws/frame " << static_cast<double>(g_replays.exchange(0)) / frames << " (dynamic "

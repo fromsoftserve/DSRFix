@@ -117,6 +117,7 @@ struct State
     std::array<DXGI_FORMAT, kProbeCount> probeFormat{};
     std::string loggedColorMatrix;
     float exposureEV = 0.0f;
+    float saturation = 1.0f; // [Tonemap] Saturation, display space after the ToneCorrect matrix (1 = vanilla)
     // Curve=1: GT7 substitute for the ColAdj program (shaders/tonemap/coladj.hlsl), b1 = TmParams.
     int curve = 0;
     float gt7PeakNits = 250.0f, gt7PaperWhiteNits = 250.0f, gt7Blend = 0.6f, gt7Gain = 1.0f;
@@ -189,6 +190,7 @@ std::atomic<bool> g_enabled{ false };
 std::atomic<float> g_scale{ 1.0f };        // 2^ExposureEV
 std::atomic<uint32_t> g_subApplied{ 0 }, g_subNoSnapshot{ 0 }, g_subFailed{ 0 };
 std::atomic<int> g_curve{ 0 };
+std::atomic<float> g_saturation{ 1.0f };
 std::atomic<uint32_t> g_gt7Applied{ 0 }, g_gt7Failed{ 0 };
 std::atomic<uint32_t> g_ptdeApplied{ 0 }, g_ptdeFailed{ 0 }, g_ptdeNoSnapshot{ 0 };
 std::atomic<uint32_t> g_statsDue{ 600 }; // present index of the next substitution-count line when Recon=0
@@ -416,10 +418,12 @@ void ReadIni()
     const bool match = GetPrivateProfileIntW(L"Tonemap", L"GT7MatchMidGrey", 1, f) != 0;
     const float shoulder = real(L"PTDEShoulder", L"0", 0.0, 0.5);
     const float bleach = real(L"PTDEBleach", L"0", 0.0, 10.0);
+    const float saturation = real(L"Saturation", L"1", 0.0, 2.0);
     const bool changed = recon != g.recon || secs != g.logSeconds || static_cast<float>(ev) != g.exposureEV ||
                          curve != g.curve || peak != g.gt7PeakNits || paper != g.gt7PaperWhiteNits ||
                          blend != g.gt7Blend || gain != g.gt7Gain || match != g.gt7MatchMidGrey ||
-                         shoulder != g.ptdeShoulder || bleach != g.ptdeBleach;
+                         shoulder != g.ptdeShoulder || bleach != g.ptdeBleach ||
+                         saturation != g.saturation;
     g.recon = recon;
     g.logSeconds = secs;
     g.exposureEV = static_cast<float>(ev);
@@ -431,11 +435,13 @@ void ReadIni()
     g.gt7MatchMidGrey = match;
     g.ptdeShoulder = shoulder;
     g.ptdeBleach = bleach;
+    g.saturation = saturation;
     g_curve = curve;
+    g_saturation = saturation;
     g_scale = ev == 0.0 ? 1.0f : static_cast<float>(std::exp2(ev));
     ReadBloomIni();
     ReadAutoExposureIni();
-    g_enabled = recon || ev != 0.0 || curve != 0 || g_bloomActive.load() || g_aeAdapt.load() || g_aeClamp.load();
+    g_enabled = recon || ev != 0.0 || curve != 0 || saturation != 1.0f || g_bloomActive.load() || g_aeAdapt.load() || g_aeClamp.load();
     g_trace = recon || g_bloomTrace.load();
     if (changed)
     {
@@ -444,7 +450,9 @@ void ReadIni()
           << " (x" << g_scale.load() << " on the game's exposure), Curve " << curve
           << (curve == 1   ? " (GT7 substitute for HDR_PBL_ColAdj)"
               : curve == 2 ? " (PTDE: gain + hard clip in gamma space, no curve)"
-                           : " (vanilla program, no substitution)");
+                           : saturation != 1.0f ? " (vanilla curve, substituted for Saturation)"
+                                                : " (vanilla program, no substitution)")
+          << ", Saturation " << saturation;
         if (curve == 2)
             t << ", PTDEShoulder " << shoulder << (shoulder > 0.0f ? " (soft knee)" : " (hard clip)") << ", PTDEBleach "
               << bleach << (bleach > 0.0f ? " (NOT PTDE: highlight spill to white)" : " (off)");
@@ -1162,7 +1170,7 @@ float BloomScale()
 
 // bloom = true: the PTDE_BLOOM permutation (Mode=1), for either curve (curve 0 = the vanilla curve code path).
 bool SubstituteCurve(ID3D11DeviceContext* context, ID3D11PixelShader*& ps, ID3D11Buffer*& b1, int curve, bool bloom,
-                     float bloomScale)
+                     float bloomScale, float saturation)
 {
     std::array<float, kCbFloats> cb{};
     bool haveCb = false;
@@ -1247,9 +1255,10 @@ bool SubstituteCurve(ID3D11DeviceContext* context, ID3D11PixelShader*& ps, ID3D1
         {
             p = TmParams{};
             p.curve = 0u;
-            p.pad0 = bloomScale;
+            p.pad0 = bloom ? bloomScale : 0.0f;
             ours = g.gt7Cb.Get();
-            oursPs = g.colAdjBloomPs.Get(); // curve 0 is substituted only for the bloom permutation
+            // curve 0: the bloom permutation, or the plain substitute (its gCurve 0 path is the vanilla curve) for Saturation
+            oursPs = bloom ? g.colAdjBloomPs.Get() : g.gt7Ps.Get();
         }
         else
         {
@@ -1285,6 +1294,7 @@ bool SubstituteCurve(ID3D11DeviceContext* context, ID3D11PixelShader*& ps, ID3D1
         oursPs = bloom ? g.colAdjBloomPs.Get() : g.gt7Ps.Get();
         }
     }
+    p.pad1 = saturation - 1.0f; // coladj.hlsl gPad.y: 0 = vanilla (exact), else adj += gPad.y * (adj - luma)
     context->PSGetShader(&ps, nullptr, nullptr);
     context->PSGetConstantBuffers(1, 1, &b1);
     context->UpdateSubresource(ours, 0, nullptr, &p, 0, 0); // whole buffer: no deferred-context box quirk
@@ -1803,7 +1813,8 @@ DrawScope::DrawScope(ID3D11DeviceContext* context)
         g_bloomSkipped.fetch_add(1, std::memory_order_relaxed);
     // Curve first: its auto-gain reads the game's unscaled key from the cb0 still bound.
     const int curve = g_curve.load(std::memory_order_relaxed);
-    if (curve != 0 || displayBloom)
+    const float saturation = g_saturation.load(std::memory_order_relaxed);
+    if (curve != 0 || displayBloom || saturation != 1.0f)
     {
         float bloomScale = 0.0f;
         if (displayBloom)
@@ -1811,7 +1822,7 @@ DrawScope::DrawScope(ID3D11DeviceContext* context)
             std::lock_guard lock(g.mutex);
             bloomScale = BloomScale();
         }
-        if (SubstituteCurve(context, restorePs_, restoreB1_, curve, displayBloom, bloomScale))
+        if (SubstituteCurve(context, restorePs_, restoreB1_, curve, displayBloom, bloomScale, saturation))
         {
             context_ = context;
             curveSubstituted_ = true;

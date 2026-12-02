@@ -223,6 +223,24 @@ float4 PSDebug(DebugOut i) : SV_Target
         return rcAuxConfidence(v.y) > 0u ? float4(rcUnpackR11G11B10(v.x), 1.0)
                                           : float4(0.35 * shade * levelTint, 1.0);
     }
+    if (view == 8u)
+    {
+        // Phantom voxels: the first voxel on the primary ray vs the visible surface. Green = at the surface (within
+        // 1.75 voxels of its level), red = in front of it (depth proves it empty), dark blue = surface with no voxel.
+        // Bright = tagged by the caster replay (RcAuxReplayMask), dim = screen inject only.
+        float3 dir;
+        RcVoxHit h = rcDebugVoxelRay(p, dir);
+        float3 srel, sn;
+        float sz;
+        bool surf = rcSurface(p, srel, sn, sz);
+        if (!h.hit)
+            return surf ? float4(0.0, 0.0, 0.3, 1.0) : float4(0.0, 0.0, 0.0, 1.0);
+        float gap = (surf ? length(srel) : 1.0e4) - h.t;
+        float g = gap / rcVoxSizeOf(h.level);
+        bool replayed = (rcVoxRadiance(h.level, h.cell).y & RcAuxReplayMask) != 0u;
+        float3 c = g > 1.75 ? float3(1.0, 0.0, 0.0) : float3(0.0, 0.8, 0.0);
+        return float4(c * (replayed ? 1.0 : 0.35), 1.0);
+    }
     float3 rel, n;
     float z;
     if (!rcSurface(p, rel, n, z))

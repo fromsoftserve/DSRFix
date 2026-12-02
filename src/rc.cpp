@@ -36,7 +36,7 @@ constexpr int kDebugViews = 6;
 constexpr const wchar_t* kDebugNames[kDebugViews] = { L"off", L"c0 probes", L"c1 probes", L"c2 probes",
     L"c3 probes", L"c0 LOD level" };
 int g_debugKey = VK_INSERT;
-int g_activeKey = VK_HOME;
+int g_activeKey = 0; // none: Home opens the menu (GI on/off is in the menu and [RC] Active)
 float g_c0PixelsMin = 24.0f, g_c0PixelsMax = 128.0f;
 float g_c0Pixels = 24.0f; // adaptive (render thread only)
 float g_maxDistance = 400.0f;
@@ -573,7 +573,9 @@ DWORD WINAPI HotkeyThread(void*)
             Log("debug view -> " + std::to_string(v));
         }
         debugWas = debugDown;
-        const bool activeDown = focused && (GetAsyncKeyState(g_activeKey) & 0x8000) != 0;
+        // ActiveKey 0 = unbound; a key shared with the menu hotkey (e.g. an old ActiveKey=36 = Home) is ignored
+        const bool activeBound = g_activeKey > 0 && g_activeKey != menu::HotkeyVk();
+        const bool activeDown = activeBound && focused && (GetAsyncKeyState(g_activeKey) & 0x8000) != 0;
         if (activeDown && !activeWas)
         {
             const bool on = !g_active.load();
@@ -587,6 +589,8 @@ DWORD WINAPI HotkeyThread(void*)
 
 std::wstring KeyName(int vk)
 {
+    if (vk <= 0)
+        return L"none";
     switch (vk)
     {
     case VK_INSERT: return L"Ins";
@@ -723,7 +727,7 @@ void Configure(const std::filesystem::path& root, LogFn log)
     g_earlyEvict = readInt(L"EarlyEvict", 1) != 0;
     g_debugView = std::clamp(readInt(L"DebugView", 0), 0, kDebugViews - 1);
     g_debugKey = readInt(L"DebugKey", VK_INSERT);
-    g_activeKey = readInt(L"ActiveKey", VK_HOME);
+    g_activeKey = readInt(L"ActiveKey", 0);
     g_logInterval = static_cast<uint32_t>(std::max(readInt(L"LogInterval", 240), 1));
     g_diagnostics = readInt(L"Diagnostics", 0) != 0;
     std::ostringstream t;

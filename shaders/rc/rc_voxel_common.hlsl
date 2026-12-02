@@ -19,6 +19,12 @@ static const uint RcAuxConfShift = 12u;       // 4 bits: injection confidence, 0
 static const uint RcAuxSunShift = 16u;        // 8 bits: sun visibility * 255
 static const uint RcAuxSunValid = 1u << 24;
 static const uint RcAuxGradNormal = 1u << 25; // normal estimated from the occupancy gradient
+// 2 bits: caster-replay history. PSVoxelize sets bit 26 on every deposit; each CSVoxelUpdate sweep shifts it to bit 27.
+// Carve skips a voxel while either bit is set, so a voxel the replay keeps re-depositing is never carved (carving it
+// made carve/replay fight in a phase-locked 32-frame cycle: the LVF far-field strobe, 2026-12-02).
+static const uint RcAuxReplayShift = 26u;
+static const uint RcAuxReplayNew = 1u << 26;
+static const uint RcAuxReplayMask = 3u << 26;
 
 // RcTrFrame.w flags (shared with include/rc_voxel.h).
 static const uint RcTrFlagVoxels = 1u;        // voxel grid exists and is bound (t8/t9)

@@ -493,7 +493,7 @@ core itself uses only the baseline. Its startup line logs the real level, for ex
 
 | Key | Owner | Action |
 |---|---|---|
-| Home (`[RC] ActiveKey`, 0x24) | probe core | RC on/off |
+| none (`[RC] ActiveKey`, default 0; Home is the menu key) | probe core | RC on/off |
 | Insert (`[RC] DebugKey`, 0x2D) | probe core | Cycle probe debug views |
 | Page Up (`[RCTrace] DebugKey`, 0x21) | tracer | Cycle tracer debug views |
 | Page Down (0x22) | merge/gather (reserved) | Merge/gather debug views |

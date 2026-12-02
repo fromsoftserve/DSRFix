@@ -160,7 +160,7 @@ struct Settings
     uint32_t traceStats = 0;        // 0 off; N = deposit diagnostics every Nth frame (needs [RC] Diagnostics)
     bool diagnostics = false;       // [RC] Diagnostics: GPU timers and the periodic [rctrace] lines
 };
-inline constexpr int kDebugViews = 8; // 0 off, 1..7 (rc-tracer.md §10)
+inline constexpr int kDebugViews = 9; // 0 off, 1..8 (rc-tracer.md §10; 8 = phantom voxels)
 
 // Reads the ini once (later calls return the cached settings). Starts the debug-key thread.
 const Settings& LoadSettings(const std::filesystem::path& root);

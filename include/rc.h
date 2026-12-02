@@ -18,7 +18,7 @@
 //   SeedCharacters=1   ; 0 = no probes on dynamic objects (game motion mask)
 //   DebugView=0        ; 0 off, 1-4 = c0..c3 probe ids, 5 = c0 LOD level (DebugKey cycles)
 //   DebugKey=45        ; virtual key (45 = Insert)
-//   ActiveKey=36       ; virtual key (36 = Home). Page Up = tracer debug, Page Down = merge (docs/rc-contract.md 13)
+//   ActiveKey=0        ; virtual key, 0 = none (Home = 36 is the menu hotkey). Page Up = tracer debug, Page Down = merge (docs/rc-contract.md 13)
 //   LogInterval=240    ; frames between [rc] stats lines in dsrfix.log
 namespace rc
 {

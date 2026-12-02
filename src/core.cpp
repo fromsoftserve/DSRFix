@@ -24,6 +24,7 @@
 #include "reflect.h"
 #include "menu.h" // [menu] in-game settings menu
 #include "map_detect.h" // [maps] current map for the per-map profiles
+#include "sun_dir.h" // [SunDir] live sun direction offset (ShadowBank rows in memory)
 #include "bonfire.h" // [Bonfire] PTDE bonfire effects (file redirect)
 #include "foliage.h" // [Foliage] per-piece wind sway (Developer -> Foliage mode)
 #include "ini_stamp.h"
@@ -2081,6 +2082,7 @@ void InstallShadowHooks(ID3D11Device* device, ID3D11DeviceContext* context)
     foliage::Configure(g_root, &Log, &ConstantSnapshot); // [Foliage] registers its menu tool window
     menu::Configure(g_root, &Log); // [menu] after the modules read their inis (restart-notice baseline)
     mapdetect::Configure(g_root, &Log); // [maps] current map -> per-map profiles (menu::SetCurrentMap)
+    sundir::Configure(g_root, &Log);    // [SunDir] live ShadowBank sun direction offset
     menu::SetWriteListener([](const wchar_t* file, const wchar_t* section, const wchar_t*) { // [menu] End-key reload
         if (_wcsicmp(file, L"dsr_rc.ini") == 0 && _wcsicmp(section, L"RCMerge") == 0)
             rcmerge::RequestReload();

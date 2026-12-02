@@ -16,7 +16,7 @@ This document covers the integration of **CORTAO (Circular Occluder Ray-Traced A
 | `1` | **GTAO (visibility bitmask)** | Replaces native SSAO with DSRFix's existing 4-pass compute GTAO (`shaders/rc/ao.hlsl`). |
 | `2` | **CORTAO (circular occluder)** | Replaces native SSAO with CORTAO (`shaders/rc/cortao.hlsl`) using a packed depth+normal mip pyramid, 3D circular-occluder bitmask LUT, and sparse bilateral prefilter. |
 
-All three modes are selectable live from the in-game settings menu (backtick key) under **Ambient Occlusion → AO method**, and changes apply immediately via `ao::RequestReload()`.
+All three modes are selectable live from the in-game settings menu (Home key) under **Ambient Occlusion → AO method**, and changes apply immediately via `ao::RequestReload()`.
 
 ## Parameters (`dsr_rc.ini` `[AO]`)
 

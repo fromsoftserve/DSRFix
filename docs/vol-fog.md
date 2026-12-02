@@ -290,7 +290,7 @@ For each frame, the target sun factor is **0** when any of the following holds. 
 | `Sun=0` in the ini | user |
 | no valid capture this frame (section 2), or no t7/s7 | no matrices: the atlas cannot be read |
 | ShadowLightDir is the dummy straight-down vector: `|x| < 1e-4`, `|z| < 1e-4`, `y < -0.999` | Tomb of the Giants (`(1.4e-7, -1, 2e-14)`) |
-| `ShadowColor.w > 0.01` on more than half of the frame's cascaded draws | Tomb has 0.102 / 0.1275. Firelink, Burg and the title screen have 0. |
+| `SunlessShadowW=1` (default 0) and `ShadowColor.w > 0.01` on more than half of the frame's cascaded draws | Tomb has 0.102 / 0.1275. Firelink, Burg and the title screen have 0. Off by default since 2026-11-29: Oolacile Sanctuary has a real sun with ShadowColor `(0.72,0.72,0.72,0.072)` and lost its shafts; the Tomb is caught by the dummy-dir rule. |
 | `max(ShadowColor.rgb) < 0.01` on **every** cascaded draw of the frame (frame-wide max) | title screen / menus (`(0,0,0,0)`) |
 
 **The ShadowColor rules are frame-wide.** The harness (F6) found that one draw's ShadowColor can be 0 while the

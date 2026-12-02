@@ -44,7 +44,7 @@ Totals: 230 rows. That is 208 settings (105 live, 103 restart, 150 advanced) plu
 
 1. **Insert is NOT free.** It is the default `[RC] DebugKey`, which cycles the GI probe debug view (`rc.cpp`). See
    "Menu hotkey" below.
-2. **Hotkeys flip runtime state without writing the ini.** These are F10 (jitter), F6/F7/F8, Home (GI),
+2. **Hotkeys flip runtime state without writing the ini.** These are F10 (jitter), F6/F7/F8, ActiveKey (GI, unbound by default),
    F1 (SSSR), F11 (SSSR variant), F4 (point shadows), Shift+F4 (two-sided casters) and the debug-view keys. After a
    hotkey press the ini, and so the menu, no longer reflects the game. For Restart keys the ini is the value at the
    next start, which is what the menu should show. Label those rows "at startup".
@@ -86,10 +86,10 @@ Keys the DLL already polls:
 - F1 to F11, plus Shift+F4.
 - Shift+F12, only with `[Reflect] Recon=1`. Plain F12 is also Steam's default screenshot key.
 - F5, only with `[Lights] Recon=1`.
-- Insert, Home, End, Delete, Page Up and Page Down.
+- Insert, Home (the menu itself), End, Delete, Page Up and Page Down.
 - Ctrl+Numpad minus, plus and star.
 
-**Recommended: the `~` / backtick key (`VK_OEM_3`, 0xC0)**, configurable in `dsr_menu.ini`.
+**Default: Home (`VK_HOME`, 0x24)**, configurable in `dsr_menu.ini`. It was `~`/backtick (`VK_OEM_3`) until 2026-12-02, but that VK code is a different physical key on non-US layouts (UK, DE, FR, ...), so the menu was unreachable there; `Hotkey=192` is migrated to 36 at load. `[RC] ActiveKey` (GI on/off) moved from Home to unbound (0), and RC ignores an ActiveKey equal to the menu key.
 
 - The DLL does not poll it. Whether Dark Souls' default keyboard bindings use it is not verified: check in game,
   and keep the key configurable.
@@ -169,7 +169,7 @@ Ramp 1: lobe = -Sharpness/5 (continuous from off; 1 is still -1/5). See docs/cas
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
 | Enabled | bool | | 1 | R | GI | `rc.Enabled`, preset.gi |
-| Active | bool | | 1 | R (Home live) | GI | `rc.Active` |
+| Active | bool | | 1 | R (ActiveKey live) | GI | `rc.Active` |
 | MaxDistance | float m | 1..100000 (menu 10..2000) | 400 | R | GI | `rc.MaxDistance` adv |
 | C0CellPixels | float px | 4..256 | 24 | R | GI | `rc.C0CellPixels` adv |
 | C0CellPixelsMax | float px | C0CellPixels..512 | 128 | R | GI | `rc.C0CellPixelsMax` adv |
@@ -180,7 +180,7 @@ Ramp 1: lobe = -Sharpness/5 (continuous from off; 1 is still -1/5). See docs/cas
 | DebugView | int | 0..5 | 0 | R (Insert cycles) | Developer | `rc.DebugView` adv |
 | LogInterval | int | >= 1 (menu 1..3600) | 240 | R | Developer | `rc.LogInterval` adv |
 | DebugKey | VK | | 45 (Insert) | R | Hotkeys | `hotkey.rcDebug` |
-| ActiveKey | VK | | 36 (Home) | R | Hotkeys | `hotkey.rcActive` |
+| ActiveKey | VK | | 0 (none; Home = menu) | R | Hotkeys | `hotkey.rcActive` |
 
 ### dsr_rc.ini `[RCMerge]` (rc_merge.cpp `Configure`, on the first merge pass; balance keys also on End)
 

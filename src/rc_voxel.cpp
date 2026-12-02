@@ -1024,8 +1024,9 @@ void OnCaster(const pshadow::CasterDraw& d)
     ID3D11Buffer* psCb2 = nullptr;
     ctx->PSGetConstantBuffers(2, 1, &psCb2);
 
-    ID3D11UnorderedAccessView* uav = g_res.occUav.Get();
-    shadow::RawSetUavTargets(ctx, 1, &uav);
+    // u0 occupancy, u1 radiance/aux (the PS tags deposits as replayed so carve leaves them alone).
+    ID3D11UnorderedAccessView* uavs[2] = { g_res.occUav.Get(), g_res.radUav.Get() };
+    shadow::RawSetUavTargets(ctx, 2, uavs);
     const D3D11_VIEWPORT grid{ 0.0f, 0.0f, float(kRes), float(kRes), 0.0f, 1.0f };
     shadow::RawSetViewports(ctx, 1, &grid);
     ctx->RSSetState(thin ? g_rasterThin.Get() : g_raster.Get());
@@ -1045,8 +1046,8 @@ void OnCaster(const pshadow::CasterDraw& d)
     if (thin)
         g_thin.fetch_add(1, std::memory_order_relaxed);
 
-    ID3D11UnorderedAccessView* noUav = nullptr;
-    shadow::RawSetUavTargets(ctx, 1, &noUav);
+    ID3D11UnorderedAccessView* noUav[2] = {};
+    shadow::RawSetUavTargets(ctx, 2, noUav);
     shadow::RawSetTargets(ctx, D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT, rtvs, dsv);
     shadow::RawSetViewports(ctx, viewportCount, viewports);
     ctx->RSSetState(rs);

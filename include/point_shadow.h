@@ -14,6 +14,8 @@
 //   LogEvery=600       ; frames between status lines
 //   SunTwoSided=1      ; back faces of the sun shadow casters also cast (needs Enabled=1), Shift+F4
 //   SunTwoSidedCascades=15 ; live: cascades that get them
+//   SunTwoSidedAlpha=1 ; live: alpha-tested casters (foliage, game PS bound) also get a CULL_FRONT replay with
+//                      ; the game's PS (no distance cut)
 //   SunTwoSidedFused=0 ; live: 1 = ONE draw per two-sided caster (the game's rasterizer state + a GS that emits
 //                      ; each triangle within the cut a second time with two vertices swapped) instead of the
 //                      ; game's draw plus a CULL_FRONT replay. Same rasterized triangles (burg40_test compares the

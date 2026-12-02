@@ -35,6 +35,7 @@ add_library(dsrfix SHARED
     src/sun_cache_passes.cpp
     src/taa.cpp
     src/map_detect.cpp
+    src/sun_dir.cpp
     src/cas.cpp
     src/playerlit.cpp
     src/dbgvars.cpp

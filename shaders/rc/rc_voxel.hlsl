@@ -22,6 +22,7 @@ cbuffer GameVS : register(b1)
     float4 gVP[4];
 };
 RWByteAddressBuffer RcVoxOccW : register(u0); // PS UAV slot 0 (no render targets bound)
+RWByteAddressBuffer RcVoxRadW : register(u1); // PS UAV slot 1: aux replay-history bit (RcAuxReplayNew)
 
 struct VSOut { float4 pos : SV_Position; };
 struct GSOut
@@ -186,6 +187,10 @@ void PSVoxelize(GSOut i)
         uint addr = 4u * rcVoxWord(level, t), bit = 1u << rcVoxBit(t);
         if ((RcVoxOccW.Load(addr) & bit) == 0u)
             RcVoxOccW.InterlockedOr(addr, bit);
+        // Mark "replayed since the last update sweep" so carve leaves it alone (RcAuxReplayMask).
+        uint auxAddr = 8u * rcVoxIndex(level, t) + 4u;
+        if ((RcVoxRadW.Load(auxAddr) & RcAuxReplayNew) == 0u)
+            RcVoxRadW.InterlockedOr(auxAddr, RcAuxReplayNew);
     }
 }
 
@@ -337,14 +342,17 @@ void rcVoxUpdateVoxel(uint g, uint b, bool carve, bool sun)
     float size = rcVoxSizeOf(level);
     int3 local = rcVoxAbsOfTexel(tex, origin) - origin;
     uint address = 8u * rcVoxIndex(level, tex);
-    if (carve && rcCarvable(local, level))
+    uint aux = RcVoxRadW.Load(address + 4u);
+    // Replay history: carve only voxels no caster replay has re-deposited during the last two sweeps.
+    uint replayed = (aux >> RcAuxReplayShift) & 3u;
+    if (carve && replayed == 0u && rcCarvable(local, level))
     {
         uint ignored;
         RcVoxOccW.InterlockedAnd(4u * g, ~(1u << b), ignored);
         RcVoxRadW.Store2(address, uint2(0u, 0u));
         return;
     }
-    uint aux = RcVoxRadW.Load(address + 4u);
+    aux = (aux & ~RcAuxReplayMask) | ((replayed & 1u) << (RcAuxReplayShift + 1u));
     float3 n;
     if (rcAuxConfidence(aux) > 0u)
         n = rcUnpackOct6(aux & RcAuxNormalMask);
@@ -356,7 +364,10 @@ void rcVoxUpdateVoxel(uint g, uint b, bool carve, bool sun)
             float(rcVoxOccupied(level, local - int3(0, 1, 0))) - float(rcVoxOccupied(level, local + int3(0, 1, 0))),
             float(rcVoxOccupied(level, local - int3(0, 0, 1))) - float(rcVoxOccupied(level, local + int3(0, 0, 1))));
         if (dot(grad, grad) < 0.5)
+        {
+            RcVoxRadW.Store(address + 4u, aux); // keep the aged replay history
             return; // interior or isolated voxel: no usable normal
+        }
         n = normalize(grad);
         aux = (aux & ~RcAuxNormalMask) | rcPackOct6(n) | RcAuxGradNormal;
     }

@@ -509,11 +509,25 @@ constexpr Setting kSettings[] = {
         "Depth bias added to reused texels, in millionths of the depth range. Raise it only if reused cascades "
         "show flickering shadow acne. Live, about 2 s.",
         kShadowIni, L"Shadow", L"FarCascadeBias", L, 0.0f, 2000.0f, 5.0f, "%.0f", L"0", true),
+    // Sun direction offset: dsr_shadow.ini [SunDir] (sun_dir.cpp)
+    I("sundir.PitchOffset", kShadows, "Sun direction", "Sun elevation offset",
+        "Degrees added to the area's sun elevation (ShadowBank lightDegRotX, kept within -89..89). Rotates the "
+        "dynamic sun shadows only; baked lighting stays. The log lists each row's angle before and after. Live, "
+        "about 0.5 s.",
+        kShadowIni, L"SunDir", L"PitchOffset", L, -90.0f, 90.0f, 1.0f, L"0"),
+    I("sundir.YawOffset", kShadows, "Sun direction", "Sun heading offset",
+        "Degrees added to the area's sun heading (ShadowBank lightDegRotY). Rotates the dynamic sun shadows only. "
+        "Live, about 0.5 s.",
+        kShadowIni, L"SunDir", L"YawOffset", L, -180.0f, 180.0f, 1.0f, L"0"),
     // Two-sided sun casters: dsr_pointshadow.ini (point_shadow.cpp); needs [PointShadow] Enabled=1
     B("pshadow.SunTwoSided", kShadows, "Two-sided casters", "Two-sided sun casters",
         "Back faces also cast sun shadows (fixes light leaking through thin walls). Needs the point-light shadow "
         "system enabled (Lights). Shift+F4 toggles it while playing.",
         kPshadowIni, L"PointShadow", L"SunTwoSided", R, L"1"),
+    B("pshadow.SunTwoSidedAlpha", kShadows, "Two-sided casters", "Two-sided alpha casters",
+        "Alpha-tested casters (tree leaves, foliage cards, grates) also cast from their back faces. Live every 120 "
+        "frames while the point-light shadow system is enabled.",
+        kPshadowIni, L"PointShadow", L"SunTwoSidedAlpha", L, L"1"),
     C("pshadow.SunTwoSidedCascades", kShadows, "Two-sided casters", "Two-sided cascades",
         "Which sun cascades get the back faces (nearest first); fewer = faster. Live every 120 frames while the "
         "point-light shadow system is enabled.",
@@ -883,6 +897,10 @@ constexpr Setting kSettings[] = {
     F("tonemap.ExposureEV", kTone, "Exposure", "Exposure (EV)",
         "Stops on top of the game's own exposure: +1 = twice as bright, -1 = half. 0 = vanilla. Live, about 2 s.",
         kTonemapIni, L"Tonemap", L"ExposureEV", L, -4.0f, 4.0f, 0.1f, "%+.1f EV", L"0"),
+    F("tonemap.Saturation", kTone, "Colour", "Saturation",
+        "Colour saturation after the game's colour grade, in every tone curve: 1 = vanilla, 0 = greyscale, "
+        "above 1 = more vivid. Live, about 2 s.",
+        kTonemapIni, L"Tonemap", L"Saturation", L, 0.0f, 2.0f, 0.05f, "%.2f", L"1"),
     C("tonemap.Curve", kTone, "Tone curve", "Tone curve",
         "Vanilla = the game's own tonemap. GT7 = Gran Turismo 7 curve (bloom, grade and grain stay the game's). "
         "PTDE = Prepare to Die Edition: no curve, exposure as a plain gain and a hard clip, so highlights burn to "
@@ -1105,8 +1123,8 @@ constexpr Setting kSettings[] = {
         kReflectIni, L"Reflect", L"KeyReset", L"Ctrl+Numpad *"),
     H("hotkey.reflectCapture", "Reflections", "Reflection capture", "Developer: only with [Reflect] Recon=1.",
         kReflectIni, L"Reflect", L"CaptureKey", L"Shift+F12"),
-    H("hotkey.rcActive", "Global Illumination", "Toggle GI", "Radiance Cascades on/off.",
-        kRcIni, L"RC", L"ActiveKey", L"Home"),
+    H("hotkey.rcActive", "Global Illumination", "Toggle GI", "Radiance Cascades on/off. Unbound by default (Home opens this menu).",
+        kRcIni, L"RC", L"ActiveKey", L"None"),
     H("hotkey.rcDebug", "Global Illumination", "Cycle GI probe debug view", "Developer.",
         kRcIni, L"RC", L"DebugKey", L"Insert"),
     H("hotkey.rcmReload", "Global Illumination", "Reload GI balance",

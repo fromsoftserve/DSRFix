@@ -52,6 +52,7 @@ using ToolDrawFn = int (*)(float scale, bool interactive);
 void RegisterTool(const char* label, const char* category, const char* tooltip, ToolDrawFn draw);
 std::string CurrentMapKey(); // present thread: map whose profile was last applied ("" = unknown)
 std::string HotkeyName();    // the menu hotkey, e.g. "Home"
+int HotkeyVk();              // the menu hotkey's virtual-key code (0 when the menu is disabled)
 
 // Present hooks construct one of these around the call to the real Present, so a Present nested inside
 // it (e.g. a proxy swapchain presenting the native one) does not draw the menu a second time.

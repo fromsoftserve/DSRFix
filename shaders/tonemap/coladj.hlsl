@@ -45,7 +45,7 @@ cbuffer TonemapParams : register(b1)
     float gPeakUcs;    // ICtCp intensity of (peak, peak, peak)
     float gFadeStart;  // chroma fade, fraction of gPeakUcs (0.98 .. 1.16)
     float gFadeEnd;
-    float2 gPad;
+    float2 gPad;       // x: PTDE_BLOOM weight scale; y: Saturation - 1
 };
 
 Texture2D t0 : register(t0);
@@ -230,6 +230,9 @@ float4 main(float4 pos : SV_Position, float4 v1 : TEXCOORD1) : SV_Target
     g.xyz = bloomW * bloomRgb + g.xyz; // PTDE: sat(scene) + bloomRate * bloom, unsaturated until the 8-bit target
 #endif
     float3 adj = float3(dot(g, c[62]), dot(g, c[63]), dot(g, c[64]));
+    // [Tonemap] Saturation: gPad.y = Saturation - 1 (0 = vanilla, skipped so the vanilla path stays exact).
+    [branch] if (gPad.y != 0.0)
+        adj += gPad.y * (adj - dot(adj, float3(0.2126, 0.7152, 0.0722)));
     float3 n = t2.Sample(s2, v1.zw).xyz;
     float3 multiply = n * adj;
     multiply = multiply + multiply;

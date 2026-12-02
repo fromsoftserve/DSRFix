@@ -8,7 +8,7 @@ A rendering overhaul for **DARK SOULS: REMASTERED**. It adds:
 - jittered TAA with CAS sharpening
 - PTDE-style tone curve, bloom and depth of field
 - skin SSS, wetness and foliage sway
-- per-area profiles and an in-game settings menu (backtick key)
+- per-area profiles and an in-game settings menu (Home key)
 
 It also restores the Prepare to Die look on Dark Souls Re-Remastered assets.
 

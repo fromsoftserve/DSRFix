@@ -54,7 +54,8 @@ namespace
 {
 using Microsoft::WRL::ComPtr;
 
-constexpr int kDefaultHotkey = VK_OEM_3; // ` ~ (Insert is the RC probe-core debug key, rc.cpp DebugKey)
+constexpr int kDefaultHotkey = VK_HOME; // layout-independent (VK_OEM_3 is a different key outside US layouts)
+constexpr long kOldDefaultHotkey = VK_OEM_3; // pre-2026-12-02 default; migrated to Home on load
 constexpr uint64_t kWriteThrottleMs = 150; // dsr_menu.ini Opacity while dragging
 constexpr uint64_t kRereadMs = 1000;
 constexpr uint64_t kReleaseGraceMs = 1500;
@@ -504,8 +505,9 @@ const wchar_t kMenuIniDefault[] =
     L"; Enabled: 0 = the menu is fully off (read at game start).\n"
     L"Enabled=1\n"
     L"; Hotkey: virtual-key code that opens and closes the menu (Esc also closes it). Read at game start.\n"
-    L"; 192 = the ` ~ key left of 1 (US layout). Insert (45) is the RC debug-view key. 19 = Pause, 145 = Scroll Lock.\n"
-    L"Hotkey=192\n"
+    L"; 36 = Home (default). Insert (45) is the RC debug-view key. 19 = Pause, 145 = Scroll Lock.\n"
+    L"; 192 is the ` ~ key on US layouts only (a different key elsewhere); it is migrated to 36 at load.\n"
+    L"Hotkey=36\n"
     L"; Opacity: menu background opacity, 0.2-1.0 (also a slider in the menu).\n"
     L"Opacity=0.75\n"
     L"; ShowAdvanced: 1 = also list the advanced settings.\n"
@@ -566,8 +568,15 @@ void LoadMenuIni()
         Log(out ? "created dsr_menu.ini with defaults" : "could not create dsr_menu.ini; using defaults");
     }
     g_enabled = ParseLong(ReadMenu(L"Enabled", L"1"), 1) != 0;
-    const std::wstring hotkey = ReadMenu(L"Hotkey", L"192");
-    const long vk = std::wcstol(hotkey.c_str(), nullptr, 0);
+    const std::wstring hotkey = ReadMenu(L"Hotkey", L"36");
+    long vk = std::wcstol(hotkey.c_str(), nullptr, 0);
+    if (vk == kOldDefaultHotkey)
+    {
+        // The old ` default is a different physical key (or unreachable) on non-US layouts.
+        vk = kDefaultHotkey;
+        WriteMenu(L"Hotkey", std::to_wstring(vk));
+        Log("dsr_menu.ini Hotkey 192 (old ` default) migrated to 36 (Home)");
+    }
     g_hotkey = vk > 0 && vk < 255 ? static_cast<int>(vk) : kDefaultHotkey;
     double v = 0.75;
     if (!ParseDouble(ReadMenu(L"Opacity", L"0.75"), v))
@@ -583,6 +592,8 @@ void LoadMenuIni()
 
 std::string KeyName(int vk)
 {
+    if (vk <= 0)
+        return "None";
     if (vk >= VK_F1 && vk <= VK_F24)
         return "F" + std::to_string(vk - VK_F1 + 1);
     switch (vk)
@@ -2563,6 +2574,7 @@ void RegisterTool(const char* label, const char* category, const char* tooltip, 
 std::string CurrentMapKey() { return g_activeMap; }
 
 std::string HotkeyName() { return KeyName(g_hotkey); }
+int HotkeyVk() { return g_enabled ? g_hotkey : 0; }
 
 void SetCurrentMap(const char* mapKey, bool guessed)
 {

@@ -33,6 +33,10 @@ using DirectX::XMFLOAT4X4;
 struct Settings
 {
     bool fog = true, sun = true;
+    // SunlessShadowW=1: ShadowColor.w > 0.01 on most cascaded draws also counts as sunless (old rule). Off by
+    // default: Oolacile Sanctuary (a12) has a real sun with ShadowColor (0.72,0.72,0.72,0.072); the Tomb is caught
+    // by its dummy straight-down ShadowLightDir anyway.
+    bool sunlessShadowW = false;
     float density = 0.003f, heightFalloff = 0.04f, heightOffset = 0.0f, anisotropy = 0.4f;
     // Round 2 (docs/vol-fog.md section 7): Calibrate=1 makes SunIntensity a multiple of the measured sun unit
     // (sunlit minus shadowed surface luminance) and AmbientIntensity of the ambient unit (shadowed surface
@@ -660,7 +664,7 @@ int SunTarget(const Light& light, std::string& reason)
     const float rgbMax = frame ? light.frameShadowRgbMax
         : std::max({ light.shadowColor[0], light.shadowColor[1], light.shadowColor[2] });
     const bool wSet = frame ? light.frameShadowWFrac > 0.5f : light.shadowColor[3] > 0.01f;
-    if (wSet) { reason = "ShadowColor.w > 0 on most cascaded draws (sunless map)"; return 0; }
+    if (wSet && g_s.sunlessShadowW) { reason = "ShadowColor.w > 0 on most cascaded draws (sunless map)"; return 0; }
     if (rgbMax < 0.01f) { reason = "ShadowColor.rgb = 0 on every cascaded draw (menu / no shadows)"; return 0; }
     reason = "ShadowLightDir " + F3(light.dir);
     return 1;
@@ -678,6 +682,7 @@ void LoadSettings(const std::filesystem::path& ini)
     Settings s;
     s.fog = IniInt(ini, L"Fog", 1, 0, 1) != 0;
     s.sun = IniInt(ini, L"Sun", 1, 0, 1) != 0;
+    s.sunlessShadowW = IniInt(ini, L"SunlessShadowW", 0, 0, 1) != 0;
     s.density = IniFloat(ini, L"Density", s.density, 0.0f, 0.1f);
     s.heightFalloff = IniFloat(ini, L"HeightFalloff", s.heightFalloff, 0.0f, 1.0f);
     s.heightOffset = IniFloat(ini, L"HeightOffset", s.heightOffset, -200.0f, 200.0f);

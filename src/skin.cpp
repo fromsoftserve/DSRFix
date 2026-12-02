@@ -124,7 +124,7 @@ void ReadIni(bool force)
     p.wrap = ReadFloat(L"Wrap", 0.3f, 0.0f, 1.0f, exists);
     p.limit = ReadFloat(L"Limit", 0.6f, 0.0f, 8.0f, exists);
     p.ao = ReadFloat(L"AO", 1.0f, 0.0f, 1.0f, exists);
-    p.wetness = ReadFloat(L"Wetness", 1.6f, 0.5f, 4.0f, exists);
+    p.wetness = ReadFloat(L"Wetness", 0.76f, 0.5f, 4.0f, exists);
     std::lock_guard lock(g_mutex);
     if (force || !(p == g_params))
     {

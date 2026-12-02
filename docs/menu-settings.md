@@ -128,6 +128,9 @@ Considered but not made presets:
 
 ## Key audit
 
+Defaults (the catalog's reset value and the code fallback) are the tuned in-game settings shipped with 1.0 pre-alpha 4
+(2026-12-02). Only the profiler keys and the foliage hotkey notation were left as they were.
+
 Legend:
 
 - **Apply**: L = live (with the re-read interval), R = read once at startup, End = re-read on the End key.
@@ -188,12 +191,12 @@ Ramp 1: lobe = -Sharpness/5 (continuous from off; 1 is still -1/5). See docs/cas
 |---|---|---|---|---|---|---|
 | Enabled | bool | | 1 | R | GI | `rcm.Enabled` adv |
 | Blend | float | 0..1 | 1 | End | GI | `rcm.Blend` |
-| OcclusionStrength | float | 0..1 | 1 | End | GI | `rcm.OcclusionStrength` |
+| OcclusionStrength | float | 0..1 | 0.25 | End | GI | `rcm.OcclusionStrength` |
 | BounceGain | float | >= 0 (menu 0..8) | 1 (falls back to CompositeGain) | End | GI | `rcm.BounceGain` |
 | CompositeGain | float | >= 0 | 1 | End | | out: older name of BounceGain, read only when BounceGain is absent |
 | SkyVisibility | bool | | 1 | R | GI | `rcm.SkyVisibility` adv |
 | VisibilityCascades | int | 1..4 | 4 | R | GI | `rcm.VisibilityCascades` adv |
-| CompositeCharacters | bool | | 0 | R | GI | `rcm.CompositeCharacters` adv |
+| CompositeCharacters | bool | | 1 | R | GI | `rcm.CompositeCharacters` adv |
 | BackgroundFill | bool | | 1 | R | GI | `rcm.BackgroundFill` adv |
 | DynamicMotionPx | float px | 0..64 | 0 | R | GI | `rcm.DynamicMotionPx` adv |
 | LitShadows | bool | | 1 | R | Lights | `rcm.LitShadows` adv (see inconsistency 1) |
@@ -221,14 +224,14 @@ Ramp 1: lobe = -Sharpness/5 (continuous from off; 1 is still -1/5). See docs/cas
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| Enabled | bool | | 0 | L 120 f | AO | `ao.Enabled`, preset.ao |
+| Enabled | bool | | 3 | L 120 f | AO | `ao.Enabled`, preset.ao |
 | Power | float | 0.1..8 | 1 | L | AO | `ao.Power`, preset.ao |
 | Strength | float | 0..1 | 1 | L | AO | `ao.Strength` |
-| Radius | float m | 0.05..20 | 1.5 | L | AO | `ao.Radius` |
+| Radius | float m | 0.05..20 | 0.94 | L | AO | `ao.Radius` |
 | FadeDistance | float m | >= 0 (menu 0..1000) | 200 | L | AO | `ao.FadeDistance` |
 | FamilyB | bool | | 1 | L | AO | `ao.FamilyB` |
-| PlayerLight | float | 0..1 | 1 | L | AO | `ao.PlayerLight` (branch player-ao 8561992; see note) |
-| PlayerLightSpec | float | 0..1 | 0.5 | L | AO | `ao.PlayerLightSpec` (branch player-ao 8561992; see note) |
+| PlayerLight | float | 0..1 | 0 | L | AO | `ao.PlayerLight` (branch player-ao 8561992; see note) |
+| PlayerLightSpec | float | 0..1 | 0 | L | AO | `ao.PlayerLightSpec` (branch player-ao 8561992; see note) |
 | Slices | int | 1..8 | 2 | L | AO | `ao.Slices` adv |
 | Steps | int | 1..32 | 4 | L | AO | `ao.Steps` adv |
 | MaxRadius | float | 0.01..1 | 0.35 | L | AO | `ao.MaxRadius` adv |
@@ -253,7 +256,7 @@ worktree, so until that merge the DLL ignores them.
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| PCSS | bool | | 0 | L 120 p | Shadows | `pcss.PCSS`, preset.shadows |
+| PCSS | bool | | 1 | L 120 p | Shadows | `pcss.PCSS`, preset.shadows |
 | LightAngle | float deg | 0..20 | 1.5 | L | Shadows | `pcss.LightAngle` |
 | MaxPenumbra | float m | 0..10 | 0.25 | L | Shadows | `pcss.MaxPenumbra` |
 | BlockerSamples | int | 1..64 | 16 | L | Shadows | `pcss.BlockerSamples` adv |
@@ -338,12 +341,12 @@ unscaled radius, so a larger radius would be cut off at cluster cell edges.
 | VoxelSteps | int | 8..1024 | 96 | R | Performance | `rct.VoxelSteps` adv |
 | ShadowSteps | int | 4..512 | 48 | R | Performance | `rct.ShadowSteps` adv |
 | MaxLightsPerHit | int | 0..64 | 4 | R | Performance | `rct.MaxLightsPerHit` adv |
-| DisablePlayerLight | choice | 0/1 | **1** (player light OFF) | R | Lights | `rct.DisablePlayerLight` (On = 0, Off = 1; user: 0) |
+| DisablePlayerLight | choice | 0/1 | **0** (player light ON) | R | Lights | `rct.DisablePlayerLight` (On = 0, Off = 1; user: 0) |
 | PlayerLightStrength | float | 0..4 | 1 (vanilla) | L 2 s, also with GI off | Lights | `rct.PlayerLightStrength` |
 | PlayerLightPlace | bool | | 1 | L 2 s, also with GI off | Lights | `rct.PlayerLightPlace` (0 = vanilla position) |
 | PlayerLightBack | float m | -1.5..1.5 | 0.8 | L 2 s, also with GI off | Lights | `rct.PlayerLightBack` (+ toward the camera, - rim) |
 | PlayerLightUp | float m | -1.5..1.5 | 0.7 | L 2 s, also with GI off | Lights | `rct.PlayerLightUp` |
-| PlayerLightSide | float m | -1.5..1.5 | 0.5 | L 2 s, also with GI off | Lights | `rct.PlayerLightSide` |
+| PlayerLightSide | float m | -1.5..1.5 | -0.16 | L 2 s, also with GI off | Lights | `rct.PlayerLightSide` |
 | LitShadows | bool | | 0 | R | Lights | `rct.LitShadows` adv (see inconsistency 1) |
 | ExcludePlayerLight | bool | | 1 | R | Lights | `rct.ExcludePlayerLight` adv |
 | Debug | int | 0..7 | 0 | R (PgUp cycles) | Developer | `rct.Debug` adv |
@@ -411,7 +414,7 @@ unscaled radius, so a larger radius would be cut off at cluster cell edges.
 | DefaultOffset | float m | * (menu -1..2) | 0 | L 120 p | Reflections | `reflect.DefaultOffset` adv |
 | StepCm | float cm | >= 0.1 (menu ..50) | 5 | L 120 p | Reflections | `reflect.StepCm` adv |
 | KeyLower / KeyRaise / KeyReset | VK, used with Ctrl | | 109 / 107 / 106 (Numpad - + *) | R | Hotkeys | `hotkey.clipLower` / `clipRaise` / `clipReset` |
-| Recon | bool | | **1** | R | Developer | `reflect.Recon` adv (user: 0) |
+| Recon | bool | | **0** | R | Developer | `reflect.Recon` adv (user: 0) |
 | CaptureFrames | int | 1..30 | 2 | R | Developer | `reflect.CaptureFrames` adv |
 | FirstCapture | int | * | 600 | R | Developer | `reflect.FirstCapture` adv |
 | Every | int | * | 3600 | R | Developer | `reflect.Every` adv |
@@ -435,7 +438,7 @@ written by the Ctrl+Numpad hotkeys (the only `WritePrivateProfileStringW` in the
 | HeightFalloff | float 1/m | 0..1 | 0.04 | L | Fog | `vol.HeightFalloff` |
 | HeightOffset | float m | -200..200 | 0 | L | Fog | `vol.HeightOffset` adv |
 | MaxDistance | float m | 20..1000 | 150 | L | Fog | `vol.MaxDistance` adv |
-| SunColor | choice / r,g,b | auto / scatter / spclight / r,g,b | auto | L | Fog | `vol.SunColor` (an r,g,b override shows as the raw value) |
+| SunColor | choice / r,g,b | auto / scatter / spclight / r,g,b | scatter | L | Fog | `vol.SunColor` (an r,g,b override shows as the raw value) |
 | SunChroma | float | 0..2 | 1 | L | Fog | `vol.SunChroma` |
 | SunChromaMax | float | 0..1 | 1 | L | Fog | `vol.SunChromaMax` (user 0.35) |
 | SunSaturation | float | 0..1 | 0.35 | L | Fog | `vol.SunSaturation` adv (SunColor=scatter only) |
@@ -472,14 +475,14 @@ The five live keys (SunTwoSidedCascades, SunTwoSidedMaxDistance, SunTwoSidedFuse
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| Enabled | bool | | 0 | R | Lights | `pshadow.Enabled`, preset.pointShadows / twoSided |
+| Enabled | bool | | 1 | R | Lights | `pshadow.Enabled`, preset.pointShadows / twoSided |
 | MaxDistance | float m | * (menu 0..100) | 0 | R | Lights | `pshadow.MaxDistance` (0 = cubes off, the release default) |
 | Size | choice | 64..4096 | 512 | R | Lights | `pshadow.Size` (choice 256..2048) |
 | MinCasterDistance | float m | * (menu 0..2) | 0.5 | R | Lights | `pshadow.MinCasterDistance` adv |
 | FacingCull | choice | -1/0/1 (float) | 0 | R | Lights | `pshadow.FacingCull` adv |
 | CascadeMask | int bits | & 15 | 15 | R | Lights | `pshadow.CascadeMask` adv |
 | SunTwoSided | bool | | 1 | R (Shift+F4 live) | Shadows | `pshadow.SunTwoSided`, preset.twoSided |
-| SunTwoSidedCascades | choice bits | & 15 | 15 | L 120 p | Shadows | `pshadow.SunTwoSidedCascades` (user 3) |
+| SunTwoSidedCascades | choice bits | & 15 | 3 | L 120 p | Shadows | `pshadow.SunTwoSidedCascades` (user 3) |
 | SunTwoSidedMaxDistance | float m | * (menu 0..2000) | 500 | L 120 p | Shadows | `pshadow.SunTwoSidedMaxDistance` adv |
 | CompactGs | bool | | 1 | L 120 p | Performance | `pshadow.CompactGs` adv |
 | SunTwoSidedFused | int | 0..2 | 0 | L 120 p | Performance | `pshadow.SunTwoSidedFused` adv. 0 = the game's draw plus a back-face replay. 1 = one draw per two-sided caster (the game's state + the fused GS, unbound after each draw). 2 = the same with the GS kept bound from caster to caster. Identical depth map in all three on the 4060 Ti (`burg40_test`, `burg40_fakegame`). Suggested 2 after an in-game check (burg40, 2026-11-22) |
@@ -493,7 +496,7 @@ The five live keys (SunTwoSidedCascades, SunTwoSidedMaxDistance, SunTwoSidedFuse
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| Scale | choice | >= 4 means 4, >= 2 means 2, else 1 | **1** | R | Shadows | `shadow.Scale` (user 2) |
+| Scale | choice | >= 4 means 4, >= 2 means 2, else 1 | **2** | R | Shadows | `shadow.Scale` (user 2) |
 | MinSize | choice | * | 512 | R | Shadows | `shadow.MinSize` adv |
 | LogLimit | int | * | 64 | R | Developer | `shadow.LogLimit` adv |
 
@@ -502,7 +505,7 @@ The same section holds the far-cascade cache keys (sun_cache.cpp, live: re-read 
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| FarCascadeCache | bool | | 0 | L 120 p | Shadows | `shadow.FarCascadeCache` |
+| FarCascadeCache | bool | | 1 | L 120 p | Shadows | `shadow.FarCascadeCache` |
 | FarCascadeMask | choice bits | 8 / 12 / 14 / 15 (any 0..15 in the ini) | 8 | L | Shadows | `shadow.FarCascadeMask` (bit per atlas quadrant, 8 = farthest) |
 | FarCascadeInterval | int frames | 1..30 (ini up to 100000) | 4 | L | Shadows | `shadow.FarCascadeInterval` |
 | FarCascadeSlack | float texels | 0..256 (ini up to 100000) | 16 | L | Shadows | `shadow.FarCascadeSlack` adv |
@@ -514,18 +517,18 @@ The same section holds the far-cascade cache keys (sun_cache.cpp, live: re-read 
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
-| PTDEBonfire | bool | | 0 | R | Effects | `bonfire.PTDEBonfire` (1 = serve sfx/FRPG_SfxBnd_CommonEffects_ptdebonfire.ffxbnd.dcx for the common effects bnd; 0 = no hook) |
+| PTDEBonfire | bool | | 1 | R | Effects | `bonfire.PTDEBonfire` (1 = serve sfx/FRPG_SfxBnd_CommonEffects_ptdebonfire.ffxbnd.dcx for the common effects bnd; 0 = no hook) |
 
 ### dsr_tonemap.ini `[Tonemap]` (tonemap.cpp, live: every 120 presents)
 
 | Key | Type | Range | Default | Apply | Category | Menu |
 |---|---|---|---|---|---|---|
 | ExposureEV | float EV | -4..4 | 0 | L 120 p | Tone | `tonemap.ExposureEV` (user 2) |
-| Curve | choice | 0..1 | 0 | L | Tone | `tonemap.Curve`, preset.toneCurve |
-| GT7PeakNits | float | 100..10000 | 250 | L | Tone | `tonemap.GT7PeakNits` |
-| GT7PaperWhiteNits | float | 50..10000 | 250 | L | Tone | `tonemap.GT7PaperWhiteNits` |
+| Curve | choice | 0..1 | 1 | L | Tone | `tonemap.Curve`, preset.toneCurve |
+| GT7PeakNits | float | 100..10000 | 393 | L | Tone | `tonemap.GT7PeakNits` |
+| GT7PaperWhiteNits | float | 50..10000 | 393 | L | Tone | `tonemap.GT7PaperWhiteNits` |
 | GT7MatchMidGrey | bool | | 1 | L | Tone | `tonemap.GT7MatchMidGrey` |
-| GT7Blend | float | 0..1 | 0.6 | L | Tone | `tonemap.GT7Blend` |
+| GT7Blend | float | 0..1 | 1 | L | Tone | `tonemap.GT7Blend` |
 | GT7Gain | float | 0.01..100 | 1.0 | L | Tone | `tonemap.GT7Gain` adv |
 | Recon | bool | | 0 | L | Developer | `tonemap.Recon` adv |
 | LogSeconds | float s | > 0.05, else 1 | 1.0 | L | Developer | `tonemap.LogSeconds` adv |
@@ -540,8 +543,8 @@ c54.x = adaptSpeed, ColAdj c56.z/w = min/maxAdaptedLum). See "dsrr shader mod/au
 | Enabled | bool | | 1 | L 120 p | Tone | `autoexp.Enabled`, preset.autoExposure |
 | Lock | bool | | 0 | L | Tone | `autoexp.Lock` (adapt c54.x = 0: the adapted value is frozen), preset.autoExposure |
 | AdaptSpeed | float x | 0.05..10 | 1.0 | L | Tone | `autoexp.AdaptSpeed` (x adaptSpeed; one rate both ways, as the game), preset.autoExposure |
-| MinEV | float EV | -4..4 | 0 | L | Tone | `autoexp.MinEV` ("Bright-scene limit": stops on key / maxAdaptedLum), preset.autoExposure |
-| MaxEV | float EV | -4..4 | 0 | L | Tone | `autoexp.MaxEV` ("Dark-scene limit": stops on key / minAdaptedLum), preset.autoExposure |
+| MinEV | float EV | -4..4 | -2 | L | Tone | `autoexp.MinEV` ("Bright-scene limit": stops on key / maxAdaptedLum), preset.autoExposure |
+| MaxEV | float EV | -4..4 | 2 | L | Tone | `autoexp.MaxEV` ("Dark-scene limit": stops on key / minAdaptedLum), preset.autoExposure |
 
 `preset.autoExposure` "Auto exposure (reset)": Game default = 1 / 0 / 1 / 0 / 0; Wide range = MinEV -2, MaxEV +2.
 No key slider: it would equal ExposureEV (both scale ColAdj c54.x).

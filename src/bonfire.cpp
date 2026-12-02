@@ -190,7 +190,7 @@ bool Hook(HMODULE module, const char* name, void* detour, void** original)
 void InstallOnce(const std::filesystem::path& root)
 {
     const std::wstring ini = (root / L"dsr_bonfire.ini").wstring();
-    const bool enabled = GetPrivateProfileIntW(L"Bonfire", L"PTDEBonfire", 0, ini.c_str()) != 0;
+    const bool enabled = GetPrivateProfileIntW(L"Bonfire", L"PTDEBonfire", 1, ini.c_str()) != 0;
     if (!enabled)
     {
         g_log("Bonfire: PTDEBonfire=0, DSR's own bonfire effects (no file hook).");

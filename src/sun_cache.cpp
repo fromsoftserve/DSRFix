@@ -641,7 +641,7 @@ void LoadSettings()
         GetPrivateProfileStringW(L"Shadow", key, fallback, text, 64, ini.c_str());
         return static_cast<float>(_wtof(text));
     };
-    const bool enabled = GetPrivateProfileIntW(L"Shadow", L"FarCascadeCache", 0, ini.c_str()) != 0;
+    const bool enabled = GetPrivateProfileIntW(L"Shadow", L"FarCascadeCache", 1, ini.c_str()) != 0;
     const bool stats = GetPrivateProfileIntW(L"Shadow", L"FarCascadeStats", 0, ini.c_str()) != 0;
     const UINT mask = GetPrivateProfileIntW(L"Shadow", L"FarCascadeMask", 8, ini.c_str()) & 15u;
     const UINT interval = std::clamp<UINT>(GetPrivateProfileIntW(L"Shadow", L"FarCascadeInterval", 4, ini.c_str()), 1, 100000);

@@ -262,14 +262,14 @@ void ReadIni()
     s.radius = real(L"Radius", L"1.0", 0.25, 4.0);
     s.refWidth = real(L"RefWidth", L"1024", 64.0, 8192.0);
     s.refHeight = real(L"RefHeight", L"720", 64.0, 8192.0);
-    s.strength = real(L"Strength", L"1.0", 0.0, 4.0);
+    s.strength = real(L"Strength", L"0.37", 0.0, 4.0);
     s.nearStrength = real(L"NearStrength", L"1.0", 0.0, 4.0);
     s.farStrength = real(L"FarStrength", L"1.0", 0.0, 4.0);
     s.focusScale = real(L"FocusDistanceScale", L"1.0", 0.1, 10.0);
     s.focusOffset = real(L"FocusDistanceOffset", L"0.0", -100.0, 500.0);
     s.transitionScale = real(L"TransitionScale", L"1.0", 0.1, 10.0);
     s.maxBlur = real(L"MaxBlur", L"1.0", 0.0, 1.0);
-    s.autofocus = GetPrivateProfileIntW(L"Dof", L"Autofocus", 0, f) != 0;
+    s.autofocus = GetPrivateProfileIntW(L"Dof", L"Autofocus", 1, f) != 0;
     s.afSpeed = real(L"AutofocusSpeed", L"4.0", 0.0, 30.0);
     s.afRegion = real(L"AutofocusRegion", L"0.1", 0.01, 0.5);
     s.afMin = real(L"AutofocusMin", L"1.0", 0.3, 100.0);

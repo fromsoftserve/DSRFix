@@ -23,6 +23,8 @@ SKIP_TOP_PREFIX = ("_dsrfix_backup",)  # dated backups of replaced files
 EXCLUDE_RULES = [
     (re.compile(r"-(tpfbhd|tpf-dcx|objbnd-dcx|partsbnd-dcx|chrbnd-dcx|chrtpfbhd|flver-dcx|ffxbnd-dcx|msgbnd-dcx|[a-z]+bnd(-dcx)?)/", re.I), "witchy unpacked folder"),
     (re.compile(r"\.(bak|orig|old|prev)(\.dcx)?$|\.bak[_.]|\.pre_[^/]*$| - copy|\(\d\)\.", re.I), "backup copy"),
+    # dated / tagged backups: x.dll.bak-20261129-0334, x.dll.old_diag, dsr_maps.pre-splitgate.bak/...
+    (re.compile(r"\.(bak|old)[-_]|\.bak/", re.I), "backup copy"),
     (re.compile(r"\.(log|csv|tmp|xml)$", re.I), "log/dump/xml"),
     (re.compile(r"^(dsr_rc\.ini\.bak_pre_stats)$", re.I), "backup copy"),
     # retired with the DLAA / Streamline removal (dsr_dlaa.dll -> dsrfix.dll); left in old installs, never shipped

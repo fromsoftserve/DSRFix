@@ -227,7 +227,7 @@ std::wstring IniPath(const std::filesystem::path& root)
 // itself every 2 s from the game folder pshadow::Configure got, so it works with GI off. Immediate context only.
 // Hero placement (include/player_light.h PlaceLight), read with the strength below. Defaults: over the camera-side
 // shoulder, above the head.
-constexpr float kHeroBack = 0.8f, kHeroUp = 0.7f, kHeroSide = 0.5f;
+constexpr float kHeroBack = 0.8f, kHeroUp = 0.7f, kHeroSide = -0.16f;
 playerlight::Placement g_place{ true, kHeroBack, kHeroUp, kHeroSide };
 float g_placeAxis[2]{};
 uint64_t g_placeDiag = 0;
@@ -1448,7 +1448,7 @@ const Settings& LoadSettings(const std::filesystem::path& root)
     ReadVec3(ini, L"SkyColor", s.sky);
     s.litShadows = ReadInt(ini, L"LitShadows", 0) != 0;
     s.excludePlayerLight = ReadInt(ini, L"ExcludePlayerLight", 1) != 0;
-    s.disablePlayerLight = ReadInt(ini, L"DisablePlayerLight", 1) != 0;
+    s.disablePlayerLight = ReadInt(ini, L"DisablePlayerLight", 0) != 0;
     s.sunCacheSteps = static_cast<uint32_t>(std::clamp(ReadInt(ini, L"SunCacheSteps", 48), 4, 512));
     s.sunCacheCone = std::clamp(ReadFloat(ini, L"SunCacheCone", 0.06f), 0.0f, 1.0f);
     s.leadSkip = static_cast<uint32_t>(std::clamp(ReadInt(ini, L"LeadSkip", 2), 0, 8));

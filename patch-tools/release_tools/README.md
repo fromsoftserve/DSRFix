@@ -1,4 +1,4 @@
-# DSRFix by FSS — 1.0 pre-alpha 3
+# DSRFix by FSS — 1.0 pre-alpha 4
 
 A rendering overhaul for DARK SOULS: REMASTERED. It adds:
 - path-traced-style GI (radiance cascades) and ambient occlusion
@@ -14,8 +14,33 @@ It also restores the Prepare to Die look on Re-Remastered assets.
 
 ## What's new since 1.0 pre-alpha
 
-**Both zips changed in pre-alpha 3.** Coming from pre-alpha or pre-alpha 2, install the new core zip *and* the new
-assets zip.
+**Only the core zip changed in pre-alpha 4.** The assets zip is the same as pre-alpha 3's.
+- Coming from pre-alpha 3: install the new core zip only.
+- Coming from pre-alpha or pre-alpha 2: install the new core zip *and* the pre-alpha 3 assets zip.
+
+### 1.0 pre-alpha 4
+
+- **The settings menu now opens with Home.** It used to be the backtick key, which is a different key (or missing)
+  on many non-US keyboards. An old `Hotkey=192` in `dsr_menu.ini` is moved to Home automatically. The GI on/off key,
+  which used to be Home, is now unbound; GI can still be turned on and off in the menu.
+- **New default settings.** The shipped settings and every menu default (what "reset" goes back to) are now the
+  tuned set from testing. Highlights:
+  - LVF ambient occlusion (`[AO] Enabled=3`)
+  - PCSS soft shadows, 2x sun shadow resolution, far-cascade cache
+  - the GT7 tone curve with slightly higher saturation, auto exposure between -2 and +2 EV
+  - finer volumetric fog, autofocus depth of field, the PTDE bonfire look
+  - the player's light on
+- **Fix: the LVF ambient occlusion far field no longer strobes.** About twice a second the whole frame could briefly
+  brighten, then slowly darken again, even with the camera still.
+- **Saturation slider** (Tone & Exposure > Colour). It works with every tone curve; 1 = vanilla.
+- **Sun direction offsets** (Shadows > Sun direction). They turn the area's dynamic sun shadows by a number of
+  degrees in elevation and heading. Baked lighting stays as it is.
+- **Two-sided alpha casters** (Shadows > Two-sided casters). Leaves, foliage cards and grates can also cast shadows
+  from their back faces. Off by default.
+- Volumetric fog no longer treats Oolacile Sanctuary as an area without a sun.
+
+**Known issue:** with the LVF far field on, some walls and building fronts are darker than they should be. If it
+bothers you, set Ambient Occlusion > LVF-AO > Far field radius to 0, or pick another AO mode.
 
 ### 1.0 pre-alpha 3
 
@@ -74,7 +99,7 @@ assets zip.
 
 ## In game
 
-- **`** (backtick) opens the settings menu. Settings are saved in `dsrfix.ini` and the `dsr_*.ini` files next to
+- **Home** opens the settings menu (it was backtick before pre-alpha 4; the key can be changed in `dsr_menu.ini`). Settings are saved in `dsrfix.ini` and the `dsr_*.ini` files next to
   the exe, and in `dsr_maps/`.
 - **F1** toggles screen-space reflections.
 - The mod writes `dsrfix.log` to the game folder. It is safe to delete and grows every session, so clear it

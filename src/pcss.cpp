@@ -61,7 +61,7 @@ int ReadInt(const wchar_t* key, int fallback)
 Settings ReadSettings()
 {
     Settings s;
-    s.enabled = ReadInt(L"PCSS", 0) != 0;
+    s.enabled = ReadInt(L"PCSS", 1) != 0;
     s.lightAngle = std::clamp(ReadFloat(L"LightAngle", s.lightAngle), 0.0f, 20.0f);
     s.blockerSamples = std::clamp(ReadInt(L"BlockerSamples", s.blockerSamples), 1, static_cast<int>(kMaxSamples));
     s.pcfSamples = std::clamp(ReadInt(L"PcfSamples", s.pcfSamples), 1, static_cast<int>(kMaxSamples));

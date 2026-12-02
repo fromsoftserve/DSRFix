@@ -247,7 +247,7 @@ constexpr Setting kSettings[] = {
         kRcIni, L"RCMerge", L"BounceGain", L, 0.0f, 8.0f, 0.1f, "%.2f", L"1"),
     F("rcm.OcclusionStrength", kGI, "Balance", "GI occlusion strength",
         "How much GI darkens occluded areas: 0 = none, 1 = full. Applied when you press End (reload key).",
-        kRcIni, L"RCMerge", L"OcclusionStrength", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
+        kRcIni, L"RCMerge", L"OcclusionStrength", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.25"),
     B("rcm.Enabled", kGI, "Radiance Cascades", "Apply GI to lighting",
         "Feed the GI result into the patched lit shaders. 0 = GI is computed but not shown.",
         kRcIni, L"RCMerge", L"Enabled", R, L"1", true),
@@ -277,7 +277,7 @@ constexpr Setting kSettings[] = {
         kRcIni, L"RCMerge", L"VisibilityCascades", R, 1.0f, 4.0f, 1.0f, L"4", true),
     B("rcm.CompositeCharacters", kGI, "Composite", "GI on characters",
         "Apply GI to characters too. 0 = characters keep vanilla ambient.",
-        kRcIni, L"RCMerge", L"CompositeCharacters", R, L"0", true),
+        kRcIni, L"RCMerge", L"CompositeCharacters", R, L"1", true),
     B("rcm.BackgroundFill", kGI, "Composite", "Background fill",
         "Moving objects take the history of the background behind them (no trail where they uncover it).",
         kRcIni, L"RCMerge", L"BackgroundFill", R, L"1", true),
@@ -324,7 +324,7 @@ constexpr Setting kSettings[] = {
         "Ray-Traced AO (physically based, slanted-surface accurate). LVF-AO = screen-space near field times a voxel "
         "far field (LvfFeedsRC=1, needs the GI tracer's voxels), both in the AO texture like GTAO / CORTAO; no GI "
         "split. Live.",
-        kRcIni, L"AO", L"Enabled", L, kAoMode, L"0"),
+        kRcIni, L"AO", L"Enabled", L, kAoMode, L"3"),
     F("ao.Power", kAO, "Ambient occlusion", "Intensity (power)",
         "AO^Power: higher darkens creases and contact areas more than open ground (GTAO, CORTAO and LVF-AO). Live.",
         kRcIni, L"AO", L"Power", L, 0.1f, 8.0f, 0.1f, "%.1f", L"1"),
@@ -334,7 +334,7 @@ constexpr Setting kSettings[] = {
     F("ao.Radius", kAO, "Ambient occlusion", "Radius",
         "Distance in metres at which geometry still occludes (GTAO, CORTAO and LVF-AO; in LVF-AO scales near and far "
         "field radii relative to 1.5 m). Live.",
-        kRcIni, L"AO", L"Radius", L, 0.05f, 20.0f, 0.05f, "%.2f m", L"1.5"),
+        kRcIni, L"AO", L"Radius", L, 0.05f, 20.0f, 0.05f, "%.2f m", L"0.94"),
     F("ao.FadeDistance", kAO, "Ambient occlusion", "Fade distance",
         "AO fades out over the last quarter of this distance (m). 0 = no fade (GTAO, CORTAO and LVF-AO). Live.",
         kRcIni, L"AO", L"FadeDistance", L, 0.0f, 1000.0f, 10.0f, "%.0f m", L"200"),
@@ -344,11 +344,11 @@ constexpr Setting kSettings[] = {
     F("ao.PlayerLight", kAO, "Player light", "Player light AO (diffuse)",
         "How strongly AO darkens the player light's diffuse light (0 = off). Uses the active AO (GTAO, CORTAO, "
         "LVF-AO near-only V_near, or the game's SSAO). Needs the player-AO shader bundle and GI running. Live.",
-        kRcIni, L"AO", L"PlayerLight", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
+        kRcIni, L"AO", L"PlayerLight", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0"),
     F("ao.PlayerLightSpec", kAO, "Player light", "Player light AO (specular)",
         "How strongly AO darkens the player light's specular highlights (0 = off). Needs the player-AO shader "
         "bundle and GI running. Live.",
-        kRcIni, L"AO", L"PlayerLightSpec", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.5"),
+        kRcIni, L"AO", L"PlayerLightSpec", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0"),
     // CORTAO settings (active when AO method = CORTAO)
     C("ao.CortaoSamples", kAO, "CORTAO", "Samples per pixel",
         "Primary CORTAO quality/performance knob (compiled as an unrolled permutation). 12 is recommended. Live.",
@@ -388,7 +388,7 @@ constexpr Setting kSettings[] = {
         "LVF-AO: base radius of the screen-space near field in metres (also the near/far split distance), scaled by "
         "Radius / 1.5 m (at Radius = 1.5 m it is exact). t8, Family B t28, and PlayerLight always receive near-only "
         "V_near (never darkened by far-field occlusion). Live.",
-        kRcIni, L"AO", L"LvfNearRadius", L, 0.1f, 8.0f, 0.1f, "%.1f m", L"1.5"),
+        kRcIni, L"AO", L"LvfNearRadius", L, 0.1f, 8.0f, 0.1f, "%.1f m", L"1.0"),
     F("ao.LvfFarRadius", kAO, "LVF-AO", "Far field radius",
         "LVF-AO: base reach of the voxel far field in metres, scaled by Radius / 1.5 m (at Radius = 1.5 m it is "
         "exact; 0 = near field only). Multiplied into the AO when LvfFeedsRC=1; needs the GI tracer's voxel grid, "
@@ -396,7 +396,7 @@ constexpr Setting kSettings[] = {
         kRcIni, L"AO", L"LvfFarRadius", L, 0.0f, 32.0f, 0.5f, "%.1f m", L"8"),
     I("ao.LvfFarRays", kAO, "LVF-AO", "Far field rays",
         "LVF-AO: rays per half-resolution pixel and frame (more = less noise, slower). Live.",
-        kRcIni, L"AO", L"LvfFarRays", L, 1.0f, 4.0f, 1.0f, L"2"),
+        kRcIni, L"AO", L"LvfFarRays", L, 1.0f, 4.0f, 1.0f, L"3"),
     F("ao.LvfConeRatio", kAO, "LVF-AO", "Far field cone ratio",
         "LVF-AO: far rays switch to coarser voxel levels as distance x this ratio grows (higher = faster, blurrier). Live.",
         kRcIni, L"AO", L"LvfConeRatio", L, 0.01f, 0.5f, 0.01f, "%.2f", L"0.08", true),
@@ -448,7 +448,7 @@ constexpr Setting kSettings[] = {
     // PCSS: dsr_rc.ini [Shadows] (pcss.cpp), live every 120 presents
     B("pcss.PCSS", kShadows, "Soft sun shadows (PCSS)", "PCSS soft shadows",
         "Contact-hardening soft sun shadows (needs a PCSS shader bundle). 0 = the game's PCF. Live, about 2 s.",
-        kRcIni, L"Shadows", L"PCSS", L, L"0"),
+        kRcIni, L"Shadows", L"PCSS", L, L"1"),
     F("pcss.LightAngle", kShadows, "Soft sun shadows (PCSS)", "Sun size",
         "Angular diameter of the sun in degrees; larger = softer shadows (the real sun is about 0.53). "
         "Live, about 2 s.",
@@ -480,7 +480,7 @@ constexpr Setting kSettings[] = {
     // Shadow-map resolution: dsr_shadow.ini [Shadow] (shadow_scale.cpp), startup
     C("shadow.Scale", kShadows, "Shadow map", "Shadow map resolution",
         "Sun shadow-map resolution multiplier (applied when the game creates its shadow maps).",
-        kShadowIni, L"Shadow", L"Scale", R, kShadowScale, L"1"),
+        kShadowIni, L"Shadow", L"Scale", R, kShadowScale, L"2"),
     C("shadow.MinSize", kShadows, "Shadow map", "Smallest scaled map",
         "Smallest power-of-two depth texture treated as a shadow map.",
         kShadowIni, L"Shadow", L"MinSize", R, kShadowMinSize, L"512", true),
@@ -489,7 +489,7 @@ constexpr Setting kSettings[] = {
         "Redraws the chosen sun-shadow cascades only every few frames and reuses their depth in between (faster in "
         "open views). Shadows in those cascades, moving characters included, lag by up to the interval; while the "
         "camera turns they are redrawn every frame. Off = the shadow pass is exactly as before. Live, about 2 s.",
-        kShadowIni, L"Shadow", L"FarCascadeCache", L, L"0"),
+        kShadowIni, L"Shadow", L"FarCascadeCache", L, L"1"),
     C("shadow.FarCascadeMask", kShadows, "Far cascade cache", "Cached cascades",
         "Which sun cascades are cached (farthest first). Near cascades show the lag more. Live, about 2 s.",
         kShadowIni, L"Shadow", L"FarCascadeMask", L, kFarCascades, L"8"),
@@ -527,11 +527,11 @@ constexpr Setting kSettings[] = {
     B("pshadow.SunTwoSidedAlpha", kShadows, "Two-sided casters", "Two-sided alpha casters",
         "Alpha-tested casters (tree leaves, foliage cards, grates) also cast from their back faces. Live every 120 "
         "frames while the point-light shadow system is enabled.",
-        kPshadowIni, L"PointShadow", L"SunTwoSidedAlpha", L, L"1"),
+        kPshadowIni, L"PointShadow", L"SunTwoSidedAlpha", L, L"0"),
     C("pshadow.SunTwoSidedCascades", kShadows, "Two-sided casters", "Two-sided cascades",
         "Which sun cascades get the back faces (nearest first); fewer = faster. Live every 120 frames while the "
         "point-light shadow system is enabled.",
-        kPshadowIni, L"PointShadow", L"SunTwoSidedCascades", L, kCascades, L"15"),
+        kPshadowIni, L"PointShadow", L"SunTwoSidedCascades", L, kCascades, L"3"),
     F("pshadow.SunTwoSidedMaxDistance", kShadows, "Two-sided casters", "Two-sided distance",
         "Back faces cast only within this many metres. Live every 120 frames while the point-light shadow system "
         "is enabled.",
@@ -542,22 +542,22 @@ constexpr Setting kSettings[] = {
     C("dbg.GIEnvLightMode", kReflections, "Character reflections", "Character env reflections",
         "QLOC debug switch EnableChr_GIEnvLight. 'Legacy area cubes' sends characters to the per-area env cubes, which "
         "the engine feeds 3x brighter (brighter, coarser armour reflections).",
-        kLightsIni, L"DebugVars", L"GIEnvLightMode", L, kGIEnvLight, L"-1"),
+        kLightsIni, L"DebugVars", L"GIEnvLightMode", L, kGIEnvLight, L"0"),
     // dsr_lights.ini [Gloss] (gloss.cpp), live (~0.5 s); needs the gloss-patched fpo bundle (gloss_patch.py)
     F("gloss.MetalGloss", kReflections, "Metal", "Metal gloss",
         "How glossy metal is: divides the roughness of metal texels (armour plates, weapons, metal props). "
         "1 = as installed, 2 = half as rough (sharper, brighter reflections), 0.5 = twice as rough. Leather and "
         "cloth are not affected.",
-        kLightsIni, L"Gloss", L"MetalGloss", L, 0.25f, 4.0f, 0.05f, "%.2f", L"1"),
+        kLightsIni, L"Gloss", L"MetalGloss", L, 0.25f, 4.0f, 0.05f, "%.2f", L"0.5"),
     F("gloss.MetalDiffuse", kReflections, "Metal", "Metal diffuse",
         "How much plain albedo colour metal shows. 0 = physically based (metal colour comes only from reflections of "
         "the area), 1 = PTDE-style full albedo on metal (brighter, flatter, more painted).",
-        kLightsIni, L"Gloss", L"MetalDiffuse", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
+        kLightsIni, L"Gloss", L"MetalDiffuse", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.5"),
     F("gloss.PtdeSpec", kReflections, "Metal", "PTDE spec strength",
         "PTDE-style metal reflection on armour and weapons: reflection strength comes from the PTDE spec map, not "
         "from albedo brightness (so PTDE-dark albedos still shine). 0 = off (as before). 2.5 = PTDE's own metal "
         "spec power. Higher = stronger reflections everywhere. Needs the PTDE spec mode shaders.",
-        kLightsIni, L"Gloss", L"PtdeSpec", L, 0.0f, 8.0f, 0.05f, "%.2f", L"0"),
+        kLightsIni, L"Gloss", L"PtdeSpec", L, 0.0f, 8.0f, 0.05f, "%.2f", L"2.16"),
     F("gloss.PtdeGamma", kReflections, "Metal", "PTDE spec contrast",
         "Contrast between bright metal edges and darker plate faces in PTDE spec mode. 2.2 = PTDE (its spec was in "
         "gamma space). Higher = darker faces with the same bright edges, lower = flatter.",
@@ -678,7 +678,7 @@ constexpr Setting kSettings[] = {
         kVolIni, L"Vol", L"MaxDistance", L, 20.0f, 1000.0f, 5.0f, "%.0f m", L"150", true),
     C("vol.SunColor", kFog, "Sun colour", "Sun colour source",
         "Where the fog's sun tint comes from. The ini also accepts an r,g,b override. Live, about 1 s.",
-        kVolIni, L"Vol", L"SunColor", L, kSunColor, L"auto"),
+        kVolIni, L"Vol", L"SunColor", L, kSunColor, L"scatter"),
     F("vol.SunChroma", kFog, "Sun colour", "Sun tint strength",
         "0 = white, 1 = the map's full sun colour, 2 = exaggerated (map sun / specular sources). Live, about 1 s.",
         kVolIni, L"Vol", L"SunChroma", L, 0.0f, 2.0f, 0.05f, "%.2f", L"1"),
@@ -746,13 +746,13 @@ constexpr Setting kSettings[] = {
         kVolIni, L"Vol", L"EdgeFade", L, 0.01f, 0.5f, 0.01f, "%.2f", L"0.1", true),
     I("vol.GridX", kFog, "Quality", "Grid columns",
         "Froxel columns. A change rebuilds the volume. Live, about 1 s.",
-        kVolIni, L"Vol", L"GridX", L, 32.0f, 320.0f, 8.0f, L"160", true),
+        kVolIni, L"Vol", L"GridX", L, 32.0f, 320.0f, 8.0f, L"320", true),
     I("vol.GridY", kFog, "Quality", "Grid rows",
         "Froxel rows. A change rebuilds the volume. Live, about 1 s.",
-        kVolIni, L"Vol", L"GridY", L, 16.0f, 180.0f, 2.0f, L"90", true),
+        kVolIni, L"Vol", L"GridY", L, 16.0f, 180.0f, 2.0f, L"180", true),
     I("vol.GridZ", kFog, "Quality", "Grid depth slices",
         "Froxel depth slices. A change rebuilds the volume. Live, about 1 s.",
-        kVolIni, L"Vol", L"GridZ", L, 16.0f, 128.0f, 8.0f, L"64", true),
+        kVolIni, L"Vol", L"GridZ", L, 16.0f, 128.0f, 8.0f, L"96", true),
     B("vol.Enabled", kFog, "Volumetric fog", "Volumetrics module",
         "Master switch of the whole volumetrics module. Turning it off is live, turning it back on fully needs "
         "a restart. Use 'Volumetric fog' for a normal on/off.",
@@ -761,7 +761,7 @@ constexpr Setting kSettings[] = {
     // ===== Lights: point-light cube shadows (dsr_pointshadow.ini, startup) and the player light (dsr_rc_trace.ini)
     C("rct.DisablePlayerLight", kLights, "Player light", "Player light",
         "The light that follows the player. Applied while GI runs (the GI tracer edits the light buffer).",
-        kTraceIni, L"RCTrace", L"DisablePlayerLight", R, kPlayerLight, L"1"),
+        kTraceIni, L"RCTrace", L"DisablePlayerLight", R, kPlayerLight, L"0"),
     F("rct.PlayerLightStrength", kLights, "Player light", "Player light brightness",
         "Multiplies the brightness (colour) of the light that follows the player; its reach is unchanged. "
         "1 = vanilla, 0 = dark (much like turning it off), up to 4x. No effect while the player light is Off "
@@ -780,11 +780,11 @@ constexpr Setting kSettings[] = {
         kTraceIni, L"RCTrace", L"PlayerLightUp", L, -1.5f, 1.5f, 0.05f, "%.2f m", L"0.7"),
     F("rct.PlayerLightSide", kLights, "Player light", "Hero light: side",
         "Metres across the view (sign = left or right). 0 = centred behind the character. Live, about 2 s.",
-        kTraceIni, L"RCTrace", L"PlayerLightSide", L, -1.5f, 1.5f, 0.05f, "%.2f m", L"0.5"),
+        kTraceIni, L"RCTrace", L"PlayerLightSide", L, -1.5f, 1.5f, 0.05f, "%.2f m", L"-0.16"),
     B("pshadow.Enabled", kLights, "Point-light shadows", "Point-light shadow system",
         "Cube shadows for up to 4 nearby point lights. Also required by two-sided sun casters; set the distance "
         "to 0 to keep cube shadows off. F4 toggles the cubes while playing.",
-        kPshadowIni, L"PointShadow", L"Enabled", R, L"0"),
+        kPshadowIni, L"PointShadow", L"Enabled", R, L"1"),
     F("pshadow.MaxDistance", kLights, "Point-light shadows", "Shadowed light distance",
         "Lights farther than this many metres stay unshadowed. 0 = no point-light cube shadows.",
         kPshadowIni, L"PointShadow", L"MaxDistance", R, 0.0f, 100.0f, 1.0f, "%.0f m", L"0"),
@@ -819,7 +819,7 @@ constexpr Setting kSettings[] = {
     F("skin.Wetness", kLights, "Skin", "Skin wetness",
         "How glossy / wet skin looks, human and hollow: divides the skin roughness. 1 = vanilla (dry, matte), "
         "2 = half as rough (sharper, brighter highlights). Works with SSS on or off.",
-        kLightsIni, L"Skin", L"Wetness", L, 0.5f, 4.0f, 0.05f, "%.2f", L"1.6"),
+        kLightsIni, L"Skin", L"Wetness", L, 0.5f, 4.0f, 0.05f, "%.2f", L"0.76"),
     F("skin.Intensity", kLights, "Skin", "Skin SSS intensity",
         "Overall strength of the light that comes through skin. 0 = none, 1 = default.",
         kLightsIni, L"Skin", L"Intensity", L, 0.0f, 3.0f, 0.05f, "%.2f", L"1"),
@@ -900,33 +900,33 @@ constexpr Setting kSettings[] = {
     F("tonemap.Saturation", kTone, "Colour", "Saturation",
         "Colour saturation after the game's colour grade, in every tone curve: 1 = vanilla, 0 = greyscale, "
         "above 1 = more vivid. Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"Saturation", L, 0.0f, 2.0f, 0.05f, "%.2f", L"1"),
+        kTonemapIni, L"Tonemap", L"Saturation", L, 0.0f, 2.0f, 0.05f, "%.2f", L"1.15"),
     C("tonemap.Curve", kTone, "Tone curve", "Tone curve",
         "Vanilla = the game's own tonemap. GT7 = Gran Turismo 7 curve (bloom, grade and grain stay the game's). "
         "PTDE = Prepare to Die Edition: no curve, exposure as a plain gain and a hard clip, so highlights burn to "
         "white; mid-tones stay where Vanilla shows them. Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"Curve", L, kCurve, L"0"),
+        kTonemapIni, L"Tonemap", L"Curve", L, kCurve, L"1"),
     F("tonemap.PTDEShoulder", kTone, "Tone curve", "PTDE shoulder",
         "PTDE only: 0 = PTDE's hard clip. Higher = a soft knee that rounds off the clip (0.1 = gentle). "
         "Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"PTDEShoulder", L, 0.0f, 0.5f, 0.01f, "%.2f", L"0"),
+        kTonemapIni, L"Tonemap", L"PTDEShoulder", L, 0.0f, 0.5f, 0.01f, "%.2f", L"0.5"),
     F("tonemap.PTDEBleach", kTone, "Tone curve", "PTDE bleach (not PTDE)",
         "PTDE only, NOT in PTDE: when one colour channel is past white, pull the others toward white too, so "
         "bright tinted sky turns white sooner. 0 = off. Live, about 2 s.",
         kTonemapIni, L"Tonemap", L"PTDEBleach", L, 0.0f, 10.0f, 0.1f, "%.1f", L"0", true),
     F("tonemap.GT7PeakNits", kTone, "Tone curve", "GT7 peak (nits)",
         "GT7 only: curve peak. For SDR keep it equal to paper white. Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"GT7PeakNits", L, 100.0f, 10000.0f, 10.0f, "%.0f", L"250"),
+        kTonemapIni, L"Tonemap", L"GT7PeakNits", L, 100.0f, 10000.0f, 10.0f, "%.0f", L"393"),
     F("tonemap.GT7PaperWhiteNits", kTone, "Tone curve", "GT7 paper white (nits)",
         "GT7 only: luminance shown as display white. Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"GT7PaperWhiteNits", L, 50.0f, 10000.0f, 10.0f, "%.0f", L"250"),
+        kTonemapIni, L"Tonemap", L"GT7PaperWhiteNits", L, 50.0f, 10000.0f, 10.0f, "%.0f", L"393"),
     B("tonemap.GT7MatchMidGrey", kTone, "Tone curve", "GT7 match vanilla brightness",
         "GT7 only: match mid-grey to the vanilla curve (compare shape, not brightness). 0 = use GT7 gain. "
         "Live, about 2 s.",
         kTonemapIni, L"Tonemap", L"GT7MatchMidGrey", L, L"1"),
     F("tonemap.GT7Blend", kTone, "Tone curve", "GT7 colour preservation",
         "GT7 only: share of the hue-preserving result in the final blend (0 = per-channel curve). Live, about 2 s.",
-        kTonemapIni, L"Tonemap", L"GT7Blend", L, 0.0f, 1.0f, 0.05f, "%.2f", L"0.6"),
+        kTonemapIni, L"Tonemap", L"GT7Blend", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
     F("tonemap.GT7Gain", kTone, "Tone curve", "GT7 gain",
         "GT7 only, with 'match vanilla brightness' off: scene to GT7 units (1 = 100 nits). Live, about 2 s.",
         kTonemapIni, L"Tonemap", L"GT7Gain", L, 0.01f, 100.0f, 0.05f, "%.2f", L"1.0", true),
@@ -949,11 +949,11 @@ constexpr Setting kSettings[] = {
     F("autoexp.MinEV", kTone, "Auto exposure", "Bright-scene limit (EV)",
         "Stops on the darkest exposure the game may use, reached in bright scenes. -1 = bright scenes may darken "
         "one stop further (less washed out), +1 = one stop less. 0 = the area's own limit. Live, about 2 s.",
-        kTonemapIni, L"AutoExposure", L"MinEV", L, -4.0f, 4.0f, 0.1f, "%+.1f EV", L"0"),
+        kTonemapIni, L"AutoExposure", L"MinEV", L, -4.0f, 4.0f, 0.1f, "%+.1f EV", L"-2"),
     F("autoexp.MaxEV", kTone, "Auto exposure", "Dark-scene limit (EV)",
         "Stops on the brightest exposure the game may use, reached in dark scenes. +1 = dark scenes may brighten "
         "one stop further, -1 = one stop less (darker dungeons). 0 = the area's own limit. Live, about 2 s.",
-        kTonemapIni, L"AutoExposure", L"MaxEV", L, -4.0f, 4.0f, 0.1f, "%+.1f EV", L"0"),
+        kTonemapIni, L"AutoExposure", L"MaxEV", L, -4.0f, 4.0f, 0.1f, "%+.1f EV", L"2"),
 
     // ===== Tone & Exposure / Bloom: dsr_tonemap.ini [Bloom] (tonemap.cpp), live every 120 presents
     C("bloom.Mode", kTone, "Bloom", "Bloom style",
@@ -1004,7 +1004,7 @@ constexpr Setting kSettings[] = {
     F("dof.Strength", kPost, "Depth of field", "Strength",
         "Multiplies the area's blur amount (near and far) after the map's setting is read. 0 = no depth of field, "
         "1 = the map's own. Live, about 2 s.",
-        kDofIni, L"Dof", L"Strength", L, 0.0f, 4.0f, 0.05f, "%.2f", L"1.0"),
+        kDofIni, L"Dof", L"Strength", L, 0.0f, 4.0f, 0.05f, "%.2f", L"0.37"),
     F("dof.NearStrength", kPost, "Depth of field", "Near strength",
         "Multiplies the blur of things close to the camera. Live, about 2 s.",
         kDofIni, L"Dof", L"NearStrength", L, 0.0f, 4.0f, 0.05f, "%.2f", L"1.0"),
@@ -1027,7 +1027,7 @@ constexpr Setting kSettings[] = {
     B("dof.Autofocus", kPost, "Depth of field", "Autofocus",
         "Focus on whatever is at the centre of the screen instead of the map's fixed focus distance; the blur "
         "transitions keep the map's lengths. Live, about 2 s.",
-        kDofIni, L"Dof", L"Autofocus", L, L"0"),
+        kDofIni, L"Dof", L"Autofocus", L, L"1"),
     F("dof.AutofocusSpeed", kPost, "Depth of field", "Autofocus speed",
         "How fast the focus follows (per second; 0 = instant). Live, about 2 s.",
         kDofIni, L"Dof", L"AutofocusSpeed", L, 0.0f, 30.0f, 0.5f, "%.1f", L"4.0"),
@@ -1173,7 +1173,7 @@ constexpr Setting kSettings[] = {
         kFoliageIni, L"Foliage", L"Enabled", L, L"1", true),
     B("foliage.Recon", kDev, "Foliage", "Foliage log",
         "Logs every new wind-shaded piece once to dsrfix.log (vertex buffer, input layout, vanilla wind values).",
-        kFoliageIni, L"Foliage", L"Recon", L, L"1", true),
+        kFoliageIni, L"Foliage", L"Recon", L, L"0", true),
     // RC diagnostics
     B("rc.Diagnostics", kDev, "GI", "GI diagnostics",
         "GPU timers and periodic [rc] / [rcmerge] / [rctrace] log lines (costs performance).",
@@ -1252,7 +1252,7 @@ constexpr Setting kSettings[] = {
         kSssrIni, L"SSSR", L"LogLimit", R, 0.0f, 1000.0f, 1.0f, L"48", true),
     B("reflect.Recon", kDev, "Reflections", "Reflection recon",
         "Read-only [reflect] capture reports in dsrfix.log. Shift+F12 captures now.",
-        kReflectIni, L"Reflect", L"Recon", R, L"1", true),
+        kReflectIni, L"Reflect", L"Recon", R, L"0", true),
     I("reflect.CaptureFrames", kDev, "Reflections", "Recon capture frames",
         "Presents per capture.",
         kReflectIni, L"Reflect", L"CaptureFrames", R, 1.0f, 30.0f, 1.0f, L"2", true),
@@ -1293,7 +1293,7 @@ constexpr Setting kSettings[] = {
         "1 = the original Prepare to Die Edition bonfire flames, embers, kindling, resting and warp effects and "
         "their firelight; 0 = Remastered's own. Needs sfx\\FRPG_SfxBnd_CommonEffects_ptdebonfire.ffxbnd.dcx. "
         "Restart the game to apply.",
-        kBonfireIni, L"Bonfire", L"PTDEBonfire", R, L"0"),
+        kBonfireIni, L"Bonfire", L"PTDEBonfire", R, L"1"),
     // Profiler: dsr_prof.ini [Prof], live every 120 presents
     B("prof.Enabled", kDev, "Profiler", "GPU profiler",
         "Sample GPU timings and log a [prof] table to dsrfix.log. Live, about 2 s.",

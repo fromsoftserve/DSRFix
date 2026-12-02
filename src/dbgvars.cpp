@@ -63,7 +63,7 @@ void ReadIni(bool force)
     if (!force && t == g_iniTime)
         return;
     g_iniTime = t;
-    const int v = exists ? static_cast<int>(GetPrivateProfileIntW(L"DebugVars", L"GIEnvLightMode", -1, g_ini.c_str())) : -1;
+    const int v = exists ? static_cast<int>(GetPrivateProfileIntW(L"DebugVars", L"GIEnvLightMode", 0, g_ini.c_str())) : -1;
     if (v != g_giEnvLightMode)
     {
         g_giEnvLightMode = v < 0 ? -1 : (v ? 1 : 0);

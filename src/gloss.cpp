@@ -86,7 +86,7 @@ void ReadIni(bool force)
     g_iniTime = t;
     wchar_t buf[64]{};
     if (exists)
-        GetPrivateProfileStringW(L"Gloss", L"MetalGloss", L"1", buf, 64, g_ini.c_str());
+        GetPrivateProfileStringW(L"Gloss", L"MetalGloss", L"0.5", buf, 64, g_ini.c_str());
     float v = exists ? static_cast<float>(_wtof(buf)) : 1.0f;
     if (!(v > 0.0f))
         v = 1.0f;
@@ -94,7 +94,7 @@ void ReadIni(bool force)
     float p = 1.0f;
     if (exists)
     {
-        GetPrivateProfileStringW(L"Gloss", L"MetalDiffuse", L"1", buf, 64, g_ini.c_str());
+        GetPrivateProfileStringW(L"Gloss", L"MetalDiffuse", L"0.5", buf, 64, g_ini.c_str());
         p = static_cast<float>(_wtof(buf));
         if (!(p >= 0.0f)) // NaN
             p = 1.0f;
@@ -103,7 +103,7 @@ void ReadIni(bool force)
     float c = 0.0f;
     if (exists)
     {
-        GetPrivateProfileStringW(L"Gloss", L"PtdeSpec", L"0", buf, 64, g_ini.c_str());
+        GetPrivateProfileStringW(L"Gloss", L"PtdeSpec", L"2.16", buf, 64, g_ini.c_str());
         c = static_cast<float>(_wtof(buf));
         if (!(c >= 0.0f))
             c = 0.0f;

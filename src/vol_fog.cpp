@@ -61,7 +61,7 @@ struct Settings
     float uncoveredSun = 0.15f, edgeFade = 0.1f;
     bool filter = true; // Filter: 1 = cubic B-spline upsampling of the froxel volume in the composite (x/y)
     bool jitter = true;
-    int gridX = 160, gridY = 90, gridZ = 64;
+    int gridX = 320, gridY = 180, gridZ = 96;
     bool diagnostics = false;
     float jumpMeters = 40.0f;
 };
@@ -716,7 +716,7 @@ void LoadSettings(const std::filesystem::path& ini)
     s.diagnostics = IniInt(ini, L"Diagnostics", 0, 0, 1) != 0;
     s.jumpMeters = IniFloat(ini, L"JumpMeters", s.jumpMeters, 1.0f, 10000.0f);
     wchar_t buf[96]{};
-    GetPrivateProfileStringW(L"Vol", L"SunColor", L"auto", buf, 96, ini.c_str());
+    GetPrivateProfileStringW(L"Vol", L"SunColor", L"scatter", buf, 96, ini.c_str());
     s.sunColorSource = _wcsicmp(buf, L"scatter") == 0 ? 1 : _wcsicmp(buf, L"spclight") == 0 ? 2 : 0;
     s.sunChroma = IniFloat(ini, L"SunChroma", s.sunChroma, 0.0f, 2.0f);
     s.sunChromaMax = IniFloat(ini, L"SunChromaMax", s.sunChromaMax, 0.0f, 1.0f);

@@ -54,11 +54,11 @@ struct Settings
 {
     Mode mode = Mode::Vanilla;
     // Shared between GTAO and CORTAO
-    float radius = 1.5f;
+    float radius = 0.94f;
     float power = 1.0f, strength = 1.0f, fadeDistance = 200.0f;
     bool familyB = true; // P3: our AO also at PS t28 for the patched family B programs (--rc-ao-b)
     // Player light AO (patch_shaders.py --player-ao): lerp(1, AO, s) on the player-attached light's diffuse / specular
-    float playerLight = 1.0f, playerLightSpec = 0.5f;
+    float playerLight = 0.0f, playerLightSpec = 0.0f;
 
     // GTAO (Mode::Gtao)
     float maxRadius = 0.35f;        // max radius: fraction of the screen height
@@ -86,7 +86,7 @@ struct Settings
     // NearSplit / NearSteps; the shared Radius scales LvfNearRadius and LvfFarRadius relative to 1.5 m.
     float lvfNearRadius = 1.5f;   // m: base screen-space near field [0, t0) at Radius=1.5 m
     float lvfFarRadius = 8.0f;    // m: base far field [t0, R_far] in the RC voxel clipmap (0 = near field only)
-    uint32_t lvfFarRays = 2;      // 1..4 per half-res pixel
+    uint32_t lvfFarRays = 3;      // 1..4 per half-res pixel
     float lvfConeRatio = 0.08f;   // voxel level choice: voxel size <= max(v0, t * ConeRatio)
     float lvfFarTemporal = 0.1f;  // history blend of the far field
     uint32_t lvfSlices = 2, lvfSteps = 6; // near field
@@ -301,7 +301,7 @@ Settings ReadSettings()
 {
     Settings s;
     const auto ini = g_ini.wstring();
-    const int modeRaw = GetPrivateProfileIntW(L"AO", L"Enabled", 0, ini.c_str());
+    const int modeRaw = GetPrivateProfileIntW(L"AO", L"Enabled", 3, ini.c_str());
     s.mode = modeRaw == 3 ? Mode::Lvf
         : (modeRaw == 2 ? Mode::Cortao : (modeRaw == 1 ? Mode::Gtao : Mode::Vanilla));
 
@@ -345,7 +345,7 @@ Settings ReadSettings()
     s.cortaoTemporal = GetPrivateProfileIntW(L"AO", L"CortaoTemporal", 1, ini.c_str()) != 0;
 
     // LVF-AO
-    s.lvfNearRadius = std::clamp(ReadFloat(L"LvfNearRadius", 1.5f), 0.1f, 8.0f);
+    s.lvfNearRadius = std::clamp(ReadFloat(L"LvfNearRadius", 1.0f), 0.1f, 8.0f);
     s.lvfFarRadius = std::clamp(ReadFloat(L"LvfFarRadius", s.lvfFarRadius), 0.0f, 64.0f);
     s.lvfFarRays = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"LvfFarRays", s.lvfFarRays, ini.c_str()), 1u, 4u);
     s.lvfConeRatio = std::clamp(ReadFloat(L"LvfConeRatio", s.lvfConeRatio), 0.005f, 1.0f);

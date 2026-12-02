@@ -544,7 +544,7 @@ void Configure(const std::filesystem::path& root, LogFn log)
     g_root = root;
     g_log = log;
     const auto ini = (root / "dsr_shadow.ini").wstring();
-    const UINT scale = GetPrivateProfileIntW(L"Shadow", L"Scale", 1, ini.c_str());
+    const UINT scale = GetPrivateProfileIntW(L"Shadow", L"Scale", 2, ini.c_str());
     g_scale = scale >= 4 ? 4 : scale >= 2 ? 2 : 1;
     g_minSize = GetPrivateProfileIntW(L"Shadow", L"MinSize", 512, ini.c_str());
     g_logLimit = GetPrivateProfileIntW(L"Shadow", L"LogLimit", 64, ini.c_str());

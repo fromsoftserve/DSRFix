@@ -313,7 +313,7 @@ std::array<std::atomic_uint64_t, 4> g_sunCull{}; // sun shadow draws by the game
 std::atomic_uint64_t g_sunReplays = 0, g_sunSkippedPs = 0;
 // Alpha-tested casters (game PS bound): replay once with the CULL_FRONT clone and the game's own PS (no GS, so no
 // distance cut), so foliage cards and thin alpha geometry also cast from their back faces. [PointShadow] SunTwoSidedAlpha.
-std::atomic_bool g_sunTwoSidedAlpha = true;
+std::atomic_bool g_sunTwoSidedAlpha = false;
 std::atomic_uint64_t g_sunAlphaReplays = 0;
 std::atomic_bool g_sunDescLogged = false;
 std::mutex g_sunDescMutex;
@@ -1011,7 +1011,7 @@ void Configure(const std::filesystem::path& root, LogFn log, CameraFn camera, Co
     g_log = log;
     g_camera = camera;
     const auto ini = (root / "dsr_pointshadow.ini").wstring();
-    g_enabled = GetPrivateProfileIntW(L"PointShadow", L"Enabled", 0, ini.c_str()) != 0;
+    g_enabled = GetPrivateProfileIntW(L"PointShadow", L"Enabled", 1, ini.c_str()) != 0;
     g_size = std::clamp<UINT>(GetPrivateProfileIntW(L"PointShadow", L"Size", 512, ini.c_str()), 64, 4096);
     g_cascadeMask = GetPrivateProfileIntW(L"PointShadow", L"CascadeMask", 15, ini.c_str());
     // Default: the cascades CascadeMask has in common with cascade 0's quadrant, else CascadeMask itself.
@@ -1023,9 +1023,9 @@ void Configure(const std::filesystem::path& root, LogFn log, CameraFn camera, Co
     wchar_t cutText[64]{};
     GetPrivateProfileStringW(L"PointShadow", L"SunTwoSidedMaxDistance", L"500", cutText, 64, ini.c_str());
     g_sunCut = static_cast<float>(_wtof(cutText));
-    g_sunCascades = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedCascades", 15, ini.c_str()) & 15u;
+    g_sunCascades = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedCascades", 3, ini.c_str()) & 15u;
     g_sunFused = std::min<UINT>(GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedFused", 0, ini.c_str()), 2u);
-    g_sunTwoSidedAlpha = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 1, ini.c_str()) != 0;
+    g_sunTwoSidedAlpha = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 0, ini.c_str()) != 0;
     g_staticRefresh = GetPrivateProfileIntW(L"PointShadow", L"StaticRefresh", 1800, ini.c_str());
     wchar_t text[64]{};
     GetPrivateProfileStringW(L"PointShadow", L"MinCasterDistance", L"0.5", text, 64, ini.c_str());
@@ -1347,7 +1347,7 @@ void OnPresent()
             Log("SunTwoSidedMaxDistance " + std::to_string(cut) + " m");
             g_sunCutUploaded = cut;
         }
-        const UINT cascades = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedCascades", 15,
+        const UINT cascades = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedCascades", 3,
             (g_root / "dsr_pointshadow.ini").wstring().c_str()) & 15u;
         if (cascades != g_sunCascades.exchange(cascades))
             Log("SunTwoSidedCascades " + std::to_string(cascades));
@@ -1359,7 +1359,7 @@ void OnPresent()
                                                                  : " (one draw per two-sided caster, GS kept bound)") +
                 (fused && !g_sunFusedGs ? " [fused GS missing: replay stays]" : ""));
         const std::wstring ini = (g_root / "dsr_pointshadow.ini").wstring();
-        const bool alphaCasters = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 1, ini.c_str()) != 0;
+        const bool alphaCasters = GetPrivateProfileIntW(L"PointShadow", L"SunTwoSidedAlpha", 0, ini.c_str()) != 0;
         if (alphaCasters != g_sunTwoSidedAlpha.exchange(alphaCasters))
             Log(std::string("SunTwoSidedAlpha ") + (alphaCasters ? "1 (alpha-tested casters two-sided)" : "0"));
         const bool compact = GetPrivateProfileIntW(L"PointShadow", L"CompactGs", 1, ini.c_str()) != 0;

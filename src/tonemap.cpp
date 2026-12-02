@@ -366,8 +366,8 @@ void ReadAutoExposureIni()
     s.enabled = GetPrivateProfileIntW(L"AutoExposure", L"Enabled", 1, f) != 0;
     s.lock = GetPrivateProfileIntW(L"AutoExposure", L"Lock", 0, f) != 0;
     s.speed = real(L"AdaptSpeed", L"1.0", 0.05, 10.0);
-    s.minEV = real(L"MinEV", L"0", -4.0, 4.0);
-    s.maxEV = real(L"MaxEV", L"0", -4.0, 4.0);
+    s.minEV = real(L"MinEV", L"-2", -4.0, 4.0);
+    s.maxEV = real(L"MaxEV", L"2", -4.0, 4.0);
     static bool logged = false; // one line at start-up, then on change
     const bool changed = !(s == g.autoexp) || !logged;
     logged = true;
@@ -410,15 +410,15 @@ void ReadIni()
             v = std::wcstod(def, nullptr);
         return static_cast<float>(std::clamp(v, lo, hi));
     };
-    const int curve = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"Tonemap", L"Curve", 0, f)), 0, 2);
-    const float peak = real(L"GT7PeakNits", L"250", 100.0, 10000.0);
-    const float paper = real(L"GT7PaperWhiteNits", L"250", 50.0, 10000.0);
-    const float blend = real(L"GT7Blend", L"0.6", 0.0, 1.0);
+    const int curve = std::clamp(static_cast<int>(GetPrivateProfileIntW(L"Tonemap", L"Curve", 1, f)), 0, 2);
+    const float peak = real(L"GT7PeakNits", L"393", 100.0, 10000.0);
+    const float paper = real(L"GT7PaperWhiteNits", L"393", 50.0, 10000.0);
+    const float blend = real(L"GT7Blend", L"1", 0.0, 1.0);
     const float gain = real(L"GT7Gain", L"1.0", 0.01, 100.0);
     const bool match = GetPrivateProfileIntW(L"Tonemap", L"GT7MatchMidGrey", 1, f) != 0;
-    const float shoulder = real(L"PTDEShoulder", L"0", 0.0, 0.5);
+    const float shoulder = real(L"PTDEShoulder", L"0.5", 0.0, 0.5);
     const float bleach = real(L"PTDEBleach", L"0", 0.0, 10.0);
-    const float saturation = real(L"Saturation", L"1", 0.0, 2.0);
+    const float saturation = real(L"Saturation", L"1.15", 0.0, 2.0);
     const bool changed = recon != g.recon || secs != g.logSeconds || static_cast<float>(ev) != g.exposureEV ||
                          curve != g.curve || peak != g.gt7PeakNits || paper != g.gt7PaperWhiteNits ||
                          blend != g.gt7Blend || gain != g.gt7Gain || match != g.gt7MatchMidGrey ||

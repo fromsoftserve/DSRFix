@@ -265,7 +265,7 @@ void ReadBalance(const std::wstring& ini)
         return text[0] ? static_cast<float>(_wtof(text)) : fallback;
     };
     g_set.blend = std::clamp(f(L"Blend", 1.0f), 0.0f, 1.0f);
-    g_set.occlusionStrength = std::clamp(f(L"OcclusionStrength", 1.0f), 0.0f, 1.0f);
+    g_set.occlusionStrength = std::clamp(f(L"OcclusionStrength", 0.25f), 0.0f, 1.0f);
     g_set.gain = std::max(f(L"BounceGain", f(L"CompositeGain", 1.0f)), 0.0f); // CompositeGain: the older name
 }
 
@@ -290,7 +290,7 @@ void Configure(const PassContext& pass)
     Settings& s = g_set;
     s.enabled = i(L"Enabled", 1) != 0;
     s.skyVisibility = i(L"SkyVisibility", 1) != 0;
-    s.compositeCharacters = i(L"CompositeCharacters", 0) != 0;
+    s.compositeCharacters = i(L"CompositeCharacters", 1) != 0;
     s.backgroundFill = i(L"BackgroundFill", 1) != 0;
     s.neutralDynamic = i(L"NeutralDynamic", 1) != 0;
     s.fillSkipCharacters = i(L"FillSkipCharacters", 1) != 0;

@@ -128,7 +128,7 @@ constexpr ChoiceItem kSssrOverlay[] = { { "Never", L"0" }, { "After hotkeys / in
     { "Always", L"2" } };
 constexpr ChoiceItem kReflectScale[] = { { "Vanilla (quarter res)", L"1" }, { "Half res", L"2" },
     { "Full res (default)", L"4" } };
-constexpr ChoiceItem kSunColor[] = { { "Map sun colour (default)", L"auto" }, { "Sky scatter tint (old)", L"scatter" },
+constexpr ChoiceItem kSunColor[] = { { "Map sun colour", L"auto" }, { "Sky scatter tint (default)", L"scatter" },
     { "Specular light colour", L"spclight" } };
 constexpr ChoiceItem kCasRamp[] = { { "AMD knob (default)", L"0" }, { "Continuous from off", L"1" } };
 constexpr ChoiceItem kCurve[] = { { "Vanilla", L"0" }, { "GT7", L"1" }, { "PTDE (hard clip)", L"2" } };
@@ -1396,8 +1396,8 @@ constexpr PresetOption kFogOptions[] = { O("Off", kFogOff), O("On", kFogOn) };
 // Fog resolution
 constexpr PresetValue kFogResDefault[] = { { "vol.GridX", L"160" }, { "vol.GridY", L"90" }, { "vol.GridZ", L"64" } };
 constexpr PresetValue kFogResHigh[] = { { "vol.GridX", L"320" }, { "vol.GridY", L"180" }, { "vol.GridZ", L"96" } };
-constexpr PresetOption kFogResOptions[] = { O("Default (160x90x64)", kFogResDefault),
-    O("High (320x180x96)", kFogResHigh) };
+constexpr PresetOption kFogResOptions[] = { O("Standard (160x90x64)", kFogResDefault),
+    O("High (320x180x96, default)", kFogResHigh) };
 
 // Tone curve
 constexpr PresetValue kCurveVanilla[] = { { "tonemap.Curve", L"0" } };

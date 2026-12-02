@@ -23,15 +23,19 @@ It also restores the Prepare to Die look on Re-Remastered assets.
 - **The settings menu now opens with Home.** It used to be the backtick key, which is a different key (or missing)
   on many non-US keyboards. An old `Hotkey=192` in `dsr_menu.ini` is moved to Home automatically. The GI on/off key,
   which used to be Home, is now unbound; GI can still be turned on and off in the menu.
+- **New ambient occlusion mode: LVF-AO** (layered visibility field), now the default (`[AO] Enabled=3`). It
+  combines screen-space AO for nearby contact shadowing with a far field traced through the GI's voxel grid, so
+  large structures can occlude each other even when the occluder is off screen. GTAO and CORTAO are still in the
+  menu.
+- **Fix: lighting ghost behind your character.** With GI on, ground uncovered behind a moving player (or while
+  the camera orbits) could briefly take on the character's lighting and trail behind them.
 - **New default settings.** The shipped settings and every menu default (what "reset" goes back to) are now the
   tuned set from testing. Highlights:
-  - LVF ambient occlusion (`[AO] Enabled=3`)
+  - LVF ambient occlusion
   - PCSS soft shadows, 2x sun shadow resolution, far-cascade cache
   - the GT7 tone curve with slightly higher saturation, auto exposure between -2 and +2 EV
   - finer volumetric fog, autofocus depth of field, the PTDE bonfire look
   - the player's light on
-- **Fix: the LVF ambient occlusion far field no longer strobes.** About twice a second the whole frame could briefly
-  brighten, then slowly darken again, even with the camera still.
 - **Saturation slider** (Tone & Exposure > Colour). It works with every tone curve; 1 = vanilla.
 - **Sun direction offsets** (Shadows > Sun direction). They turn the area's dynamic sun shadows by a number of
   degrees in elevation and heading. Baked lighting stays as it is.

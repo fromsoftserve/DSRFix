@@ -343,7 +343,7 @@ bool recordCells(uint2 q, out int3 c[2], out int level[2])
     if (!(z > 0.0) || z > RcParams.x)
         return false;
     float3 rel = rcWorldFromDepth(p, d);
-    float cell = RcParams.y * rcPixelWorld(z, RcParams.z);
+    float cell = RcParams.y * rcPixelWorld(rcLodDistance(rel), RcParams.z);
     if (any(isnan(rel)) || any(isinf(rel)) || !(cell > 0.0) || isinf(cell))
         return false;
     int lower = rcLevelForCell(cell);

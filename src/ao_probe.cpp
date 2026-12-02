@@ -334,9 +334,9 @@ std::string PrepareInputs(ID3D11DeviceContext* context)
 // Stamp indices: kKnown index, or kKnownCount + n for our own AO pass n (StampOwnPass).
 const char* StampName(int index)
 {
-    static const char* const kOwn[] = { "ours_Depth", "ours_Main", "ours_Blur" };
+    static const char* const kOwn[] = { "ours_Depth", "ours_Main", "ours_Blur", "ours_LvfFar", "ours_LvfResolve" };
     if (index >= kKnownCount)
-        return index - kKnownCount < 3 ? kOwn[index - kKnownCount] : "ours_?";
+        return index - kKnownCount < 5 ? kOwn[index - kKnownCount] : "ours_?";
     return kKnown[index].name + 3; // without "CS "
 }
 

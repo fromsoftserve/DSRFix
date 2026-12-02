@@ -67,6 +67,7 @@ thread_local StrideCounter t_stride;
 // --- Frame state ---
 std::atomic_uint64_t g_publishedFrame = 0;
 bool g_haveFrame = false;
+std::atomic<uint64_t> g_clipTick{ 0 }; // GetTickCount64 at the last BeginFrame (CurrentClipmap's freshness)
 double g_cam[3]{}, g_camPrev[3]{};
 std::array<std::array<int32_t, 3>, kMaxLevels> g_origin{};
 std::mutex g_casterMutex;
@@ -1639,8 +1640,25 @@ FrameScroll BeginFrame(const double camAbs[3], uint64_t frame, VoxelConstants& o
     std::memcpy(g_cam, camAbs, sizeof(g_cam));
     g_origin = origin;
     g_haveFrame = true;
+    g_clipTick.store(GetTickCount64(), std::memory_order_relaxed);
     (void)frame;
     return result;
+}
+
+bool CurrentClipmap(ClipmapState& out)
+{
+    const Settings& s = g_settings;
+    // The grid is only kept current while RC runs: BeginFrame within the last 500 ms (GI off from the menu freezes it).
+    const uint64_t tick = g_clipTick.load(std::memory_order_relaxed);
+    if (!g_haveFrame || !s.enabled || !s.voxels || !g_res.occSrv || s.levels == 0 || !tick ||
+        GetTickCount64() - tick > 500)
+        return false;
+    out.levels = std::min<uint32_t>(s.levels, kMaxLevels);
+    out.voxelSize = s.voxelSize;
+    for (uint32_t l = 0; l < kMaxLevels; ++l)
+        for (int i = 0; i < 3; ++i)
+            out.origin[l][i] = g_origin[l][i];
+    return true;
 }
 
 void PublishFrame(uint64_t frame)

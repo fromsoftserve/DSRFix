@@ -140,7 +140,7 @@ constexpr ChoiceItem kDofMode[] ={ { "Vanilla", L"0" }, { "PTDE-matched blur wid
 constexpr ChoiceItem kPcssDebug[] = { { "Off", L"0" }, { "Coverage (all PCSS pixels shadowed)", L"1" },
     { "Penumbra size", L"2" } };
 constexpr ChoiceItem kAoMode[] = { { "Vanilla (game SSAO)", L"0" }, { "GTAO (visibility bitmask)", L"1" },
-    { "CORTAO (circular occluder)", L"2" } };
+    { "CORTAO (circular occluder)", L"2" }, { "LVF-AO (layered visibility field)", L"3" } };
 constexpr ChoiceItem kCortaoSamples[] = { { "4 (Minimal)", L"4" }, { "6 (Very low)", L"6" }, { "8 (Low)", L"8" },
     { "12 (Medium, default)", L"12" }, { "16 (High)", L"16" }, { "24 (Very high)", L"24" }, { "32 (Ultra)", L"32" } };
 constexpr ChoiceItem kCortaoFilter[] = { { "Off", L"0" }, { "Fast 5-tap (default)", L"1" },
@@ -321,26 +321,29 @@ constexpr Setting kSettings[] = {
     // ===== Ambient Occlusion: dsr_rc.ini [AO] (ao.cpp), live: immediate on menu write, else every 120 frames
     C("ao.Enabled", kAO, "Ambient occlusion", "AO method",
         "Vanilla = the game's built-in SSAO. GTAO = mod visibility-bitmask AO. CORTAO = Circular Occluder "
-        "Ray-Traced AO (physically based, slanted-surface accurate). Live.",
+        "Ray-Traced AO (physically based, slanted-surface accurate). LVF-AO = screen-space near field times a voxel "
+        "far field (LvfFeedsRC=1, needs the GI tracer's voxels), both in the AO texture like GTAO / CORTAO; no GI "
+        "split. Live.",
         kRcIni, L"AO", L"Enabled", L, kAoMode, L"0"),
     F("ao.Power", kAO, "Ambient occlusion", "Intensity (power)",
-        "AO^Power: higher darkens creases and contact areas more than open ground (GTAO and CORTAO). Live.",
+        "AO^Power: higher darkens creases and contact areas more than open ground (GTAO, CORTAO and LVF-AO). Live.",
         kRcIni, L"AO", L"Power", L, 0.1f, 8.0f, 0.1f, "%.1f", L"1"),
     F("ao.Strength", kAO, "Ambient occlusion", "Strength",
-        "Blend from no AO (0) to full AO (1) (GTAO and CORTAO). Live.",
+        "Blend from no AO (0) to full AO (1) (GTAO, CORTAO and LVF-AO). Live.",
         kRcIni, L"AO", L"Strength", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
     F("ao.Radius", kAO, "Ambient occlusion", "Radius",
-        "Distance in metres at which geometry still occludes (GTAO and CORTAO). Live.",
+        "Distance in metres at which geometry still occludes (GTAO, CORTAO and LVF-AO; in LVF-AO scales near and far "
+        "field radii relative to 1.5 m). Live.",
         kRcIni, L"AO", L"Radius", L, 0.05f, 20.0f, 0.05f, "%.2f m", L"1.5"),
     F("ao.FadeDistance", kAO, "Ambient occlusion", "Fade distance",
-        "AO fades out over the last quarter of this distance (m). 0 = no fade (GTAO and CORTAO). Live.",
+        "AO fades out over the last quarter of this distance (m). 0 = no fade (GTAO, CORTAO and LVF-AO). Live.",
         kRcIni, L"AO", L"FadeDistance", L, 0.0f, 1000.0f, 10.0f, "%.0f m", L"200"),
     B("ao.FamilyB", kAO, "Ambient occlusion", "AO on all materials",
         "Also give AO to the material family that has none in vanilla (needs the matching shader bundle). Live.",
         kRcIni, L"AO", L"FamilyB", L, L"1"),
     F("ao.PlayerLight", kAO, "Player light", "Player light AO (diffuse)",
-        "How strongly AO darkens the player light's diffuse light (0 = off). Uses the active AO (GTAO, CORTAO, or "
-        "the game's SSAO). Needs the player-AO shader bundle and GI running. Live.",
+        "How strongly AO darkens the player light's diffuse light (0 = off). Uses the active AO (GTAO, CORTAO, "
+        "LVF-AO near-only V_near, or the game's SSAO). Needs the player-AO shader bundle and GI running. Live.",
         kRcIni, L"AO", L"PlayerLight", L, 0.0f, 1.0f, 0.05f, "%.2f", L"1"),
     F("ao.PlayerLightSpec", kAO, "Player light", "Player light AO (specular)",
         "How strongly AO darkens the player light's specular highlights (0 = off). Needs the player-AO shader "
@@ -380,6 +383,37 @@ constexpr Setting kSettings[] = {
     F("ao.CortaoFilterNormalSens", kAO, "CORTAO", "Filter normal sensitivity",
         "Higher values blur less across normal creases (128 default; 0 disables normal test). Live.",
         kRcIni, L"AO", L"CortaoFilterNormalSens", L, 0.0f, 512.0f, 8.0f, "%.0f", L"128", true),
+    // LVF-AO settings (active when AO method = LVF-AO)
+    F("ao.LvfNearRadius", kAO, "LVF-AO", "Near field radius",
+        "LVF-AO: base radius of the screen-space near field in metres (also the near/far split distance), scaled by "
+        "Radius / 1.5 m (at Radius = 1.5 m it is exact). t8, Family B t28, and PlayerLight always receive near-only "
+        "V_near (never darkened by far-field occlusion). Live.",
+        kRcIni, L"AO", L"LvfNearRadius", L, 0.1f, 8.0f, 0.1f, "%.1f m", L"1.5"),
+    F("ao.LvfFarRadius", kAO, "LVF-AO", "Far field radius",
+        "LVF-AO: base reach of the voxel far field in metres, scaled by Radius / 1.5 m (at Radius = 1.5 m it is "
+        "exact; 0 = near field only). Multiplied into the AO when LvfFeedsRC=1; needs the GI tracer's voxel grid, "
+        "else no far field. Live.",
+        kRcIni, L"AO", L"LvfFarRadius", L, 0.0f, 32.0f, 0.5f, "%.1f m", L"8"),
+    I("ao.LvfFarRays", kAO, "LVF-AO", "Far field rays",
+        "LVF-AO: rays per half-resolution pixel and frame (more = less noise, slower). Live.",
+        kRcIni, L"AO", L"LvfFarRays", L, 1.0f, 4.0f, 1.0f, L"2"),
+    F("ao.LvfConeRatio", kAO, "LVF-AO", "Far field cone ratio",
+        "LVF-AO: far rays switch to coarser voxel levels as distance x this ratio grows (higher = faster, blurrier). Live.",
+        kRcIni, L"AO", L"LvfConeRatio", L, 0.01f, 0.5f, 0.01f, "%.2f", L"0.08", true),
+    F("ao.LvfFarTemporal", kAO, "LVF-AO", "Far field temporal blend",
+        "LVF-AO: weight of the current frame in the far field history (lower = smoother but laggier). Live.",
+        kRcIni, L"AO", L"LvfFarTemporal", L, 0.02f, 1.0f, 0.02f, "%.2f", L"0.1", true),
+    I("ao.LvfSlices", kAO, "LVF-AO", "Near field directions",
+        "LVF-AO: near field directions sampled per pixel. Cost is about directions x steps. Live.",
+        kRcIni, L"AO", L"LvfSlices", L, 1.0f, 8.0f, 1.0f, L"2", true),
+    I("ao.LvfSteps", kAO, "LVF-AO", "Near field steps",
+        "LVF-AO: near field samples per side of each direction. Live.",
+        kRcIni, L"AO", L"LvfSteps", L, 1.0f, 32.0f, 1.0f, L"6", true),
+    B("ao.LvfFeedsRC", kAO, "LVF-AO", "Far field",
+        "LVF-AO: 1 = the voxel far field (LvfNearRadius .. LvfFarRadius, from the GI tracer's voxels) is multiplied "
+        "into the AO texture this frame, so it also darkens characters and the player light like GTAO / CORTAO. "
+        "No GI split (the old split ghosted while panning). 0 = near field only. Live.",
+        kRcIni, L"AO", L"LvfFeedsRC", L, L"1", true),
     // GTAO settings (active when AO method = GTAO)
     I("ao.Slices", kAO, "GTAO quality", "Directions",
         "GTAO: directions sampled per pixel. Cost is about directions x steps. Live.",
@@ -403,8 +437,8 @@ constexpr Setting kSettings[] = {
         "GTAO: far samples read coarser depth (faster). 32 = always full-resolution depth. Live.",
         kRcIni, L"AO", L"MipOffset", L, 0.0f, 32.0f, 0.1f, "%.1f", L"3.3", true),
     B("ao.NearSplit", kAO, "GI split (GTAO)", "Near/far split with GI",
-        "GTAO: while GI runs, AO covers only the near range and GI the rest. Known to flash on small props near "
-        "walls. Live.",
+        "GTAO only (LVF-AO never splits): while GI runs, AO covers only the near range and GI the rest. Known to "
+        "flash on small props near walls and to leave dark copies while panning fast. Live.",
         kRcIni, L"AO", L"NearSplit", L, L"1", true),
     I("ao.NearSteps", kAO, "GI split (GTAO)", "Near split samples",
         "GTAO: samples per side of the extra near slice used by the split. Live.",
@@ -1298,8 +1332,11 @@ constexpr PresetValue kAoGtao[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"1" }
 constexpr PresetValue kAoGtaoStrong[] = { { "ao.Enabled", L"1" }, { "ao.Power", L"2" } };
 constexpr PresetValue kAoCortao[] = { { "ao.Enabled", L"2" }, { "ao.Power", L"1" } };
 constexpr PresetValue kAoCortaoStrong[] = { { "ao.Enabled", L"2" }, { "ao.Power", L"2" } };
+constexpr PresetValue kAoLvf[] = { { "ao.Enabled", L"3" }, { "ao.Power", L"1" } };
+constexpr PresetValue kAoLvfStrong[] = { { "ao.Enabled", L"3" }, { "ao.Power", L"2" } };
 constexpr PresetOption kAoOptions[] = { O("Vanilla (game SSAO)", kAoVanilla), O("GTAO", kAoGtao),
-    O("GTAO (strong)", kAoGtaoStrong), O("CORTAO", kAoCortao), O("CORTAO (strong)", kAoCortaoStrong) };
+    O("GTAO (strong)", kAoGtaoStrong), O("CORTAO", kAoCortao), O("CORTAO (strong)", kAoCortaoStrong),
+    O("LVF-AO", kAoLvf), O("LVF-AO (strong)", kAoLvfStrong) };
 
 // Sun shadows
 constexpr PresetValue kShVanilla[] = { { "pcss.PCSS", L"0" } };

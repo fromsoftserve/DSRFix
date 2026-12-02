@@ -28,6 +28,8 @@ The flow runs inside the merge hook (`rc::RegisterMerge(&RecordMerge)`), after t
 The lit pixel shaders read the history during the next frame's main scene pass (`rc::OnSceneTargets`, §5). The history
 is therefore one frame old. It is reprojected and depth-checked like the SSSR history.
 
+History B.y (`Vfar'`, AO split only) is RC's probe-resolution ratio, unless `RcMpLvfFar` (flag 64, `[AO] LvfFeedsRC=1`, LVF-AO's far field ran with the split this frame, same pixel grid) is set: then `CSPackFill` reads LVF-AO's full-res filtered `V_far` at t27 instead, so AO and GI share one far occlusion without writing `V_far` into `t8` or `t28` (`docs/lvf-ao-port.md`, Option A ownership & RC GI link).
+
 ## 2. Merge (PTDE light mode 1, plus the DSR changes)
 
 Per active probe of cascade n (top-down, n = 3..0):
@@ -354,6 +356,7 @@ forward step, disocclusion, value change).
 |---|---|---|
 | Enabled | 1 | Run merge/bake/gather/pack. 0 skips the hook, and the lit shaders stay vanilla once the history is stale (250 ms) |
 | NeutralDynamic | 1 | Dynamic pixels without a background value: own depth, E = 0, V = 1 (vanilla on the object, history fill on what it uncovers), §4. 0 = the 65024 sentinel (vanilla on both) |
+| FillSkipCharacters | 1 | With `CompositeCharacters=1`, the history fill skips dynamic pixels' own values (flag 128, CSPackFill / CSFillBase). Without it, ground uncovered beside a player the camera orbits reprojects onto last frame's player (history in front) and takes a fill that is the player's own GI: a silhouette-shaped ghost trailing the character while turning (video 2026-12-02 11-12-38, view 10 yellow). No effect with `CompositeCharacters=0`. The character's own pixels still use the camera-only reprojection, so a character moving in world space misses its history (vanilla or fill) |
 | FillFallback | 1 | Weight of the history fill (§4) where last frame hid the surface (needs an `--rc-fill` bundle). 0 = vanilla there (rc3 behaviour) |
 | Blend | 1 | Composite blend: 0 = vanilla ambient, 1 = full RC (scales bounce and occlusion together). Live: ReloadKey |
 | OcclusionStrength | 1 | How much RC sky visibility darkens: the pack writes V' = 1 − s (1 − V) before the gamma encode, so the fill and the shadow-gated env diffuse see it too. 0 = no RC darkening (bounce only), 1 = full. Stored in the merge cb as the reduction 1 − s (`MpDebug.y`; 0 = full occlusion, so other cb writers keep the old behaviour). Live: ReloadKey |

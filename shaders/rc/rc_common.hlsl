@@ -218,6 +218,9 @@ float rcMergeParentWeight(int3 c, int3 o)
 // --- Screen helpers ---
 // World size of one pixel at view depth z: pixelWorldScale = 2 / (m00 * width).
 float rcPixelWorld(float z, float pixelWorldScale) { return pixelWorldScale * z; }
+// LOD distance (2026-11-20 review fix E): eye distance, not view depth, so a pure camera rotation keeps a world
+// point's level and keys. Every wanted-cell computation (seed, deposit, gather, pack split, ao.hlsl) must use it.
+float rcLodDistance(float3 rel) { return length(rel); }
 float rcViewZ(float depth, float m22, float m32) { return m32 / (depth - m22); }
 // Records grid extent for a screen.
 uint2 rcRecordsExtent(uint2 size) { return (size + RcRecordStride - 1u) / RcRecordStride; }

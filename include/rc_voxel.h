@@ -204,6 +204,15 @@ struct FrameScroll
     uint32_t moved = 0;
 };
 FrameScroll BeginFrame(const double camAbs[3], uint64_t frame, VoxelConstants& out);
+// The clipmap as of the last BeginFrame (immediate-context thread, the one that calls BeginFrame): what the occupancy buffer
+// on the GPU holds for the commands executed from now on. False before the first frame, tracer / voxels off, or RC has not run for 500 ms.
+struct ClipmapState
+{
+    int32_t origin[kMaxLevels][3];
+    float voxelSize;
+    uint32_t levels;
+};
+bool CurrentClipmap(ClipmapState& out);
 // After the constants are uploaded: lets the caster replay use this frame's camera, origins and frame index.
 void PublishFrame(uint64_t frame);
 

@@ -216,8 +216,8 @@ float3 AoLoadPos(int2 p, out bool sky)
     return AoViewPos(float2(p) + 0.5, sky ? 1e6 : z);
 }
 
-// The RC c0 interval at view depth z, as CSGather picks its levels (rc_common.hlsl): x = t0 of the lower LOD level,
-// y = 2 t0 (the upper level). AoPad.z = RC's wanted cell per metre of depth (0 = no split: both = Radius).
+// The RC c0 interval at eye distance z, as CSGather picks its levels (rc_common.hlsl rcLodDistance, review fix E):
+// x = t0 of the lower LOD level, y = 2 t0 (the upper level). AoPad.z = RC's wanted cell per metre (0 = no split).
 float2 AoNearRadii(float z)
 {
     if (!(AoPad.z > 0.0))
@@ -414,7 +414,7 @@ void CSAoMain(uint2 id : SV_DispatchThreadID)
     }
     // Acceptance radii (3D distance): R = Radius, G = t0, B = 2 t0, the near ones capped at Radius. No split where RC
     // gives none (AoPad.z 0) or t0 is not inside Radius (far away): G = B = R there.
-    const float2 nearR = min(AoNearRadii(P.z), AoRadius.xx);
+    const float2 nearR = min(AoNearRadii(length(P)), AoRadius.xx);
     const bool split = AoPad.z > 0.0 && nearR.x < AoRadius.x && AoPad.w >= 1.0;
     const float3 acceptR2 = float3(AoRadius.x, nearR) * float3(AoRadius.x, nearR);
     const float nearPx = min(nearR.y * pxPerM, AoRadius.y);

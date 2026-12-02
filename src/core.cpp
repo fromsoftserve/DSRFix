@@ -1032,6 +1032,7 @@ void ApplyDeferredTaa(ID3D11DeviceContext* context, const TaaCapture& capture)
     context->PSSetShaderResources(3, 1, &motion);
     context->PSSetConstantBuffers(0, 1, &constants);
     context->OMSetRenderTargets(1, &target, nullptr);
+    ao::OnTaaPoint(capture.seq); // LVF sync diagnostics: did this frame's AO run with this frame's camera
     EvaluateEffects(context, &capture.constantData, jitter, g_effects.load());
     // [TAA] the frame's real jitter is known only now: our resolve's constants, before the TAA draw executes.
     if (capture.preList) // not split: written at record time instead
@@ -1477,6 +1478,7 @@ void DrawCommon(ID3D11DeviceContext* context, GameDraw gameDraw)
                 split = true;
                 MoveContextEpochsToList(context, capture.preList.Get());
                 rc::OnFinishCommandList(context, capture.preList.Get());
+                ao::OnFinishCommandList(context, capture.preList.Get());
             }
             else
             {
@@ -1708,6 +1710,9 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
     std::vector<TaaCapture> captures;
     float nextEye[3];
     bool haveEye = false;
+    float nextClipToWorld[16]; // LVF-AO: the same capture's clipToWorld (stored transposed at 928) and recording order
+    uint64_t nextSeq = 0;
+    bool haveClip = false;
     {
         std::lock_guard lock(g_taaCaptureMutex);
         const auto found = g_commandListTaa.find(commandList);
@@ -1735,13 +1740,20 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
         {
             std::memcpy(nextEye, next->constantData.data() + 1248, sizeof(nextEye));
             haveEye = std::isfinite(nextEye[0]) && std::isfinite(nextEye[1]) && std::isfinite(nextEye[2]);
+            std::memcpy(nextClipToWorld, next->constantData.data() + 928, sizeof(nextClipToWorld));
+            nextSeq = next->seq;
+            haveClip = haveEye;
         }
     }
     const bool immediate = context->GetType() == D3D11_DEVICE_CONTEXT_IMMEDIATE;
     if (captures.empty())
     {
         if (immediate)
+        {
             rc::BeforeExecuteList(context, commandList, haveEye ? nextEye : nullptr);
+            ao::BeforeExecuteList(context, commandList, haveClip ? nextClipToWorld : nullptr,
+                haveClip ? nextEye : nullptr, nextSeq);
+        }
         execute(context, commandList, restoreContextState);
         MergeListEpochsIntoFrame(commandList);
         return;
@@ -1756,7 +1768,11 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
         if (!capture.preList)
             continue;
         if (immediate)
+        {
             rc::BeforeExecuteList(context, capture.preList.Get(), haveEye ? nextEye : nullptr);
+            ao::BeforeExecuteList(context, capture.preList.Get(), haveClip ? nextClipToWorld : nullptr,
+                haveClip ? nextEye : nullptr, nextSeq);
+        }
         execute(context, capture.preList.Get(), restoreContextState);
         MergeListEpochsIntoFrame(capture.preList.Get());
         ApplyDeferredTaa(context, capture);
@@ -1765,7 +1781,11 @@ void STDMETHODCALLTYPE ExecuteCommandListHook(ID3D11DeviceContext* context, ID3D
     // lit draws included, belongs to this capture's frame.
     const bool split = std::any_of(captures.begin(), captures.end(), [](const TaaCapture& c) { return bool(c.preList); });
     if (immediate)
+    {
         rc::BeforeExecuteList(context, commandList, !split && haveEye ? nextEye : nullptr);
+        ao::BeforeExecuteList(context, commandList, !split && haveClip ? nextClipToWorld : nullptr,
+            !split && haveClip ? nextEye : nullptr, nextSeq);
+    }
     execute(context, commandList, restoreContextState);
     MergeListEpochsIntoFrame(commandList);
     for (const auto& capture : captures)
@@ -1781,6 +1801,7 @@ HRESULT STDMETHODCALLTYPE FinishCommandListHook(ID3D11DeviceContext* context, BO
     const HRESULT result = OriginalContextFunctions(context).finishCommandList(context, restoreContextState, commandList);
     MoveContextEpochsToList(context, SUCCEEDED(result) && commandList ? *commandList : nullptr);
     rc::OnFinishCommandList(context, SUCCEEDED(result) && commandList ? *commandList : nullptr);
+    ao::OnFinishCommandList(context, SUCCEEDED(result) && commandList ? *commandList : nullptr);
     aoprobe::OnFinishCommandList(context, SUCCEEDED(result) && commandList ? *commandList : nullptr);
     vol::OnFinishCommandList(context, SUCCEEDED(result) && commandList ? *commandList : nullptr);
     if (!restoreContextState)

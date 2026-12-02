@@ -174,6 +174,14 @@ target_link_libraries(cas_hook_test PRIVATE d3d11.lib dxgi.lib dxguid.lib)
 target_compile_definitions(cas_hook_test PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(cas_hook_test PRIVATE /W4 /permissive- /EHsc)
 set_target_properties(cas_hook_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin/test")
+# LVF-AO v1 (docs/lvf-ao-port.md): WARP test of the shipped shaders + include/lvf_ao.h camera maths on a synthetic
+# floor / wall / box scene: lvf_test [hw]   (exit 0 = pass)
+add_executable(lvf_test EXCLUDE_FROM_ALL tools/lvf_test/lvf_test.cpp)
+target_include_directories(lvf_test PRIVATE include shaders)
+target_link_libraries(lvf_test PRIVATE d3d11.lib dxgi.lib dxguid.lib d3dcompiler.lib)
+target_compile_definitions(lvf_test PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(lvf_test PRIVATE /W4 /permissive- /EHsc)
+set_target_properties(lvf_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin/test")
 # TAA offline harnesses (docs/taa-contract.md 4.5): taa_harness [warp] (lane taa-resolve), taa_hosttest (lead: fake
 # game + built DLL); exit code 0 = pass. CAS's cas_test / cas_hook_test are defined explicitly above.
 foreach(taa_test IN ITEMS taa_harness taa_hosttest) # taa_hosttest: lead (fake game + built DLL)

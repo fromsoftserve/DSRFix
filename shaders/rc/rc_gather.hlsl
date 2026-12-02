@@ -56,9 +56,19 @@ static const float RcHistDepthDynamic = 65024.0;
 // k' = 1), while background uncovered from behind it sees "history in front" and takes the history fill instead of a
 // vanilla strip beside the player while turning. CSFillBase skips these pixels.
 static const uint RcMpNeutralDynamic = 16u;
+// FillSkipCharacters (2026-12-02): with CompositeCharacters (no RcMpSkipCharacters) a dynamic pixel's history holds its
+// own RC value at its own depth, and the fill counted it. Ground a moving / camera-orbited player uncovers reprojects
+// onto last frame's player (history in front) and takes the fill, which was then the player's own E/V: a
+// silhouette-shaped ghost of the character's lighting trailing it while the camera turns (view 10 yellow). With this
+// flag the fill skips dynamic pixels whatever CompositeCharacters says, so uncovered ground gets the surrounding
+// background. The history itself is unchanged. With RcMpSkipCharacters set the flag changes nothing.
+static const uint RcMpFillSkipDynamic = 128u;
 // AO split (docs/rc-ao-design.md): our AO is replacing the game's this frame, so CSPack writes Vfar into history B.y.
 // Off: B.y = -1 everywhere and the patched lit shaders keep the full-range AO (t8.R) and V.
 static const uint RcMpAoSplit = 32u;
+// LVF-AO owns the far visibility (docs/lvf-ao-port.md, RC GI link): with RcMpAoSplit too, the pack takes Vfar from LVF's
+// full-res upsampled far field (t27, same pixel grid as p) instead of the probe-resolution ratio. Flag off: bit-identical.
+static const uint RcMpLvfFar = 64u;
 
 // Dynamic-object test on the game's TAA motion buffer. x >= 1 is the static marker; everything the game draws in its
 // velocity pass (FRPG_*_Vel / VelAlp: o0.xy = 0.5 * (ndc_cur - ndc_prev), y up) carries a vector, which includes
@@ -209,7 +219,7 @@ void CSGather(uint2 q : SV_DispatchThreadID)
     float2 split = float2(-1.0, 0.0);
     if (rcGatherSurfaceReason(q, RcDepth, RcGBuffer, RcMotion, (MpFlags.x & RcMpSkipCharacters) != 0u, s, reason))
     {
-        float wanted = RcParams.y * rcPixelWorld(s.viewZ, RcParams.z);
+        float wanted = RcParams.y * rcPixelWorld(rcLodDistance(s.rel), RcParams.z);
         int lower = rcLevelForCell(wanted);
         float wUpper = rcLodUpperWeight(wanted, lower, MpGather.x);
         bool countWeight = (MpFlags.x & RcMpCountWeight) != 0u;
@@ -255,6 +265,7 @@ Texture2D<float2> RcMotion : register(t2);
 Texture2D<float4> RcGatherRO : register(t23);
 RWTexture2D<float4> RcHistA : register(u0);
 Texture2D<float2> RcGatherSplitRO : register(t20); // CSGather's (Vfar, lower level + effective upper weight), x < 0 = none
+Texture2D<float> LvfFarRC : register(t27);         // LVF-AO V_far, full res (RcMpLvfFar)
 RWTexture2D<float4> RcHistB : register(u1);        // V', Vfar' (-1 = no AO split here), effective upper weight, 0
 
 // Records that carry a split add into the split upsample with the pack's own weight.
@@ -406,10 +417,23 @@ void rcPackPixel(uint2 p, out float4 a, out float b, out float2 split, out bool 
                 {
                     float2 sp = splitSum / splitW;
                     float fade = MpDebug.z > 0.0 ? saturate((z - 0.75 * MpDebug.z) / (0.25 * MpDebug.z)) : 0.0;
-                    float vf = lerp(saturate(sp.x), saturate(g.a), fade);
-                    float pv = (MpFlags.x & RcMpSkyVisibility) != 0u ? rcPackV(vf, gamma) : 0.0;
+                    float pv = 0.0;
+                    if ((MpFlags.x & RcMpSkyVisibility) != 0u)
+                    {
+                        if ((MpFlags.x & RcMpLvfFar) != 0u)
+                        {
+                            float farLin = saturate(LvfFarRC.Load(int3(p, 0)));
+                            float rcLin = 1.0 - (1.0 - saturate(MpDebug.y)) * (1.0 - saturate(g.a));
+                            pv = pow(saturate(lerp(farLin, rcLin, fade)), 1.0 / gamma);
+                        }
+                        else
+                        {
+                            float vf = lerp(saturate(sp.x), saturate(g.a), fade);
+                            pv = rcPackV(vf, gamma);
+                        }
+                    }
                     // The upper weight relative to this pixel's own lower level (the AO picks t0 from it too).
-                    int own = rcLevelForCell(RcParams.y * rcPixelWorld(z, RcParams.z));
+                    int own = rcLevelForCell(RcParams.y * rcPixelWorld(rcLodDistance(rcWorldFromDepth(p, d)), RcParams.z));
                     float wOwn = saturate(sp.y - float(own));
                     if (isfinite(pv) && isfinite(sp.y))
                         split = float2(pv, wOwn);
@@ -477,6 +501,9 @@ void CSPackFill(uint2 p : SV_DispatchThreadID, uint2 cell : SV_GroupID, uint lan
         const bool neutral = (MpFlags.x & RcMpNeutralDynamic) != 0u && (MpFlags.x & RcMpSkipCharacters) != 0u;
         bool valid = qz > 0.0 && qz < RcHistDepthDynamic && all(isfinite(q)) &&
             !(neutral && q.a == 1.0 && all(q.rgb == 0.0) && dynamicSkip);
+        if (valid && (MpFlags.x & RcMpFillSkipDynamic) != 0u && (MpFlags.x & RcMpSkipCharacters) == 0u &&
+            (RcFrameInfo.z & RcFlagObjectMotion) != 0u)
+            valid = !rcDynamicMotion(p, RcDepth.Load(int3(p, 0)), RcMotion.Load(int3(p, 0))); // own character value
         if (valid)
         {
             v = q;
@@ -549,6 +576,10 @@ void CSFillBase(uint2 c : SV_DispatchThreadID)
                 if (rcDynamicMotion(p, d, RcMotion.Load(int3(p, 0))))
                     continue;
             }
+            if ((MpFlags.x & RcMpFillSkipDynamic) != 0u && (MpFlags.x & RcMpSkipCharacters) == 0u &&
+                (RcFrameInfo.z & RcFlagObjectMotion) != 0u &&
+                rcDynamicMotion(p, RcDepth.Load(int3(p, 0)), RcMotion.Load(int3(p, 0))))
+                continue; // FillSkipCharacters: a character's own value (CompositeCharacters)
             if (!all(isfinite(v)))
                 continue;
             sum += v;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <d3d11.h>
 #include <filesystem>
 #include <string>
@@ -9,7 +10,9 @@
 //   [AO]
 //   Enabled=0          ; 0 = the game's built-in SSAO chain;
 //                      ; 1 = GTAO (mod visibility-bitmask AO into the game's t8 texture);
-//                      ; 2 = CORTAO (Circular Occluder Ray-Traced AO, https://github.com/theagentd/CORTAO).
+//                      ; 2 = CORTAO (Circular Occluder Ray-Traced AO, https://github.com/theagentd/CORTAO);
+//                      ; 3 = LVF-AO (layered visibility field: screen-space near field x far field in the RC tracer's
+//                      ;     voxel clipmap, docs/lvf-ao-port.md).
 //                      ; Re-read immediately on menu write, and every 120 frames from disk.
 //   Radius=1.5         ; metres (3D distance of an occluder; shared by GTAO and CORTAO)
 //   Power=1            ; AO^Power (shared by GTAO and CORTAO)
@@ -29,6 +32,18 @@
 //   MipOffset=3.3      ; depth mip floor(log2(o) - MipOffset), 0..4
 //   NearSplit=1        ; P2, while RC runs: t8.G / B = AO within RC's c0 interval t0 / 2 t0
 //   NearSteps=3        ; samples per side on one extra near slice, one per octave inward from 2 t0
+//
+//   --- LVF-AO (Enabled=3; also reads MaxRadius, ThicknessMin / Scale, BlurTolerance, MipOffset) ---
+//   ; No RC split (2026-12-02; the split's one-frame-late composite ghosted while panning): t8 and Family B t28 carry
+//   ; V_near x V_far of this frame, like GTAO / CORTAO carry full-range AO; RC keeps its own V. NearSplit is ignored.
+//   LvfNearRadius=1.0  ; m: screen-space near field [0, t0) (the near split G / B cover it too; the shared Radius is not used)
+//   LvfFarRadius=8     ; m: far field [t0, R_far] in the RC voxel clipmap (0 = near field only; needs [RCTrace] voxels)
+//   LvfFarRays=2       ; rays per half-resolution pixel (1..4), cosine-distributed inside the near field's visible cone
+//   LvfConeRatio=0.08  ; far field voxel level: voxel size <= max(0.25 m, t * ConeRatio)
+//   LvfFarTemporal=0.1 ; far field history blend (lower = smoother, laggier)
+//   LvfSlices=2        ; near field directions per pixel
+//   LvfSteps=6         ; near field samples per side of each slice
+//   LvfFeedsRC=1       ; far field on (needs the RC tracer's voxels): V_far folded into t8 / t28; 0 = near-only V_near
 //
 //   --- CORTAO (Enabled=2) ---
 //   CortaoSamples=12           ; samples per pixel (4, 6, 8, 12, 16, 24, 32; unrolled shader permutation)
@@ -50,7 +65,7 @@ using LogFn = void (*)(const std::string&);
 // Camera projection of the last effects-evaluated frame (TAA point): m00, m11, m22, m32. False if none yet.
 using ProjectionFn = bool (*)(float out[4]);
 
-enum class Mode : uint32_t { Vanilla = 0, Gtao = 1, Cortao = 2 };
+enum class Mode : uint32_t { Vanilla = 0, Gtao = 1, Cortao = 2, Lvf = 3 };
 enum class GamePass { Prepare, Render, BlendOut, BlurUpsample, Other };
 
 void Configure(const std::filesystem::path& root, LogFn log, ProjectionFn projection);
@@ -59,8 +74,27 @@ void RequestReload();
 // From the compute-shader Dispatch hook, before the game's dispatch of one of its SSAO passes, on the recording
 // context. True: skip the game's dispatch (ours replaced it).
 bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass);
-// For RC (any thread): our AO ran with the near split within the last 500 ms (RC then writes Vfar).
+// LVF-AO camera (immediate-context thread, from core.cpp's ExecuteCommandList hook, at every place rc::BeforeExecuteList
+// is called): the next TAA capture's clipToWorld (the 64 bytes at its constant offset 928, stored transposed) and eye
+// (offset 1248), `seq` its recording order. While [AO] Enabled=3 and the capture is new, shifts current -> previous
+// and UpdateSubresource()s the DEFAULT LvfCamera cbuffer together with the RC voxel clipmap state, so the AO dispatches
+// recorded on deferred contexts read this frame's camera when the list executes. clipToWorld / eye null: no capture
+// (the last camera stays, counted in the "LVF camera" log line). Cheap no-op in the other modes.
+void BeforeExecuteList(ID3D11DeviceContext* immediate, ID3D11CommandList* list, const float clipToWorld[16],
+    const float eye[3], uint64_t seq);
+// Mirror of rc::OnFinishCommandList: tracks deferred command lists that recorded LVF-AO passes for camera telemetry
+// when ExecuteCommandList runs.
+void OnFinishCommandList(ID3D11DeviceContext* deferred, ID3D11CommandList* list);
+// LVF sync diagnostics (immediate-context thread, core.cpp ApplyDeferredTaa, before the TAA draw executes): checks that
+// the AO lists executed since the last TAA point ran with this TAA capture's camera as current and the previous TAA
+// point's camera as previous. Counted in the "LVF sync" log line. No-op unless [AO] Enabled=3.
+void OnTaaPoint(uint64_t seq);
+// For RC (any thread): our AO ran with the near split within the last 500 ms (RC then writes Vfar). GTAO NearSplit only;
+// LVF-AO never splits.
 bool SplitActive();
+// For RC (any thread): LVF's full-res filtered far-field visibility (R16F, 1 = open) with its size. Always false since
+// LVF-AO stopped splitting (its V_far is folded into t8 instead); kept for the RC t27 path (docs/lvf-ao-port.md).
+bool LvfFarForRc(ID3D11ShaderResourceView*& srv, uint32_t& w, uint32_t& h);
 // [AO] FadeDistance (m): CSPack fades Vfar back to V over the same range as our AO fades out.
 float FadeDistance();
 // [AO] Radius (m): CSGather gives levels whose t0 is not inside it V0 = 1 (our AO writes R there, no near AO).

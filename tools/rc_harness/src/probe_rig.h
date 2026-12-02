@@ -413,8 +413,9 @@ private:
                 for (int i = 0; i < 3; ++i) {
                     units[i] = (w[i] / w[3] + double(m_camFrac[i])) / double(BaseCell);
                 }
-                // LOD: wanted = C0Pixels * pixelWorldScale * z.
-                const double wanted = double(m_constants.params[1]) * double(m_constants.params[2]) * z;
+                // LOD: wanted = C0Pixels * pixelWorldScale * eye distance (rcLodDistance, review fix E).
+                const double dist = std::sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]) / std::abs(w[3]);
+                const double wanted = double(m_constants.params[1]) * double(m_constants.params[2]) * dist;
                 const double l2 = std::log2(wanted / double(BaseCell));
                 std::vector<int32_t> lowers = { std::clamp(int32_t(std::floor(l2)), 0, MaxLevel - 1) };
                 if (std::abs(l2 - std::round(l2)) < 1e-3) {

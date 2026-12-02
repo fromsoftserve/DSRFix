@@ -4,11 +4,18 @@
 #include "cortao_lut.h"
 #include "cortao_parameters.h"
 #include "cortao_shaders.h"
+#include "lvf_ao.h"
 #include "rc_merge.h"
+#include "rc_voxel.h"
 #include "rc/generated/g_aoBlur.h"
 #include "rc/generated/g_aoBlurSplit.h"
 #include "rc/generated/g_aoDepth.h"
 #include "rc/generated/g_aoMain.h"
+namespace lvf_blob { // names clash with the ComPtr globals below (g_lvfNear)
+#include "rc/generated/g_lvfFar.h"
+#include "rc/generated/g_lvfNear.h"
+#include "rc/generated/g_lvfResolve.h"
+}
 namespace cortao_blob { // names clash with the ComPtr globals below (g_cortaoPrepass)
 #include "rc/generated/g_cortaoFilter5Sym.h"
 #include "rc/generated/g_cortaoMain12.h"
@@ -23,6 +30,7 @@ namespace cortao_blob { // names clash with the ComPtr globals below (g_cortaoPr
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <cwchar>
 #include <limits>
@@ -30,6 +38,7 @@ namespace cortao_blob { // names clash with the ComPtr globals below (g_cortaoPr
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include "ini_stamp.h"
 
 namespace ao
@@ -72,6 +81,16 @@ struct Settings
     float cortaoFilterDepthSens = 512.0f; // filterDepthSensitivity (0..2048)
     float cortaoFilterNormalSens = 128.0f;// filterNormalSensitivity (0..512)
     bool cortaoTemporal = true;           // randomize seed per frame (1 for TAA, 0 static)
+
+    // LVF-AO (Mode::Lvf, docs/lvf-ao-port.md). Also reads the GTAO MaxRadius / Thickness* / BlurTolerance / MipOffset /
+    // NearSplit / NearSteps; the shared Radius scales LvfNearRadius and LvfFarRadius relative to 1.5 m.
+    float lvfNearRadius = 1.5f;   // m: base screen-space near field [0, t0) at Radius=1.5 m
+    float lvfFarRadius = 8.0f;    // m: base far field [t0, R_far] in the RC voxel clipmap (0 = near field only)
+    uint32_t lvfFarRays = 2;      // 1..4 per half-res pixel
+    float lvfConeRatio = 0.08f;   // voxel level choice: voxel size <= max(v0, t * ConeRatio)
+    float lvfFarTemporal = 0.1f;  // history blend of the far field
+    uint32_t lvfSlices = 2, lvfSteps = 6; // near field
+    bool lvfFeedsRc = true;               // LvfFeedsRC: with RC compositing active, auto-engage split and feed V_far to RC pack t27
 };
 
 struct GtaoConstants
@@ -163,8 +182,55 @@ UINT g_cortaoMipCount = 0;
 UINT g_cortaoWidth = 0, g_cortaoHeight = 0;
 bool g_cortaoFailed = false;
 
+// LVF-AO GPU resources (created on first LVF use on top of the GTAO ones, recreated on size change).
+ComPtr<ID3D11ComputeShader> g_lvfNear, g_lvfFar, g_lvfResolve;
+ComPtr<ID3D11Buffer> g_lvfCamCb, g_lvfParamsCb; // LvfCamera (b1, DEFAULT, immediate context writes only), LvfParams (b2)
+ComPtr<ID3D11Texture2D> g_lvfAux0, g_lvfAux1;    // RGBA16F full res: (bent normal, V_near), (normal, view z)
+ComPtr<ID3D11ShaderResourceView> g_lvfAux0Srv, g_lvfAux1Srv;
+ComPtr<ID3D11UnorderedAccessView> g_lvfAux0Uav, g_lvfAux1Uav;
+ComPtr<ID3D11Texture2D> g_lvfHist[2];            // RG16F half res (V_far, view z), ping-pong
+ComPtr<ID3D11ShaderResourceView> g_lvfHistSrv[2];
+ComPtr<ID3D11UnorderedAccessView> g_lvfHistUav[2];
+UINT g_lvfWidth = 0, g_lvfHeight = 0;
+bool g_lvfFailed = false;
+std::atomic<uint64_t> g_lvfRuns{0};        // far-field runs since the textures were made (parity of the history texture)
+std::atomic<bool> g_lvfHistValid{false};   // the previous run wrote the other history texture
+std::atomic<bool> g_lvfActive{false};      // [AO] Enabled=3: BeforeExecuteList keeps LvfCamera current
+std::atomic<int> g_lvfFarLogState{-1};     // single-shot state transition logging for LVF far field
+std::mutex g_aoListMutex;
+std::unordered_set<ID3D11DeviceContext*> g_aoContexts;
+std::unordered_set<ID3D11CommandList*> g_aoLists;
+// Immediate-context thread only (BeforeExecuteList): the camera of the newest TAA capture and the one before.
+lvf::CameraState g_lvfCur, g_lvfPrev;
+uint64_t g_lvfSeq = 0;
+lvf::CameraCb g_lvfLast{};
+bool g_lvfLastValid = false;
+uint64_t g_lvfNewCams = 0, g_lvfAoExecs = 0, g_lvfAoNoCapture = 0, g_lvfAoSameSeq = 0;
+uint64_t g_lvfCuts = 0, g_lvfUploads = 0, g_lvfNoVoxels = 0;
+// Sync diagnostics (2026-12-02, panning-ghost hunt). Far-field run index (+1) recorded per context / list (g_aoListMutex).
+std::unordered_map<ID3D11DeviceContext*, uint64_t> g_ctxFarRun;
+std::unordered_map<ID3D11CommandList*, uint64_t> g_listFarRun;
+// Immediate-context thread only. Interval counters, reset at every "LVF sync" log line.
+uint64_t g_lvfPrevSeq = 0;               // seq of g_lvfPrev
+uint64_t g_lvfTaaSeqLast = 0;            // seq of the last TAA point (OnTaaPoint)
+uint32_t g_lvfAoSinceTaa = 0;            // AO list execs since the last TAA point
+uint64_t g_lvfAoCurSeq = 0, g_lvfAoPrevSeq = 0; // camera seqs the last AO list exec ran with
+uint64_t g_lvfLastFarRun = 0, g_lvfLastFarCamSeq = 0; // last executed far run (+1) and its camera seq
+struct LvfSyncStats
+{
+    uint64_t taaPoints = 0, camOk = 0, camCurWrong = 0, camPrevWrong = 0, noAo = 0, multiAo = 0;
+    uint64_t farExecs = 0, histOrderBad = 0, histCamBad = 0, rotFrames = 0;
+    double rotMaxDeg = 0.0;
+} g_lvfSync;
+
 // For RC (other thread): when our AO last ran with the near split, and its FadeDistance / Radius.
 std::atomic<uint64_t> g_splitTick{0};
+// LvfFeedsRC: the full-res upsampled V_far (R16F, 1 = open / sky) CSLvfResolve writes, and when the last run that fed it
+// happened; 0 = nothing valid. The SRV is read under g_mutex.
+ComPtr<ID3D11Texture2D> g_lvfFarFull;
+ComPtr<ID3D11ShaderResourceView> g_lvfFarFullSrv;
+ComPtr<ID3D11UnorderedAccessView> g_lvfFarFullUav;
+std::atomic<uint64_t> g_lvfFarTick{0};
 std::atomic<float> g_fadeDistanceShared{200.0f}, g_radiusShared{1.5f};
 // Player light AO strengths for the light tagger (rc_voxel.cpp OnLightWrite, immediate context): [AO] PlayerLight /
 // PlayerLightSpec, published at Configure and at every settings re-read, whether or not our AO is enabled.
@@ -190,6 +256,7 @@ const char* ModeName(Mode m)
     {
     case Mode::Gtao:   return "GTAO";
     case Mode::Cortao: return "CORTAO";
+    case Mode::Lvf:    return "LVF-AO";
     default:           return "Vanilla";
     }
 }
@@ -235,7 +302,8 @@ Settings ReadSettings()
     Settings s;
     const auto ini = g_ini.wstring();
     const int modeRaw = GetPrivateProfileIntW(L"AO", L"Enabled", 0, ini.c_str());
-    s.mode = modeRaw == 2 ? Mode::Cortao : (modeRaw == 1 ? Mode::Gtao : Mode::Vanilla);
+    s.mode = modeRaw == 3 ? Mode::Lvf
+        : (modeRaw == 2 ? Mode::Cortao : (modeRaw == 1 ? Mode::Gtao : Mode::Vanilla));
 
     // Shared
     s.radius = std::clamp(ReadFloat(L"Radius", s.radius), 0.05f, 20.0f);
@@ -275,6 +343,16 @@ Settings ReadSettings()
     s.cortaoFilterNormalSens =
         std::clamp(ReadFloat(L"CortaoFilterNormalSens", s.cortaoFilterNormalSens), 0.0f, 512.0f);
     s.cortaoTemporal = GetPrivateProfileIntW(L"AO", L"CortaoTemporal", 1, ini.c_str()) != 0;
+
+    // LVF-AO
+    s.lvfNearRadius = std::clamp(ReadFloat(L"LvfNearRadius", 1.5f), 0.1f, 8.0f);
+    s.lvfFarRadius = std::clamp(ReadFloat(L"LvfFarRadius", s.lvfFarRadius), 0.0f, 64.0f);
+    s.lvfFarRays = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"LvfFarRays", s.lvfFarRays, ini.c_str()), 1u, 4u);
+    s.lvfConeRatio = std::clamp(ReadFloat(L"LvfConeRatio", s.lvfConeRatio), 0.005f, 1.0f);
+    s.lvfFarTemporal = std::clamp(ReadFloat(L"LvfFarTemporal", s.lvfFarTemporal), 0.02f, 1.0f);
+    s.lvfSlices = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"LvfSlices", s.lvfSlices, ini.c_str()), 1u, 8u);
+    s.lvfSteps = std::clamp<uint32_t>(GetPrivateProfileIntW(L"AO", L"LvfSteps", s.lvfSteps, ini.c_str()), 1u, 32u);
+    s.lvfFeedsRc = GetPrivateProfileIntW(L"AO", L"LvfFeedsRC", 1, ini.c_str()) != 0;
     return s;
 }
 
@@ -282,6 +360,27 @@ void PublishShared(const Settings& s)
 {
     g_playerLightShared.store(s.playerLight, std::memory_order_relaxed);
     g_playerLightSpecShared.store(s.playerLightSpec, std::memory_order_relaxed);
+    g_lvfActive.store(s.mode == Mode::Lvf, std::memory_order_relaxed);
+    if (s.mode == Mode::Vanilla || s.mode == Mode::Cortao)
+        g_splitTick.store(0, std::memory_order_relaxed);
+    if (s.mode == Mode::Vanilla)
+        g_outTick.store(0, std::memory_order_relaxed);
+    if (s.mode != Mode::Lvf)
+    {
+        g_lvfHistValid.store(false, std::memory_order_relaxed); // LVF -> other -> LVF: never blend a stale history
+        g_lvfFarTick.store(0, std::memory_order_relaxed);       // nothing to feed RC any more
+        g_lvfFarLogState.store(-1, std::memory_order_relaxed);
+        std::lock_guard lock(g_aoListMutex);
+        g_aoContexts.clear();
+        g_aoLists.clear();
+    }
+}
+
+void LvfEffectiveRadii(const Settings& s, float& effNearR, float& effFarR)
+{
+    const float radiusScale = s.radius / 1.5f;
+    effNearR = std::clamp(s.lvfNearRadius * radiusScale, 0.05f, 8.0f);
+    effFarR = s.lvfFarRadius > 0.0f ? std::clamp(s.lvfFarRadius * radiusScale, 0.0f, 32.0f) : 0.0f;
 }
 
 std::string SettingsText(const Settings& s)
@@ -297,6 +396,17 @@ std::string SettingsText(const Settings& s)
           << s.cortaoBackfaceThreshold << ", BackfaceBoost " << s.cortaoBackfaceBoost << ", Filter " << s.cortaoFilter
           << ", Symmetry " << s.cortaoFilterSymmetry << ", DepthSens " << s.cortaoFilterDepthSens << ", NormalSens "
           << s.cortaoFilterNormalSens << ", Temporal " << s.cortaoTemporal;
+    }
+    else if (s.mode == Mode::Lvf)
+    {
+        float effNearR = 0.0f, effFarR = 0.0f;
+        LvfEffectiveRadii(s, effNearR, effFarR);
+        t << " | LVF: NearRadius " << s.lvfNearRadius << " m (eff " << effNearR << " m), FarRadius " << s.lvfFarRadius
+          << " m (eff " << effFarR << " m), FarRays " << s.lvfFarRays << ", ConeRatio " << s.lvfConeRatio
+          << ", FarTemporal " << s.lvfFarTemporal << ", Slices " << s.lvfSlices << ", Steps " << s.lvfSteps
+          << ", MaxRadius " << s.maxRadius << ", thickness " << s.thicknessMin << "+" << s.thicknessScale
+          << "z, BlurTolerance " << s.blurTolerance << ", MipOffset " << s.mipOffset << ", NearSplit " << s.nearSplit
+          << ", NearSteps " << s.nearSteps << ", FeedsRC " << s.lvfFeedsRc;
     }
     else if (s.mode == Mode::Gtao)
     {
@@ -400,6 +510,90 @@ bool EnsureGtaoResources(ID3D11DeviceContext* context, UINT width, UINT height) 
     g_gtaoWidth = width;
     g_gtaoHeight = height;
     Log("GTAO textures " + std::to_string(width) + "x" + std::to_string(height) + " ready");
+    return true;
+}
+
+// LVF-AO: the GTAO resources (depth pyramid, raw, near, blur) plus the near / far / resolve shaders, the camera and
+// parameter cbuffers, the aux textures and the half-res far-field history pair.
+bool EnsureLvfResources(ID3D11DeviceContext* context, UINT width, UINT height) // g_mutex held
+{
+    if (g_lvfFailed)
+        return false;
+    if (!EnsureGtaoResources(context, width, height))
+        return false;
+    if (!g_lvfNear)
+    {
+        D3D11_BUFFER_DESC bd{};
+        bd.Usage = D3D11_USAGE_DEFAULT;
+        bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        bd.ByteWidth = sizeof(lvf::CameraCb);
+        const lvf::CameraCb zero{}; // valid = 0 until the first BeforeExecuteList: the far field returns 1
+        D3D11_SUBRESOURCE_DATA init{ &zero, 0, 0 };
+        const bool ok =
+            SUCCEEDED(g_device->CreateComputeShader(lvf_blob::g_lvfNear, sizeof(lvf_blob::g_lvfNear), nullptr, &g_lvfNear)) &&
+            SUCCEEDED(g_device->CreateComputeShader(lvf_blob::g_lvfFar, sizeof(lvf_blob::g_lvfFar), nullptr, &g_lvfFar)) &&
+            SUCCEEDED(g_device->CreateComputeShader(
+                lvf_blob::g_lvfResolve, sizeof(lvf_blob::g_lvfResolve), nullptr, &g_lvfResolve)) &&
+            SUCCEEDED(g_device->CreateBuffer(&bd, &init, &g_lvfCamCb));
+        bd.ByteWidth = sizeof(lvf::ParamsCb);
+        if (!ok || FAILED(g_device->CreateBuffer(&bd, nullptr, &g_lvfParamsCb)))
+        {
+            g_lvfNear.Reset();
+            g_lvfFailed = true;
+            Log("LVF-AO shader / constant buffer creation FAILED: the game's SSAO stays");
+            return false;
+        }
+    }
+    if (g_lvfAux0 && g_lvfWidth == width && g_lvfHeight == height)
+        return true;
+    g_lvfAux0.Reset();
+    g_lvfAux0Srv.Reset();
+    g_lvfAux0Uav.Reset();
+    g_lvfAux1.Reset();
+    g_lvfAux1Srv.Reset();
+    g_lvfAux1Uav.Reset();
+    g_lvfFarFull.Reset();
+    g_lvfFarFullSrv.Reset();
+    g_lvfFarFullUav.Reset();
+    g_lvfFarTick.store(0, std::memory_order_relaxed);
+    for (int i = 0; i < 2; ++i)
+    {
+        g_lvfHist[i].Reset();
+        g_lvfHistSrv[i].Reset();
+        g_lvfHistUav[i].Reset();
+    }
+    g_lvfHistValid.store(false, std::memory_order_relaxed);
+    g_lvfRuns.store(0, std::memory_order_relaxed);
+    auto make = [&](UINT w, UINT h, DXGI_FORMAT fmt, ComPtr<ID3D11Texture2D>& tex, ComPtr<ID3D11ShaderResourceView>& srv,
+                    ComPtr<ID3D11UnorderedAccessView>& uav) {
+        D3D11_TEXTURE2D_DESC td{};
+        td.Width = w;
+        td.Height = h;
+        td.MipLevels = 1;
+        td.ArraySize = 1;
+        td.Format = fmt;
+        td.SampleDesc.Count = 1;
+        td.Usage = D3D11_USAGE_DEFAULT;
+        td.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+        return SUCCEEDED(g_device->CreateTexture2D(&td, nullptr, &tex)) &&
+            SUCCEEDED(g_device->CreateShaderResourceView(tex.Get(), nullptr, &srv)) &&
+            SUCCEEDED(g_device->CreateUnorderedAccessView(tex.Get(), nullptr, &uav));
+    };
+    const UINT hw = (width + 1) / 2, hh = (height + 1) / 2;
+    if (!make(width, height, DXGI_FORMAT_R16G16B16A16_FLOAT, g_lvfAux0, g_lvfAux0Srv, g_lvfAux0Uav) ||
+        !make(width, height, DXGI_FORMAT_R16G16B16A16_FLOAT, g_lvfAux1, g_lvfAux1Srv, g_lvfAux1Uav) ||
+        !make(width, height, DXGI_FORMAT_R16_FLOAT, g_lvfFarFull, g_lvfFarFullSrv, g_lvfFarFullUav) ||
+        !make(hw, hh, DXGI_FORMAT_R16G16_FLOAT, g_lvfHist[0], g_lvfHistSrv[0], g_lvfHistUav[0]) ||
+        !make(hw, hh, DXGI_FORMAT_R16G16_FLOAT, g_lvfHist[1], g_lvfHistSrv[1], g_lvfHistUav[1]))
+    {
+        g_lvfFailed = true;
+        Log("LVF-AO texture creation FAILED: the game's SSAO stays");
+        return false;
+    }
+    g_lvfWidth = width;
+    g_lvfHeight = height;
+    Log("LVF-AO textures " + std::to_string(width) + "x" + std::to_string(height) + " (far field " +
+        std::to_string(hw) + "x" + std::to_string(hh) + ") ready");
     return true;
 }
 
@@ -770,6 +964,212 @@ void RunGtao(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D
             oldInstances[i]->Release();
 }
 
+// Runs the LVF-AO passes on `context` (depth pyramid, near, [far, resolve], blur), writing `output` (the game's t8 UAV).
+// No RC split (2026-12-02): the split composite (near AO x Vfar' on history-matched pixels, one frame late) left rows of
+// dark copies while panning (Anor Londo, under GTAO's NearSplit too), so LVF-AO now works like GTAO / CORTAO without it:
+// CSLvfResolve folds V_far into the raw AO (LvfSplit.z) and t8 / t28 carry V_near x V_far of this frame; RC keeps its
+// own V. LvfFeedsRC is the far field's on / off switch. LvfCamera (b1) is only read here, never written (deferred
+// contexts: ao::BeforeExecuteList writes it on the immediate context before the list executes).
+void RunLvf(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11UnorderedAccessView* output,
+    const Settings& s, const float proj[4], uint32_t frame)
+{
+    {
+        std::lock_guard lock(g_aoListMutex);
+        g_aoContexts.insert(context);
+    }
+
+    constexpr UINT kSrvSlots = 5, kUavSlots = 5;
+    ComPtr<ID3D11ComputeShader> oldShader;
+    ID3D11ClassInstance* oldInstances[256] = {};
+    UINT oldInstanceCount = 256;
+    context->CSGetShader(&oldShader, oldInstances, &oldInstanceCount);
+    ID3D11Buffer* oldCbs[3] = {};
+    context->CSGetConstantBuffers(0, 3, oldCbs);
+    ID3D11ShaderResourceView* oldSrvs[kSrvSlots] = {};
+    context->CSGetShaderResources(0, kSrvSlots, oldSrvs);
+    ID3D11UnorderedAccessView* oldUavs[kUavSlots] = {};
+    context->CSGetUnorderedAccessViews(0, kUavSlots, oldUavs);
+
+    g_lvfFarTick.store(0, std::memory_order_relaxed); // no split: RC never reads LvfFarFull (LvfFarForRc false)
+
+    float effNearR = 0.0f, effFarR = 0.0f;
+    LvfEffectiveRadii(s, effNearR, effFarR);
+
+    ComPtr<ID3D11ShaderResourceView> occ;
+    if (s.lvfFeedsRc && effFarR > effNearR)
+    {
+        const rcv::Settings& rcs = rcv::CurrentSettings();
+        if (rcs.loaded && rcs.enabled && rcs.voxels)
+            occ = rcv::Resources().occSrv;
+    }
+
+    const bool farOn = s.lvfFeedsRc && occ && effFarR > effNearR &&
+        g_lvfAux0 && g_lvfHist[0] && g_lvfHist[1] && g_lvfFarFullUav;
+    const bool split = false; // see above: never the RC split in LVF-AO (NearSplit is GTAO's only)
+
+    const int farState = farOn ? 1
+        : !s.lvfFeedsRc ? 3
+        : !(effFarR > effNearR) ? 4
+        : !occ ? 5 : 6;
+    if (g_lvfFarLogState.exchange(farState, std::memory_order_relaxed) != farState)
+    {
+        switch (farState)
+        {
+        case 1: Log("LVF far field ON (folded into t8/t28: V_near x V_far, no RC split)"); break;
+        case 3: Log("LVF far field OFF: LvfFeedsRC=0 (t8/t28 near-only)"); break;
+        case 4: Log("LVF far field OFF: effective LvfFarRadius <= LvfNearRadius"); break;
+        case 5: Log("LVF far field OFF: no RC voxel occupancy"); break;
+        default: Log("LVF far field OFF: resources unavailable"); break;
+        }
+    }
+
+    GtaoConstants c{};
+    c.screen[0] = float(g_gtaoWidth);
+    c.screen[1] = float(g_gtaoHeight);
+    c.screen[2] = 1.0f / float(g_gtaoWidth);
+    c.screen[3] = 1.0f / float(g_gtaoHeight);
+    for (int i = 0; i < 4; ++i)
+        c.proj[i] = proj[i];
+    c.radius[0] = effNearR;
+    c.radius[1] = s.maxRadius * float(g_gtaoHeight);
+    c.radius[2] = s.thicknessMin;
+    c.radius[3] = s.thicknessScale;
+    c.shape[0] = s.power;
+    c.shape[1] = s.strength;
+    c.shape[2] = s.blurTolerance;
+    c.shape[3] = s.fadeDistance;
+    c.info[0] = s.lvfSlices;
+    c.info[1] = s.lvfSteps;
+    c.info[2] = frame;
+    c.pad[0] = std::exp2(-s.mipOffset);
+    c.pad[1] = float(g_mipCount - 1);
+    c.pad[2] = 0.0f; // no split
+    c.pad[3] = float(s.nearSteps);
+    g_splitTick.store(0, std::memory_order_relaxed);
+    g_fadeDistanceShared.store(s.fadeDistance, std::memory_order_relaxed);
+    // RC drops its own V0 for levels whose t0 is not inside this radius: the near field's, as GTAO's Radius.
+    g_radiusShared.store(effNearR, std::memory_order_relaxed);
+    context->UpdateSubresource(g_cb.Get(), 0, nullptr, &c, 0, 0);
+
+    const uint64_t run = g_lvfRuns.load(std::memory_order_relaxed);
+    const UINT cur = UINT(run & 1u), prev = cur ^ 1u;
+    const UINT hw = (g_gtaoWidth + 1) / 2, hh = (g_gtaoHeight + 1) / 2;
+    {
+        lvf::ParamsCb p{};
+        p.range[0] = effFarR;
+        p.range[1] = effNearR;
+        p.range[2] = s.lvfConeRatio;
+        p.range[3] = 1.5f;    // SelfSkip (voxels), as RC's tracer
+        p.temporal[0] = 1.5f; // NormalOffset (voxels), as RC's tracer
+        p.temporal[1] = s.lvfFarTemporal;
+        p.temporal[2] = float(hw);
+        p.temporal[3] = float(hh);
+        p.rays[0] = s.lvfFarRays;
+        p.rays[1] = frame;
+        p.rays[2] = g_lvfHistValid.load(std::memory_order_relaxed) ? 1u : 0u;
+        p.rays[3] = 96u;
+        p.split[0] = 1.0f;                // lodOverlap: split only
+        p.split[1] = 0.0f;                // lvfOwnsSplit: split only (without the split CSLvfFar starts at effNearR)
+        p.split[2] = farOn ? 1.0f : 0.0f; // fold V_far into the raw AO in CSLvfResolve
+        p.split[3] = 0.0f;
+        context->UpdateSubresource(g_lvfParamsCb.Get(), 0, nullptr, &p, 0, 0);
+    }
+
+    ID3D11Buffer* cbs[3] = { g_cb.Get(), g_lvfCamCb.Get(), g_lvfParamsCb.Get() };
+    ID3D11ShaderResourceView* nullSrvs[kSrvSlots] = {};
+    ID3D11UnorderedAccessView* nullUavs[kUavSlots] = {};
+    const UINT gx = (g_gtaoWidth + 7) / 8, gy = (g_gtaoHeight + 7) / 8;
+    context->CSSetConstantBuffers(0, 3, cbs);
+
+    // Depth pyramid: GTAO's (ao.hlsl CSAoDepth, 16x16 groups).
+    aoprobe::StampOwnPass(context, 0);
+    context->CSSetShader(g_depthCs.Get(), nullptr, 0);
+    ID3D11UnorderedAccessView* mips[kGtaoMips] = {};
+    for (UINT m = 0; m < kGtaoMips; ++m)
+        mips[m] = g_mipUav[m].Get();
+    context->CSSetUnorderedAccessViews(0, kGtaoMips, mips, nullptr);
+    context->CSSetShaderResources(0, 1, &depth);
+    context->Dispatch((g_gtaoWidth + 15) / 16, (g_gtaoHeight + 15) / 16, 1);
+
+    // Near field: raw (V_near), near split (G / B), aux (bent normal / normal).
+    aoprobe::StampOwnPass(context, 1);
+    context->CSSetUnorderedAccessViews(0, kUavSlots, nullUavs, nullptr);
+    ID3D11ShaderResourceView* mipsSrv = g_mipsSrv.Get();
+    context->CSSetShaderResources(0, 1, &mipsSrv);
+    context->CSSetShader(g_lvfNear.Get(), nullptr, 0);
+    ID3D11UnorderedAccessView* nearUavs[4] = { g_rawUav.Get(), split ? g_nearUav.Get() : nullptr, g_lvfAux0Uav.Get(),
+        g_lvfAux1Uav.Get() };
+    context->CSSetUnorderedAccessViews(0, 4, nearUavs, nullptr);
+    context->Dispatch(gx, gy, 1);
+
+    if (farOn)
+    {
+        // Far field, half res: t0 pyramid, t1 aux0, t2 aux1, t3 occupancy, t4 last frame's history; u0 this frame's.
+        aoprobe::StampOwnPass(context, 3);
+        context->CSSetUnorderedAccessViews(0, kUavSlots, nullUavs, nullptr);
+        ID3D11ShaderResourceView* farSrvs[kSrvSlots] = { g_mipsSrv.Get(), g_lvfAux0Srv.Get(), g_lvfAux1Srv.Get(),
+            occ.Get(), g_lvfHistSrv[prev].Get() };
+        context->CSSetShaderResources(0, kSrvSlots, farSrvs);
+        context->CSSetShader(g_lvfFar.Get(), nullptr, 0);
+        ID3D11UnorderedAccessView* histUav = g_lvfHistUav[cur].Get();
+        context->CSSetUnorderedAccessViews(0, 1, &histUav, nullptr);
+        context->Dispatch((hw + 7) / 8, (hh + 7) / 8, 1);
+
+        // Resolve: bilateral upsample of V_far into full-res LvfFarFull (u0), folded into the raw AO (u1).
+        aoprobe::StampOwnPass(context, 4);
+        context->CSSetUnorderedAccessViews(0, kUavSlots, nullUavs, nullptr);
+        context->CSSetShaderResources(0, kSrvSlots, nullSrvs);
+        ID3D11ShaderResourceView* resSrvs[2] = { g_lvfHistSrv[cur].Get(), g_mipsSrv.Get() };
+        context->CSSetShaderResources(0, 2, resSrvs);
+        context->CSSetShader(g_lvfResolve.Get(), nullptr, 0);
+        ID3D11UnorderedAccessView* resUavs[2] = { g_lvfFarFullUav.Get(), g_rawUav.Get() };
+        context->CSSetUnorderedAccessViews(0, 2, resUavs, nullptr);
+        context->Dispatch(gx, gy, 1);
+        context->CSSetUnorderedAccessViews(0, 2, nullUavs, nullptr);
+        context->CSSetShaderResources(0, 2, nullSrvs);
+
+        {
+            std::lock_guard lock(g_aoListMutex);
+            g_ctxFarRun[context] = run + 1; // sync diagnostics: which far run this context's list carries
+        }
+        g_lvfRuns.store(run + 1, std::memory_order_relaxed);
+        g_lvfHistValid.store(true, std::memory_order_relaxed);
+    }
+    else
+    {
+        g_lvfHistValid.store(false, std::memory_order_relaxed); // the history pair is not being written
+    }
+
+    // Blur (ao.hlsl CSAoBlur, as GTAO): raw V_near (x V_far when farOn) -> the game's t8.
+    aoprobe::StampOwnPass(context, 2);
+    context->CSSetUnorderedAccessViews(0, kUavSlots, nullUavs, nullptr);
+    context->CSSetShaderResources(0, kSrvSlots, nullSrvs);
+    ID3D11ShaderResourceView* rawSrv[2] = { g_rawSrv.Get(), split ? g_nearSrv.Get() : nullptr };
+    context->CSSetShaderResources(0, 2, rawSrv);
+    context->CSSetShader(split ? g_blurSplit.Get() : g_blur.Get(), nullptr, 0);
+    context->CSSetUnorderedAccessViews(0, 1, &output, nullptr);
+    context->Dispatch(gx, gy, 1);
+
+    // Restore.
+    context->CSSetShaderResources(0, kSrvSlots, nullSrvs);
+    context->CSSetUnorderedAccessViews(0, kUavSlots, oldUavs, nullptr);
+    for (auto* u : oldUavs)
+        if (u)
+            u->Release();
+    context->CSSetShaderResources(0, kSrvSlots, oldSrvs);
+    for (auto* v : oldSrvs)
+        if (v)
+            v->Release();
+    context->CSSetConstantBuffers(0, 3, oldCbs);
+    for (auto* b : oldCbs)
+        if (b)
+            b->Release();
+    context->CSSetShader(oldShader.Get(), oldInstances, oldInstanceCount);
+    for (UINT i = 0; i < oldInstanceCount && i < 256; ++i)
+        if (oldInstances[i])
+            oldInstances[i]->Release();
+}
+
 // Runs CORTAO passes (Prepass -> Main -> optional Filter) on `context`, writing `output` (the game's t8 UAV).
 void RunCortao(ID3D11DeviceContext* context, ID3D11ShaderResourceView* depth, ID3D11UnorderedAccessView* output,
     const Settings& s, const float proj[4], uint32_t frame, ID3D11ComputeShader* prepassCs,
@@ -992,6 +1392,10 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         {
             f.replacing = EnsureCortaoResources(context, w, h, s);
         }
+        else if (s.mode == Mode::Lvf)
+        {
+            f.replacing = EnsureLvfResources(context, w, h);
+        }
         else
         {
             f.replacing = EnsureGtaoResources(context, w, h);
@@ -1072,6 +1476,10 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         RunCortao(context, depth.Get(), output.Get(), s, proj, frame, cortaoPrepass.Get(), cortaoMain.Get(),
             cortaoFilter.Get());
     }
+    else if (runMode == Mode::Lvf)
+    {
+        RunLvf(context, depth.Get(), output.Get(), s, proj, frame);
+    }
     else
     {
         RunGtao(context, depth.Get(), output.Get(), s, proj, frame);
@@ -1089,6 +1497,193 @@ bool BeforeGamePass(ID3D11DeviceContext* context, GamePass pass)
         Log("replacing the game's SSAO with " + std::string(ModeName(runMode)) + " (" + std::to_string(w) + "x" +
             std::to_string(h) + "): " + SettingsText(s));
     }
+    return true;
+}
+
+void OnFinishCommandList(ID3D11DeviceContext* deferred, ID3D11CommandList* list)
+{
+    if (!deferred)
+        return;
+    std::lock_guard lock(g_aoListMutex);
+    if (g_aoContexts.erase(deferred) > 0 && list)
+        g_aoLists.insert(list);
+    const auto farIt = g_ctxFarRun.find(deferred);
+    if (farIt != g_ctxFarRun.end())
+    {
+        if (list)
+            g_listFarRun[list] = farIt->second;
+        g_ctxFarRun.erase(farIt);
+    }
+}
+
+void OnTaaPoint(uint64_t seq)
+{
+    if (!g_lvfActive.load(std::memory_order_relaxed) || seq == 0)
+        return;
+    LvfSyncStats& s = g_lvfSync;
+    ++s.taaPoints;
+    if (g_lvfAoSinceTaa == 0)
+        ++s.noAo; // the frame's TAA resolves with an LVF result from an earlier frame
+    else
+    {
+        if (g_lvfAoCurSeq != seq)
+            ++s.camCurWrong; // AO ran with another frame's camera than the TAA it feeds
+        else if (g_lvfTaaSeqLast != 0 && g_lvfAoPrevSeq != g_lvfTaaSeqLast)
+            ++s.camPrevWrong; // reprojected from a camera that is not the previous TAA frame's
+        else
+            ++s.camOk;
+        if (g_lvfAoSinceTaa > 1)
+            ++s.multiAo;
+    }
+    g_lvfTaaSeqLast = seq;
+    g_lvfAoSinceTaa = 0;
+}
+
+void BeforeExecuteList(ID3D11DeviceContext* immediate, ID3D11CommandList* list, const float clipToWorldStored[16],
+    const float eye[3], uint64_t seq)
+{
+    bool isAoList = false;
+    uint64_t listFarRun = 0;
+    if (list)
+    {
+        std::lock_guard lock(g_aoListMutex);
+        isAoList = g_aoLists.erase(list) > 0;
+        const auto farIt = g_listFarRun.find(list);
+        if (farIt != g_listFarRun.end())
+        {
+            listFarRun = farIt->second;
+            g_listFarRun.erase(farIt);
+        }
+    }
+    if (!immediate || !g_lvfActive.load(std::memory_order_relaxed))
+        return;
+    ComPtr<ID3D11Buffer> cb;
+    {
+        std::lock_guard lock(g_mutex);
+        cb = g_lvfCamCb;
+    }
+    if (!cb)
+        return; // LVF resources are made by the first recorded AO pass
+
+    const uint64_t prevSeq = g_lvfSeq;
+    if (isAoList)
+    {
+        ++g_lvfAoExecs;
+        if (!clipToWorldStored || !eye)
+            ++g_lvfAoNoCapture;
+        else if (seq == prevSeq)
+            ++g_lvfAoSameSeq;
+    }
+
+    // A new TAA capture is the next frame the lists of this frame's AO belong to: shift current -> previous.
+    if (clipToWorldStored && eye && seq != 0)
+    {
+        if (seq != g_lvfSeq)
+        {
+            const lvf::CameraState fresh = lvf::MakeCameraState(clipToWorldStored, eye);
+            if (fresh.valid)
+            {
+                g_lvfPrev = g_lvfCur;
+                g_lvfCur = fresh;
+                g_lvfPrevSeq = g_lvfSeq;
+                g_lvfSeq = seq;
+                ++g_lvfNewCams;
+                // Rotation between the two cameras (view-centre ray), to tell panning frames apart.
+                double a[3], b[3];
+                if (g_lvfPrev.valid && lvf::UnprojectRel(g_lvfCur, 0.0, 0.0, 0.5, a) &&
+                    lvf::UnprojectRel(g_lvfPrev, 0.0, 0.0, 0.5, b))
+                {
+                    const double la = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+                    const double lb = std::sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+                    if (la > 0.0 && lb > 0.0)
+                    {
+                        const double d = std::clamp((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (la * lb), -1.0, 1.0);
+                        const double deg = std::acos(d) * 57.29577951308232;
+                        if (deg > 0.5)
+                            ++g_lvfSync.rotFrames;
+                        g_lvfSync.rotMaxDeg = std::max(g_lvfSync.rotMaxDeg, deg);
+                    }
+                }
+            }
+        }
+    }
+    if (isAoList)
+    {
+        g_lvfAoCurSeq = g_lvfSeq;
+        g_lvfAoPrevSeq = g_lvfPrevSeq;
+        ++g_lvfAoSinceTaa;
+        if (listFarRun != 0)
+        {
+            ++g_lvfSync.farExecs;
+            if (g_lvfLastFarRun != 0 && listFarRun != g_lvfLastFarRun + 1)
+                ++g_lvfSync.histOrderBad; // history ping-pong executed out of record order
+            if (g_lvfLastFarCamSeq != 0 && g_lvfLastFarCamSeq != g_lvfPrevSeq)
+                ++g_lvfSync.histCamBad; // history was written under a camera that is not this run's "previous"
+            g_lvfLastFarRun = listFarRun;
+            g_lvfLastFarCamSeq = g_lvfSeq;
+        }
+    }
+
+    lvf::Clipmap grid;
+    {
+        rcv::ClipmapState rs;
+        if (rcv::CurrentClipmap(rs))
+        {
+            grid.valid = true;
+            grid.voxelSize = rs.voxelSize;
+            grid.levels = rs.levels;
+            std::memcpy(grid.origin, rs.origin, sizeof(grid.origin));
+        }
+        else
+        {
+            ++g_lvfNoVoxels;
+        }
+    }
+    lvf::CameraCb k;
+    lvf::BuildCameraCb(g_lvfCur, &g_lvfPrev, grid, 2.0, k);
+    if (g_lvfCur.valid && g_lvfPrev.valid && k.basisY[3] == 0.0f)
+        ++g_lvfCuts; // an eye jump of more than 2 m: no history this frame
+    if (!g_lvfLastValid || std::memcmp(&k, &g_lvfLast, sizeof(k)) != 0)
+    {
+        immediate->UpdateSubresource(cb.Get(), 0, nullptr, &k, 0, 0);
+        g_lvfLast = k;
+        g_lvfLastValid = true;
+        ++g_lvfUploads;
+    }
+    static uint64_t calls = 0;
+    if (++calls == 600 || calls % 18000 == 0)
+    {
+        Log("LVF camera: " + std::to_string(g_lvfNewCams) + " captures, " + std::to_string(g_lvfAoExecs) +
+            " AO list execs (" + std::to_string(g_lvfAoNoCapture) + " no-capture, " + std::to_string(g_lvfAoSameSeq) +
+            " same-seq), " + std::to_string(g_lvfCuts) + " cuts, " + std::to_string(g_lvfUploads) +
+            " cbuffer uploads, " + std::to_string(g_lvfNoVoxels) + " without voxels");
+        const LvfSyncStats& s = g_lvfSync;
+        char rot[32];
+        std::snprintf(rot, sizeof(rot), "%.2f", s.rotMaxDeg);
+        Log("LVF sync: " + std::to_string(s.taaPoints) + " TAA points (" + std::to_string(s.camOk) + " ok, " +
+            std::to_string(s.camCurWrong) + " cur-cam wrong, " + std::to_string(s.camPrevWrong) + " prev-cam wrong, " +
+            std::to_string(s.noAo) + " no AO, " + std::to_string(s.multiAo) + " multi AO), " +
+            std::to_string(s.farExecs) + " far execs (" + std::to_string(s.histOrderBad) + " hist order bad, " +
+            std::to_string(s.histCamBad) + " hist cam bad), " + std::to_string(s.rotFrames) +
+            " rotating frames, max " + rot + " deg");
+        g_lvfSync = LvfSyncStats{};
+    }
+}
+
+bool LvfFarForRc(ID3D11ShaderResourceView*& srv, uint32_t& w, uint32_t& h)
+{
+    srv = nullptr;
+    w = 0;
+    h = 0;
+    const uint64_t t = g_lvfFarTick.load(std::memory_order_relaxed);
+    if (t == 0 || GetTickCount64() - t >= 500)
+        return false;
+    std::lock_guard lock(g_mutex);
+    if (!g_lvfFarFullSrv)
+        return false;
+    srv = g_lvfFarFullSrv.Get();
+    w = g_lvfWidth;
+    h = g_lvfHeight;
     return true;
 }
 

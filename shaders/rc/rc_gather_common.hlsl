@@ -11,9 +11,15 @@ struct RcSurface
     float3 normal;
 };
 
-// Shorter of two one-sided differences; a zero one (the clamped neighbour at the screen edge) never wins.
-float3 rcShorterDifference(float3 a, float3 b)
+// Shorter of two one-sided differences; a zero one never wins. At the screen edge the caller says which side is
+// off screen (hasA / hasB): the clamped neighbour is the pixel itself, but its recomputed position can differ from
+// s.rel by an ulp, and that near-zero difference would win and give a degenerate normal.
+float3 rcShorterDifference(float3 a, float3 b, bool hasA, bool hasB)
 {
+    if (!hasB)
+        return a;
+    if (!hasA)
+        return b;
     float la = dot(a, a), lb = dot(b, b);
     return (la < lb && la > 0.0) || !(lb > 0.0) ? a : b;
 }
@@ -66,8 +72,9 @@ bool rcGatherSurfaceReason(uint2 q, Texture2D<float> depth, Texture2D<float4> gb
         int2 c = int2(src);
         float3 px = rcDepthPosition(depth, c + int2(1, 0)), nx = rcDepthPosition(depth, c - int2(1, 0));
         float3 py = rcDepthPosition(depth, c + int2(0, 1)), ny = rcDepthPosition(depth, c - int2(0, 1));
-        float3 dx = rcShorterDifference(px - s.rel, s.rel - nx);
-        float3 dy = rcShorterDifference(py - s.rel, s.rel - ny);
+        int2 last = int2(RcScreen.xy) - 1;
+        float3 dx = rcShorterDifference(px - s.rel, s.rel - nx, c.x < last.x, c.x > 0);
+        float3 dy = rcShorterDifference(py - s.rel, s.rel - ny, c.y < last.y, c.y > 0);
         n = cross(dy, dx);
         reason = RcGatherNoNormal;
         if (!(dot(n, n) > 1e-20))

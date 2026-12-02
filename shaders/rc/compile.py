@@ -53,6 +53,10 @@ PASSES = [
     ('ao.hlsl', 'CSAoMain', 'cs_5_0', 'g_aoMain', ['AO_PASS_MAIN=1']),
     ('ao.hlsl', 'CSAoBlur', 'cs_5_0', 'g_aoBlur', ['AO_PASS_BLUR=1']),
     ('ao.hlsl', 'CSAoBlur', 'cs_5_0', 'g_aoBlurSplit', ['AO_PASS_BLUR=1', 'AO_BLUR_SPLIT=1']),
+    # LVF-AO v1 (docs/lvf-ao-port.md): near field + far field (RC voxel clipmap) + resolve; the depth pyramid and blur are ao.hlsl's
+    ('lvf_ao.hlsl', 'CSLvfNear', 'cs_5_0', 'g_lvfNear', ['LVF_PASS_NEAR=1']),
+    ('lvf_ao.hlsl', 'CSLvfFar', 'cs_5_0', 'g_lvfFar', ['LVF_PASS_FAR=1']),
+    ('lvf_ao.hlsl', 'CSLvfResolve', 'cs_5_0', 'g_lvfResolve', ['LVF_PASS_RESOLVE=1']),
     ('cortao.hlsl', 'CSCortaoPrepass', 'cs_5_0', 'g_cortaoPrepass', ['CORTAO_PASS_PREPASS=1']),
     ('cortao.hlsl', 'CSCortaoMain', 'cs_5_0', 'g_cortaoMain12',
      ['CORTAO_PASS_MAIN=1', 'CORTAO_SAMPLE_COUNT=12', 'CORTAO_RAY_COUNT=16', 'CORTAO_OCCLUDER_LOOKUP_TABLE=1',

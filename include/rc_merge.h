@@ -26,9 +26,10 @@ void OnFinishCommandList(ID3D11DeviceContext* context, ID3D11CommandList* list);
 void BeforeExecuteList(ID3D11DeviceContext* immediate, ID3D11CommandList* list, const float* nextEye);
 
 // AO split (docs/rc-ao-design.md section 1): what the near AO must match from the last RC frame: CSGather's wanted c0
-// cell per metre of view depth, RcParams.y (C0CellPixels, AdaptC0) * RcParams.z (2 / (m00 width)). The lower LOD
-// level is rcLevelForCell(wantedCellPerZ * z). False when RC has not run for about half a second (no near split).
-bool AoSplitConstants(float& wantedCellPerZ);
+// cell per metre of view depth, RcParams.y (C0CellPixels, AdaptC0) * RcParams.z (2 / (m00 width)), and optionally
+// LodOverlap ([RCMerge] LodOverlap). The lower LOD level is rcLevelForCell(wantedCellPerZ * z). False when RC
+// compositing is not active (has not run for about half a second, Blend == 0, or debug views 8/9).
+bool AoSplitConstants(float& wantedCellPerZ, float* lodOverlap = nullptr);
 }
 
 // [menu] Same as pressing the reload key (End): re-read [RCMerge] Blend / OcclusionStrength / BounceGain next frame.

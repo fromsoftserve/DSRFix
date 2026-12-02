@@ -48,6 +48,7 @@ struct Settings
     bool compositeCharacters = false;
     bool backgroundFill = true;    // dynamic pixels' history = the background's value and depth (no uncover trail)
     bool neutralDynamic = true;    // dynamic pixels without background: own depth, E = 0, V = 1 (not the sentinel); review fix D
+    bool fillSkipCharacters = true; // history fill skips dynamic pixels' own values (CompositeCharacters): no ghost of the player's GI on ground it uncovers
     float fillFallback = 1.0f;     // lit shaders: weight of the filled history where last frame hid the surface (0 = vanilla there)
     bool countWeight = true;       // DepositCount weighting in merge parents and gather probes
     int visibilityCascades = 4;    // V counts occluders in cascades 0 .. K-1 only (4 = all; AO-style radius below)
@@ -99,7 +100,7 @@ struct MergeParams
 };
 static_assert(sizeof(MergeParams) == 128);
 constexpr uint32_t kMpSkipCharacters = 1, kMpCountWeight = 2, kMpSkyVisibility = 4, kMpBackgroundFill = 8,
-                   kMpNeutralDynamic = 16, kMpAoSplit = 32;
+                   kMpNeutralDynamic = 16, kMpAoSplit = 32, kMpLvfFar = 64, kMpFillSkipDynamic = 128;
 constexpr uint32_t kMergeFlagCountWeight = 1, kMergeVisShift = 8;
 
 // cbuffer read by the lit shaders (b12), 128 bytes (rc_composite.py).
@@ -175,6 +176,7 @@ std::mutex g_bindMutex;
 ComPtr<ID3D11ShaderResourceView> g_bindHistA, g_bindHistB, g_bindLitShadow, g_bindFill;
 // AO split constants of the last RC frame (AoSplitConstants).
 std::atomic<float> g_aoCellPerZ{ 0.0f };
+std::atomic<float> g_aoLodOverlap{ 1.0f };
 std::atomic<uint64_t> g_aoTick{ 0 };
 ComPtr<ID3D11Buffer> g_bindCb;
 std::atomic_uint64_t g_packTick = 0;
@@ -291,6 +293,7 @@ void Configure(const PassContext& pass)
     s.compositeCharacters = i(L"CompositeCharacters", 0) != 0;
     s.backgroundFill = i(L"BackgroundFill", 1) != 0;
     s.neutralDynamic = i(L"NeutralDynamic", 1) != 0;
+    s.fillSkipCharacters = i(L"FillSkipCharacters", 1) != 0;
     s.fillFallback = std::clamp(f(L"FillFallback", 1.0f), 0.0f, 1.0f);
     s.countWeight = i(L"CountWeight", 1) != 0;
     s.visibilityCascades = std::clamp(i(L"VisibilityCascades", 4), 1, 4);
@@ -318,7 +321,7 @@ void Configure(const PassContext& pass)
     g_view = s.debugView;
     std::ostringstream t;
     t << "configured: Enabled " << s.enabled << ", " << BalanceText() << ", SkyVisibility " << s.skyVisibility
-      << ", CompositeCharacters " << s.compositeCharacters << ", BackgroundFill " << s.backgroundFill << ", NeutralDynamic " << s.neutralDynamic << ", FillFallback " << s.fillFallback << ", CountWeight " << s.countWeight << ", VisibilityCascades " << s.visibilityCascades << ", LodOverlap "
+      << ", CompositeCharacters " << s.compositeCharacters << ", BackgroundFill " << s.backgroundFill << ", NeutralDynamic " << s.neutralDynamic << ", FillSkipCharacters " << s.fillSkipCharacters << ", FillFallback " << s.fillFallback << ", CountWeight " << s.countWeight << ", VisibilityCascades " << s.visibilityCascades << ", LodOverlap "
       << s.lodOverlap << ", NormalOffset " << s.normalOffset << ", DynamicMotionPx " << s.dynamicMotionPx
       << ", CompositeGamma " << s.gamma
       << ", CompositeExposure " << s.exposure << ", CompositeDepthTolerance "
@@ -755,7 +758,7 @@ void LogStats(ID3D11DeviceContext* context)
     Log(t.str());
 }
 
-void WriteParams(ID3D11DeviceContext* context, const PassContext& pass, int view)
+void WriteParams(ID3D11DeviceContext* context, const PassContext& pass, int view, bool lvfFar)
 {
     MergeParams p{};
     if (pass.camera)
@@ -767,9 +770,11 @@ void WriteParams(ID3D11DeviceContext* context, const PassContext& pass, int view
     p.composite[3] = g_set.upsampleTolerance;
     p.gather[0] = g_set.lodOverlap;
     p.gather[1] = g_set.normalOffset;
+    const bool aoSplit = ao::SplitActive();
     p.flags[0] = (g_set.compositeCharacters ? 0u : kMpSkipCharacters) | (g_set.countWeight ? kMpCountWeight : 0u) |
         (g_set.skyVisibility ? kMpSkyVisibility : 0u) | (g_set.backgroundFill ? kMpBackgroundFill : 0u) |
-        (g_set.neutralDynamic ? kMpNeutralDynamic : 0u) | (ao::SplitActive() ? kMpAoSplit : 0u);
+        (g_set.neutralDynamic ? kMpNeutralDynamic : 0u) | (aoSplit ? kMpAoSplit : 0u) |
+        (aoSplit && lvfFar ? kMpLvfFar : 0u) | (g_set.fillSkipCharacters ? kMpFillSkipDynamic : 0u);
     p.flags[1] = static_cast<uint32_t>(view);
     p.debug[0] = g_set.debugScale;
     p.debug[1] = 1.0f - g_set.occlusionStrength;
@@ -1354,9 +1359,18 @@ bool RecordMerge(const PassContext& pass)
         g.needClear = false;
     }
     const int view = g_view.load();
-    WriteParams(context, pass, view);
-    g_aoCellPerZ.store(pass.frame->params[1] * pass.frame->params[2]); // CSGather: wanted = RcParams.y * RcParams.z * z
-    g_aoTick.store(GetTickCount64());
+    // LVF-AO owns the far visibility while its far field ran with the split (docs/lvf-ao-port.md, Option A): bound at
+    // pack t27 when it is on the pack's pixel grid (the AO's depth is the same texture; any other size keeps RC's own ratio).
+    ID3D11ShaderResourceView* lvfFarSrv = nullptr;
+    uint32_t lvfW = 0, lvfH = 0;
+    const bool lvfFar = ao::SplitActive() && ao::LvfFarForRc(lvfFarSrv, lvfW, lvfH) && lvfFarSrv &&
+        lvfW == pass.width && lvfH == pass.height;
+    WriteParams(context, pass, view, lvfFar);
+    g_aoCellPerZ.store(pass.frame->params[1] * pass.frame->params[2], std::memory_order_relaxed); // CSGather: wanted = RcParams.y * RcParams.z * z
+    g_aoLodOverlap.store(g_set.lodOverlap, std::memory_order_relaxed);
+    // Composite-active gate: AO split/far-field only engages when RC compositing actually runs on the lit pass.
+    const bool compositeActive = g_set.blend > 0.0f && view != kViewCompositeOff && view != kViewTermShares;
+    g_aoTick.store(compositeActive ? GetTickCount64() : 0ull, std::memory_order_relaxed);
     ID3D11Buffer* params = g.paramsCb.Get();
     context->CSSetConstantBuffers(4, 1, &params);
     const bool analyse = (g_set.analysis || view == kViewAnalysis) && EnsureAnalysis(pass.device, pass.width, pass.height);
@@ -1398,7 +1412,8 @@ bool RecordMerge(const PassContext& pass)
     const auto groups = [](UINT n) { return (n + 7) / 8; };
     const size_t levels = g.fillSize.size();
     Run(pass, g.packFill.Get(),
-        { { 0u, pass.depth }, { 2u, pass.objectMotion }, { 20u, g.gatherSplit.srv.Get() }, { 23u, g.gatherTex.srv.Get() } },
+        { { 0u, pass.depth }, { 2u, pass.objectMotion }, { 20u, g.gatherSplit.srv.Get() }, { 23u, g.gatherTex.srv.Get() },
+          { 27u, lvfFar ? lvfFarSrv : nullptr } },
         { g.histA.uav.Get(), g.histB.uav.Get(), g.fillMean[0].uav.Get(), g.fillWeight[0].uav.Get() },
         g.fillSize[0].first, g.fillSize[0].second);
     MarkTimer(context, "pack");
@@ -1550,12 +1565,14 @@ void OnSceneTargets(ID3D11DeviceContext* context, bool mainPass)
     }
 }
 
-bool AoSplitConstants(float& wantedCellPerZ)
+bool AoSplitConstants(float& wantedCellPerZ, float* lodOverlap)
 {
-    const uint64_t tick = g_aoTick.load();
+    const uint64_t tick = g_aoTick.load(std::memory_order_relaxed);
     if (!tick || GetTickCount64() - tick > 500)
         return false;
-    wantedCellPerZ = g_aoCellPerZ.load();
+    wantedCellPerZ = g_aoCellPerZ.load(std::memory_order_relaxed);
+    if (lodOverlap)
+        *lodOverlap = g_aoLodOverlap.load(std::memory_order_relaxed);
     return wantedCellPerZ > 0.0f;
 }
 } // namespace rc

@@ -416,7 +416,7 @@ void rcDepositBody(uint3 id, bool stats)
     if (!(z > 0.0) || z > RcParams.x)
         return;
     float3 rel = rcWorldFromDepth(p, d);
-    float cellWanted = RcParams.y * rcPixelWorld(z, RcParams.z);
+    float cellWanted = RcParams.y * rcPixelWorld(rcLodDistance(rel), RcParams.z);
     if (any(isnan(rel)) || any(isinf(rel)) || !(cellWanted > 0.0) || isinf(cellWanted))
         return;
     int level = rcLevelForCell(cellWanted);

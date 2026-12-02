@@ -839,11 +839,11 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
     for (int level = lower; level <= lower + 1; ++level)
     {
         double size = double(kBaseCell) * std::exp2(level);
-        double hx = planeZ * std::tan(XMConvertToRadians(30.0f)) * double(W) / double(H) + 2 * size, hy = planeZ * 0.58 + 2 * size;
+        double hx = planeZ * std::tan(XMConvertToRadians(30.0f)) * double(W) / double(H) + 3 * size, hy = planeZ * 0.58 + 3 * size;
         auto cellOf = [&](double v) { return int(std::floor(std::floor(v / double(kBaseCell)) / std::exp2(level))); };
         for (int x = cellOf(eye[0] - hx); x <= cellOf(eye[0] + hx); ++x)
             for (int y = cellOf(eye[1] - hy); y <= cellOf(eye[1] + hy); ++y)
-                for (int z = cellOf(eye[2] + planeZ - 2 * size); z <= cellOf(eye[2] + planeZ + 2 * size); ++z)
+                for (int z = cellOf(eye[2] + 0.65 * planeZ - 3 * size); z <= cellOf(eye[2] + planeZ + 3 * size); ++z) // sphere: corners at 0.72 planeZ
                     ps.Add(0, { x, y, z, level });
     }
     ps.AddParents(1);
@@ -948,7 +948,20 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
     Check(bakeOk, S, "bake: every texel (border included) = field value, coverage 1, probe ray units 32 x 10 x 16 / 1024, V0 = T0 (" + std::to_string(texels) + " texels)");
 
     // Gather over the plane, then pack.
-    std::vector<float> depth(size_t(W) * H, (pm._33 * planeZ + pm._43) / planeZ);
+    // The LOD picks levels by eye distance (rcLodDistance, review fix E), so the gather / pack checks below run on a
+    // sphere of radius planeZ around the eye: every pixel centre is planeZ from the eye, one level and upper weight 0.4
+    // everywhere. viewZ = each pixel's view depth on it (history depth, fade); the later checks go back to the plane.
+    const std::vector<float> planeDepth(size_t(W) * H, (pm._33 * planeZ + pm._43) / planeZ);
+    std::vector<float> depth(size_t(W) * H), viewZ(size_t(W) * H);
+    for (UINT y = 0; y < H; ++y)
+        for (UINT x = 0; x < W; ++x)
+        {
+            const float rx = ((float(x) + 0.5f) / float(W) * 2.0f - 1.0f) / pm._11;
+            const float ry = (1.0f - (float(y) + 0.5f) / float(H) * 2.0f) / pm._22;
+            const float z = planeZ / std::sqrt(1.0f + rx * rx + ry * ry);
+            viewZ[size_t(y) * W + x] = z;
+            depth[size_t(y) * W + x] = (pm._33 * z + pm._43) / z;
+        }
     Tex depthTex = MakeTex(W, H, DXGI_FORMAT_R32_FLOAT, false, depth.data(), W * 4);
     Tex gatherTex = MakeTex(RX, RY, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
     Tex gatherSplit = MakeTex(RX, RY, DXGI_FORMAT_R16G16_FLOAT, true);
@@ -970,7 +983,7 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
         if (G[i * 4 + 3] < 0)
         {
             if (g_verbose)
-                std::printf("    record %u,%u not found\n", i % RX, i / RX);
+                std::printf("    record %u,%u not found, reason %g\n", i % RX, i / RX, G[i * 4]);
             continue;
         }
         ++valid;
@@ -1018,9 +1031,9 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
     const float e = std::pow(expectL, 1.0f / 2.2f), v = std::pow(expectV, 1.0f / 2.2f);
     int packGood = 0;
     for (UINT i = 0; i < W * H; ++i)
-        packGood += Near(HA[i * 4], e, 0.02f, 2e-3f) && Near(HA[i * 4 + 3], planeZ, 2e-3f, 0) && Near(HB[i * 4], v, 0, 3e-3f) &&
+        packGood += Near(HA[i * 4], e, 0.02f, 2e-3f) && Near(HA[i * 4 + 3], viewZ[i], 2e-3f, 0) && Near(HB[i * 4], v, 0, 3e-3f) &&
             HB[i * 4 + 1] == -1.0f;
-    Check(packGood == int(W * H), S, "pack: history = pow(c, 1/2.2), view depth 4 m, pow(V, 1/2.2), Vfar -1 without the AO flag (" +
+    Check(packGood == int(W * H), S, "pack: history = pow(c, 1/2.2), the pixel's view depth, pow(V, 1/2.2), Vfar -1 without the AO flag (" +
         std::to_string(packGood) + "/" + std::to_string(W * H) + ")");
     // With the AO split flag (RcMpAoSplit 32, no fade): Vfar = pow(Vfar, 1/2.2), plus the effective upper weight.
     {
@@ -1056,8 +1069,8 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
             Check(own == int(W * H), S, "pack, AO split: records across a level boundary, the pixel gets its own level's upper weight "
                 "(1, not 0.5) (" + std::to_string(own) + "/" + std::to_string(W * H) + ")");
         }
-        // FadeDistance (debug[2]) 4 m: the plane at 4 m is past the fade, Vfar = V there.
-        q.debug[2] = 4.0f;
+        // FadeDistance (debug[2]) 2.5 m: the whole sphere (view depth >= 0.72 x 4 m) is past the fade, Vfar = V there.
+        q.debug[2] = 2.5f;
         g_ctx->UpdateSubresource(g.params.Get(), 0, nullptr, &q, 0, 0);
         Dispatch(g.pack.Get(), { { 0, depthTex.srv.Get() }, { 23, gatherTex.srv.Get() }, { 20, gatherSplit.srv.Get() } },
             { histA.uav.Get(), histB.uav.Get() }, g.frame.Get(), g.pass.Get(), g.params.Get(), W / 8, H / 8);
@@ -1066,6 +1079,65 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
         for (UINT i = 0; i < W * H; ++i)
             good += Near(SB[i * 4 + 1], v, 0, 4e-3f);
         Check(good == int(W * H), S, "pack, AO split past FadeDistance: Vfar = V (" + std::to_string(good) + "/" + std::to_string(W * H) + ")");
+        // LVF-AO feeds RC (RcMpLvfFar 64, t27 = the full-res V_far): with the flag off a bound texture changes nothing (bit-identical
+        // to the unbound run); on, Vfar = the texture's value at the pixel (faded back to V past FadeDistance, packed like V).
+        {
+            std::vector<float> lvfVals(size_t(W) * H);
+            for (UINT y = 0; y < H; ++y)
+                for (UINT x = 0; x < W; ++x)
+                    lvfVals[size_t(y) * W + x] = 0.25f + 0.5f * float(x) / float(W - 1);
+            Tex lvfTex = MakeTex(W, H, DXGI_FORMAT_R32_FLOAT, false, lvfVals.data(), W * 4);
+            auto runPack = [&](const Params& pr, bool bindLvf) {
+                g_ctx->UpdateSubresource(g.params.Get(), 0, nullptr, &pr, 0, 0);
+                if (bindLvf)
+                    Dispatch(g.pack.Get(), { { 0, depthTex.srv.Get() }, { 23, gatherTex.srv.Get() }, { 20, gatherSplit.srv.Get() },
+                                 { 27, lvfTex.srv.Get() } },
+                        { histA.uav.Get(), histB.uav.Get() }, g.frame.Get(), g.pass.Get(), g.params.Get(), W / 8, H / 8);
+                else
+                    Dispatch(g.pack.Get(), { { 0, depthTex.srv.Get() }, { 23, gatherTex.srv.Get() }, { 20, gatherSplit.srv.Get() } },
+                        { histA.uav.Get(), histB.uav.Get() }, g.frame.Get(), g.pass.Get(), g.params.Get(), W / 8, H / 8);
+                return ReadTex(histB, 4, true);
+            };
+            Params off = p;
+            off.flags[0] |= 32u;
+            const auto unbound = runPack(off, false), boundOff = runPack(off, true);
+            Check(unbound.size() == boundOff.size() &&
+                    std::memcmp(unbound.data(), boundOff.data(), unbound.size() * sizeof(float)) == 0,
+                S, "pack, RcMpLvfFar off: output bit-identical with or without the LVF texture bound");
+            Params on = off;
+            on.flags[0] |= 64u;
+            const auto onB = runPack(on, true);
+            int lg = 0;
+            for (UINT i = 0; i < W * H; ++i)
+                lg += Near(onB[i * 4 + 1], std::pow(lvfVals[i], 1.0f / 2.2f), 0, 4e-3f) && onB[i * 4] == boundOff[i * 4] &&
+                    onB[i * 4 + 2] == boundOff[i * 4 + 2];
+            Check(lg == int(W * H), S, "pack, RcMpLvfFar on: Vfar = pow(LVF V_far at the pixel, 1/2.2), V and upper weight bit-identical to the flag-off run (" +
+                std::to_string(lg) + "/" + std::to_string(W * H) + ")");
+            // FadeDistance 3.6 m: fade = saturate((z - 2.7) / 0.9) toward V at the pixel's view depth z (about 0.2 at the
+            // sphere's corners, 1 at its centre).
+            on.debug[2] = 3.6f;
+            const auto fB = runPack(on, true);
+            int fg = 0;
+            for (UINT i = 0; i < W * H; ++i)
+            {
+                const float fade = std::clamp((viewZ[i] - 0.75f * 3.6f) / (0.25f * 3.6f), 0.0f, 1.0f);
+                fg += Near(fB[i * 4 + 1], std::pow(lvfVals[i] + fade * (expectV - lvfVals[i]), 1.0f / 2.2f), 0, 4e-3f);
+            }
+            Check(fg == int(W * H), S, "pack, RcMpLvfFar on, FadeDistance 3.6 m: Vfar = lerp(LVF V_far, V, fade at the pixel's depth) (" + std::to_string(fg) +
+                "/" + std::to_string(W * H) + ")");
+            // OcclusionStrength 0.25 (debug[1] = 0.75, FadeDistance = 0): LVF V_far is already shaped by [AO] Power & Strength,
+            // so Vfar stays pow(lvfVals[i], 1/2.2) while V is reduced by OcclusionStrength = 0.25.
+            on.debug[1] = 0.75f;
+            on.debug[2] = 0.0f;
+            const auto occB = runPack(on, true);
+            const float expectV25 = std::pow(1.0f - 0.25f * (1.0f - expectV), 1.0f / 2.2f);
+            int og = 0;
+            for (UINT i = 0; i < W * H; ++i)
+                og += Near(occB[i * 4 + 1], std::pow(lvfVals[i], 1.0f / 2.2f), 0, 4e-3f) &&
+                    Near(occB[i * 4], expectV25, 0, 3e-3f);
+            Check(og == int(W * H), S, "pack, RcMpLvfFar on, OcclusionStrength 0.25: Vfar unchanged by OcclusionStrength, V reduced (" +
+                std::to_string(og) + "/" + std::to_string(W * H) + ")");
+        }
         g_ctx->UpdateSubresource(g.params.Get(), 0, nullptr, &p, 0, 0);
     }
     // OcclusionStrength (debug[1] = 1 - s): V' = 1 - s (1 - V) before the encode; E and depth untouched.
@@ -1080,7 +1152,7 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
         const float vs = std::pow(1.0f - strength * (1.0f - expectV), 1.0f / 2.2f);
         int good = 0;
         for (UINT i = 0; i < W * H; ++i)
-            good += Near(SA[i * 4], e, 0.02f, 2e-3f) && Near(SA[i * 4 + 3], planeZ, 2e-3f, 0) && Near(SB[i * 4], vs, 0, 3e-3f);
+            good += Near(SA[i * 4], e, 0.02f, 2e-3f) && Near(SA[i * 4 + 3], viewZ[i], 2e-3f, 0) && Near(SB[i * 4], vs, 0, 3e-3f);
         Check(good == int(W * H), S, "pack, OcclusionStrength " + std::to_string(strength).substr(0, 3) +
             ": V = pow(1 - s (1 - V), 1/2.2), E unchanged, expected V " + std::to_string(vs) + " (" + std::to_string(good) + "/" +
             std::to_string(W * H) + ")");
@@ -1088,6 +1160,10 @@ void SuiteField(const char* S, float c, float cUpper, bool allPass)
     g_ctx->UpdateSubresource(g.params.Get(), 0, nullptr, &p, 0, 0);
     if (std::strcmp(S, "field") != 0)
         return;
+    // The checks below test reasons, hole fill and copied depth, not the LOD weight (c = cUpper here): the flat plane at
+    // view depth planeZ again.
+    depth = planeDepth;
+    depthTex = MakeTex(W, H, DXGI_FORMAT_R32_FLOAT, false, depth.data(), W * 4);
 
     // Gather reason codes (a = -1, r = code; rc_gather_common.hlsl RcGather*).
     const auto gatherReasons = [&](ID3D11ShaderResourceView* depthSrv, ID3D11ShaderResourceView* table, ID3D11ShaderResourceView* a,
@@ -1879,6 +1955,7 @@ void SuitePackFill()
         { "object motion, NeutralDynamic + BackgroundFill", 2u | 4u | 8u | 16u | 1u, 4u, 0.0f },
         { "object motion, no NeutralDynamic (dynamic sentinel)", 2u | 4u | 1u, 4u, 0.0f },
         { "object motion, CompositeCharacters (no skip)", 2u | 4u | 8u | 16u, 4u, 0.0f },
+        { "object motion, CompositeCharacters + FillSkipCharacters", 2u | 4u | 8u | 16u | 128u, 4u, 0.0f },
     };
     for (const Mode& m : modes)
     {
@@ -1979,6 +2056,24 @@ void SuitePackFill()
             std::to_string(CW * CH) + ")");
         Check(meanNear == int(CW * CH), S, tag + "fill mean = CSFillBase up to summation order (" + std::to_string(meanNear) + "/" +
             std::to_string(CW * CH) + ")");
+        // 2026-12-02 player ghost: with CompositeCharacters the dynamic block holds its own values; the fill must
+        // count them only without FillSkipCharacters (flag 128). Cells fully inside the 48 x 40 block: x 10..15, y 3..6.
+        if (!(m.flags & 1u) && m.frameInfo2)
+        {
+            int blockCells = 0, blockFilled = 0;
+            for (UINT cy = 3; cy <= 6; ++cy)
+                for (UINT cx = 10; cx <= 15; ++cx)
+                {
+                    ++blockCells;
+                    blockFilled += N1[size_t(cy) * CW + cx] > 0.0f;
+                }
+            if (m.flags & 128u)
+                Check(blockFilled == 0, S, tag + "fill skips the characters' own values (" + std::to_string(blockFilled) + "/" +
+                    std::to_string(blockCells) + " block cells with weight)");
+            else
+                Check(blockFilled > blockCells / 2, S, tag + "without the flag the fill counts the characters (holes and sky aside) (" +
+                    std::to_string(blockFilled) + "/" + std::to_string(blockCells) + ")");
+        }
     }
 }
 
